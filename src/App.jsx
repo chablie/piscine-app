@@ -189,6 +189,174 @@ function detailPrix(adultes, enfants12, creneaux) {
 }
 function formatEur(n) { return (n || 0).toFixed(2).replace(".", ",") + " €"; }
 
+// ─── Facturation ────────────────────────────────────────────────────────────
+// Numéro de facture affiché : le numéro légal figé (r.numeroFacture) s'il existe,
+// sinon on retombe sur la référence technique pour les anciennes réservations.
+function numeroFactureAffiche(r) {
+  return r.numeroFacture || r.ref;
+}
+// Date de facture FIGÉE (attribuée au paiement, jamais recalculée). Pour les
+// anciennes réservations sans date stockée, on retombe sur la date de session.
+function dateFactureAffichee(r) {
+  const iso = r.dateFacture || r.paiement?.datePaiement;
+  if (iso) return new Date(iso).toLocaleDateString("fr-FR");
+  return r.date || new Date().toLocaleDateString("fr-FR");
+}
+// Construit les lignes détaillées de la facture (partagé écran + impression).
+function construireLignesFacture(r, extras) {
+  const lignes = [];
+  const detailPers = `${r.adultes} adulte${r.adultes > 1 ? "s" : ""}${r.enfants12 > 0 ? ` + ${r.enfants12} enfant${r.enfants12 > 1 ? "s" : ""}` : ""}${r.moins3 > 0 ? ` + ${r.moins3} bébé${r.moins3 > 1 ? "s" : ""}` : ""}`;
+  const soir = r.creneaux?.some(h => h >= 20);
+  lignes.push({
+    label: "Location piscine privée",
+    detail: `${padH(r.heureDebut)} → ${padH(r.heureFin)} · ${detailPers}${soir ? " · majoration soirée incluse" : ""}`,
+    montant: r.prix,
+  });
+  const extrasRes = (extras || []).filter(e => r.extrasChoisis?.[e.id]);
+  extrasRes.forEach(e => {
+    const qte = r.extrasChoisis?.[e.id] || 0;
+    const nb = e.type === "personne" ? qte : 1;
+    const offert = e.id === "e1" && (r.prixBrut ?? r.prix) >= 30;
+    lignes.push({
+      label: `${e.emoji ? e.emoji + " " : ""}${e.nom}`,
+      detail: e.type === "personne" ? `${e.tarif} € × ${nb}` : "Forfait",
+      montant: offert ? 0 : e.tarif * nb,
+      gratuit: offert,
+    });
+  });
+  const remisePromo = r.remise > 0 ? r.prix * (r.remise / 100) : 0;
+  const total = r.totalGeneral || r.prix;
+  // Décomposition TVA si assujettie : le total est traité comme TTC.
+  const tvaInfo = ASSUJETTI_TVA
+    ? (() => {
+        const ht = total / (1 + TAUX_TVA / 100);
+        return { ht, tva: total - ht, ttc: total };
+      })()
+    : null;
+  return { lignes, remisePromo, total, tvaInfo };
+}
+// Génère et imprime une facture A4 autonome, propre, tenant sur UNE page,
+// indépendamment du reste de l'application (le window.print() global imprimait
+// toute la page). Ouvre une fenêtre dédiée qui se ferme après impression.
+function imprimerFactureA4(r, extras) {
+  const { lignes, remisePromo, total, tvaInfo } = construireLignesFacture(r, extras);
+  const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const ligneHtml = l => `
+    <tr>
+      <td class="desc"><span class="d1">${esc(l.label)}</span><span class="d2">${esc(l.detail)}</span></td>
+      <td class="mt">${l.gratuit ? "Offert" : formatEur(l.montant)}</td>
+    </tr>`;
+  const mentionTva = ASSUJETTI_TVA
+    ? `<tr class="tot-line"><td>Total HT</td><td>${formatEur(tvaInfo.ht)}</td></tr>
+       <tr class="tot-line"><td>TVA ${TAUX_TVA} %</td><td>${formatEur(tvaInfo.tva)}</td></tr>
+       <tr class="tot-final"><td>Total TTC</td><td>${formatEur(tvaInfo.ttc)}</td></tr>`
+    : `<tr class="tot-final"><td>Total net à payer</td><td>${formatEur(total)}</td></tr>`;
+  const mentionLegaleTva = ASSUJETTI_TVA
+    ? `N° TVA intracommunautaire : ${esc(SOCIETE_EUID)}`
+    : "TVA non applicable, art. 293 B du CGI.";
+  const idFiscal = SOCIETE_SIRET
+    ? `SIRET ${esc(SOCIETE_SIRET)} · ${esc(SOCIETE_RCS)}`
+    : `SIREN ${esc(SOCIETE_SIREN)} · ${esc(SOCIETE_RCS)}`;
+  const paiement = r.modePaiement === "especes"
+    ? `<div class="pay">Règlement : espèces — acompte de ${formatEur(r.acompte)} réglé en ligne, reste de ${formatEur(r.resteARegler)} à régler sur place.</div>`
+    : `<div class="pay">Règlement : carte bancaire — payé le ${dateFactureAffichee(r)}.</div>`;
+
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+  <title>Facture ${esc(numeroFactureAffiche(r))}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1f2d3a; margin: 0; font-size: 12px; line-height: 1.5; }
+    .sheet { max-width: 182mm; margin: 0 auto; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #07a0f2; padding-bottom: 12px; margin-bottom: 16px; }
+    .em { font-size: 18px; font-weight: 800; color: #07a0f2; }
+    .em-sub { font-size: 11px; color: #6b7f8c; }
+    .fac-titre { text-align: right; }
+    .fac-titre .t { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #1f2d3a; }
+    .fac-titre .n { font-size: 13px; font-weight: 700; color: #07a0f2; }
+    .fac-titre .dt { font-size: 11px; color: #6b7f8c; }
+    .parties { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+    .bloc { flex: 1; }
+    .bloc h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7f8c; margin: 0 0 4px; }
+    .bloc p { margin: 0; font-size: 11.5px; }
+    .bloc .nom { font-weight: 700; }
+    table.items { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    table.items thead th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7f8c; border-bottom: 1.5px solid #07a0f2; padding: 6px 4px; }
+    table.items thead th:last-child { text-align: right; }
+    table.items td { padding: 7px 4px; border-bottom: 1px solid #e6eef3; vertical-align: top; }
+    td.desc .d1 { display: block; font-weight: 600; }
+    td.desc .d2 { display: block; font-size: 10.5px; color: #6b7f8c; }
+    td.mt { text-align: right; white-space: nowrap; font-weight: 600; }
+    table.totaux { width: 46%; margin-left: auto; border-collapse: collapse; }
+    table.totaux td { padding: 4px 4px; font-size: 12px; }
+    table.totaux td:last-child { text-align: right; white-space: nowrap; }
+    tr.remise td { color: #07a0f2; }
+    tr.tot-line td { color: #6b7f8c; }
+    tr.tot-final td { font-size: 14px; font-weight: 800; color: #07a0f2; border-top: 2px solid #07a0f2; padding-top: 8px; }
+    .pay { margin: 14px 0; font-size: 11.5px; }
+    .pied { margin-top: 20px; border-top: 1px solid #e6eef3; padding-top: 10px; font-size: 9.5px; color: #8a99a6; line-height: 1.6; }
+    .merci { text-align: center; font-size: 11px; color: #07a0f2; margin-top: 10px; font-weight: 600; }
+    @media print { .noprint { display: none; } }
+  </style></head>
+  <body><div class="sheet">
+    <div class="head">
+      <div>
+        <div class="em">🏊 My Piscine Privée</div>
+        <div class="em-sub">${esc(SOCIETE_NOM)} · Écouflant, Maine-et-Loire</div>
+      </div>
+      <div class="fac-titre">
+        <div class="t">FACTURE</div>
+        <div class="n">${esc(numeroFactureAffiche(r))}</div>
+        <div class="dt">Émise le ${dateFactureAffichee(r)}</div>
+      </div>
+    </div>
+    <div class="parties">
+      <div class="bloc">
+        <h3>Émetteur</h3>
+        <p class="nom">${esc(SOCIETE_NOM)}</p>
+        <p>${esc(SOCIETE_FORME)}</p>
+        <p>Capital social : ${esc(SOCIETE_CAPITAL)}</p>
+        <p>${esc(SOCIETE_ADRESSE)}</p>
+        <p>${idFiscal}</p>
+        <p>${esc(EMAIL_CONTACT)}</p>
+      </div>
+      <div class="bloc">
+        <h3>Facturé à</h3>
+        <p class="nom">${esc(r.prenom || "")} ${esc(r.nom || "")}</p>
+        ${r.email ? `<p>${esc(r.email)}</p>` : ""}
+        <p>Session du ${esc(r.date)}</p>
+      </div>
+    </div>
+    <table class="items">
+      <thead><tr><th>Désignation</th><th>Montant</th></tr></thead>
+      <tbody>${lignes.map(ligneHtml).join("")}</tbody>
+    </table>
+    <table class="totaux">
+      ${r.remiseFidelite > 0 ? `<tr class="remise"><td>Remise fidélité -${r.remiseFidelite} %</td><td>offerte</td></tr>` : ""}
+      ${remisePromo > 0 ? `<tr class="remise"><td>Code promo -${r.remise} %</td><td>-${formatEur(remisePromo)}</td></tr>` : ""}
+      ${mentionTva}
+    </table>
+    ${paiement}
+    <div class="pied">
+      ${mentionLegaleTva}<br>
+      ${esc(SOCIETE_NOM)} — ${esc(SOCIETE_FORME)} au capital de ${esc(SOCIETE_CAPITAL)} — ${esc(SOCIETE_ADRESSE)} — ${idFiscal}.<br>
+      En cas de retard de paiement : pénalités au taux légal en vigueur et indemnité forfaitaire de recouvrement de 40 € (professionnels). Pas d'escompte pour paiement anticipé.
+    </div>
+    <div class="merci">Merci de votre confiance — My Piscine Privée 🏊</div>
+    <div class="noprint" style="text-align:center;margin-top:24px">
+      <button onclick="window.print()" style="padding:10px 24px;border:none;border-radius:8px;background:#07a0f2;color:#fff;font-size:14px;font-weight:700;cursor:pointer">🖨️ Imprimer / Enregistrer en PDF</button>
+    </div>
+  </div>
+  <script>window.addEventListener("load",function(){setTimeout(function(){window.print();},300);});</script>
+  </body></html>`;
+
+  const w = window.open("", "_blank");
+  if (!w) { alert("Autorise les fenêtres pop-up pour imprimer la facture."); return; }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
 // L'état des lieux de sortie n'a de sens qu'en toute fin de session : on
 // l'ouvre 30 minutes avant l'heure de fin, et il reste accessible ensuite
 // (un locataire qui traîne un peu doit toujours pouvoir le remplir).
@@ -400,6 +568,20 @@ const SOCIETE_FORME = "Société par actions simplifiée à associé unique (SAS
 const SOCIETE_CAPITAL = "1 000,00 €";
 const SOCIETE_RCS = "107 413 965 R.C.S. Angers";
 const SOCIETE_SIREN = "107 413 965";
+// SIRET du siège = SIREN + code établissement (NIC, 5 chiffres). À compléter dès
+// que tu l'as (sur ton avis de situation INSEE / extrait Kbis). Laisse "" tant que
+// tu ne l'as pas : la facture affichera alors le SIREN + RCS, déjà suffisant.
+const SOCIETE_SIRET = "";
+// ── Paramètres de facturation ──
+// Numéro de facture : préfixe fixe + compteur séquentiel à 4 chiffres (0001, 0002…).
+// Le compteur est géré côté serveur (Supabase) pour garantir une suite continue,
+// sans trou ni doublon. Modifie le préfixe ici si besoin (ex. "FA2026-").
+const PREFIXE_FACTURE = "FA2200-";
+// TVA : mets à false tant que tu es en franchise en base (art. 293 B du CGI).
+// Passe à true UNIQUEMENT après confirmation de ton assujettissement : la facture
+// affichera alors automatiquement le détail HT / TVA / TTC.
+const ASSUJETTI_TVA = false;
+const TAUX_TVA = 20; // en %, utilisé seulement si ASSUJETTI_TVA = true
 const SOCIETE_EUID = "FR4901.107413965";
 const SOCIETE_IMMATRICULATION = "22/07/2026";
 const SOCIETE_ADRESSE = "Lieu-dit le Bois Séné, 49000 Écouflant";
@@ -4268,8 +4450,8 @@ export default function App() {
                         <div style={{ fontSize:14, fontWeight:700, color:"#2C3E50", letterSpacing:.5 }}>FACTURE</div>
                       </div>
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:10, fontSize:11, fontFamily:"monospace" }}>
-                        <div><span style={{ color:"#6b7f8c" }}>N° facture</span><br/><strong>{r.ref}</strong></div>
-                        <div><span style={{ color:"#6b7f8c" }}>Émise le</span><br/><strong>{new Date().toLocaleDateString("fr-FR")}</strong></div>
+                        <div><span style={{ color:"#6b7f8c" }}>N° facture</span><br/><strong>{numeroFactureAffiche(r)}</strong></div>
+                        <div><span style={{ color:"#6b7f8c" }}>Émise le</span><br/><strong>{dateFactureAffichee(r)}</strong></div>
                         <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Client</span><br/><strong>{r.prenom} {r.nom}</strong></div>
                         <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Session du</span><br/><strong>{r.date}</strong></div>
                       </div>
@@ -4335,11 +4517,13 @@ export default function App() {
                       )}
                       <div style={{ height:1, background:"#e0e0e0", margin:"10px 0" }}/>
                       <div style={{ textAlign:"center", fontSize:10, color:"#aaa", lineHeight:1.7 }}>
-                        Document non soumis à TVA · Prestataire individuel<br/>
+                        {ASSUJETTI_TVA ? `TVA ${TAUX_TVA}% — N° ${SOCIETE_EUID}` : "TVA non applicable, art. 293 B du CGI"}<br/>
+                        {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br/>
+                        {SOCIETE_SIRET ? `SIRET ${SOCIETE_SIRET}` : `SIREN ${SOCIETE_SIREN}`} · {SOCIETE_RCS}<br/>
                         Merci de votre confiance — My Piscine Privée 🏊
                       </div>
-                      <button onClick={() => window.print()} style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:8, background:"#f0f9ff", color:"#07a0f2", border:"1.5px solid #07a0f2", fontSize:13, fontWeight:700, cursor:"pointer" }}>
-                        🖨️ Imprimer / Enregistrer en PDF
+                      <button onClick={() => imprimerFactureA4(r, extras)} style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:8, background:"#f0f9ff", color:"#07a0f2", border:"1.5px solid #07a0f2", fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                        🖨️ Imprimer / Enregistrer en PDF (1 page)
                       </button>
                     </div>
                   )}

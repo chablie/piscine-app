@@ -14,7 +14,11 @@
 // uniquement par Stripe après vérification de signature, doit contourner le RLS.
 
 import crypto from 'crypto';
-import { selectUn, selectPlusieurs, upsert } from '../lib/supabaseAdmin.js';
+import { selectUn, selectPlusieurs, upsert, rpc } from '../lib/supabaseAdmin.js';
+
+// Préfixe du numéro de facture — doit rester IDENTIQUE à PREFIXE_FACTURE
+// défini dans src/App.jsx (le client affiche, le serveur attribue).
+const PREFIXE_FACTURE = 'FA2200-';
 
 const TAMPON = 0.5; // 30 minutes, doit rester cohérent avec le calcul côté client (src/App.jsx)
 
@@ -242,6 +246,22 @@ export default async function handler(req, res) {
       sessionId: session.id,
       ...(session.payment_intent ? { paymentIntentId: session.payment_intent } : {}),
     };
+
+    // ── Numéro de facture légal : attribué UNE SEULE FOIS, figé pour toujours ──
+    // Compteur atomique côté base (aucun trou, aucun doublon même en cas de
+    // paiements simultanés). On ne réattribue jamais si la facture en a déjà un.
+    if (!data.numeroFacture) {
+      try {
+        const seq = await rpc('attribuer_numero_facture'); // renvoie un entier
+        const n = Array.isArray(seq) ? seq[0] : seq;
+        data.numeroFacture = PREFIXE_FACTURE + String(n).padStart(4, '0');
+        data.dateFacture = data.paiement.datePaiement; // date de facture figée
+      } catch (e) {
+        // On ne bloque pas la confirmation du paiement si la numérotation échoue ;
+        // le numéro pourra être régénéré, mais on trace l'incident.
+        console.error('Attribution du numéro de facture échouée pour', ref, e);
+      }
+    }
 
     await upsert('reservations', {
       ref, data,
