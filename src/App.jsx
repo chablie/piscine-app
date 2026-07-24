@@ -22,6 +22,13 @@ import {
 } from "./emails.js";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
+// Accès caché aux espaces propriétaire et admin : aucun bouton n'est visible sur
+// le site public. Pour se connecter, taper l'URL avec le "hash" secret, ex. :
+//   mypiscineprivee.com/#acces-gestion   → connexion propriétaire
+//   mypiscineprivee.com/#acces-admin     → connexion admin
+// Modifiables librement ci-dessous (mettre à jour ses favoris en conséquence).
+const HASH_ACCES_PROPRIO = "#acces-gestion";
+const HASH_ACCES_ADMIN = "#acces-admin";
 const TARIF_BASE = 9;
 const REGLEMENT = `RÈGLEMENT INTÉRIEUR – PISCINE PRIVÉE
 
@@ -1969,9 +1976,28 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [mode, step]);
 
+
   // ── Admin (technique) & Propriétaire (métier) ──
   const [adminConnecte, setAdminConnecte] = useState(false);
   const [proprioConnecte, setProprioConnecte] = useState(false);
+
+  // ── Accès secret propriétaire / admin par l'URL ──
+  // Ouvre l'écran de connexion gestion quand l'URL contient le hash secret
+  // (au chargement de la page OU si le hash est tapé en cours de navigation).
+  // Si la session est déjà connectée, on va directement au tableau de bord.
+  // Fonctionne aussi pendant le mode maintenance (les modes loginProprio et
+  // loginAdmin ne sont pas bloqués par l'écran de maintenance).
+  useEffect(() => {
+    const gererHashSecret = () => {
+      const h = window.location.hash;
+      if (h === HASH_ACCES_PROPRIO) setMode(proprioConnecte || adminConnecte ? "proprio" : "loginProprio");
+      else if (h === HASH_ACCES_ADMIN) setMode(adminConnecte ? "proprio" : "loginAdmin");
+    };
+    gererHashSecret();
+    window.addEventListener("hashchange", gererHashSecret);
+    return () => window.removeEventListener("hashchange", gererHashSecret);
+  }, [proprioConnecte, adminConnecte]);
+
   const [modeMainenance, setModeMaintenance] = useState(false);
   const [messageMainenance, setMessageMaintenance] = useState("🔧 L'application est momentanément en maintenance. Nous revenons très bientôt !");
   const [authAdmin, setAuthAdmin] = useState({ email:"", password:"" });
@@ -3796,17 +3822,22 @@ export default function App() {
                 style={{ width: "100%", textAlign: "left", background: "#fff", border: "2px solid #b8e0f8", borderRadius: 16, padding: "16px 18px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
                 <div style={{ fontSize: 34, flexShrink: 0 }}>👤</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Mon espace baigneur</div>
+                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Mon compte</div>
                   <div style={{ fontSize: 12.5, color: "#6b7f8c", lineHeight: 1.4, marginTop: 2 }}>Me connecter ou créer un compte pour suivre mes réservations.</div>
                 </div>
                 <div style={{ fontSize: 20, color: "#07a0f2", flexShrink: 0 }}>→</div>
               </button>
             </>
           )}
-          <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid #e0eef2", display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-            <button style={{ background:"none", border:"1px solid #b8e0f8", borderRadius:8, padding:"6px 14px", fontSize:12, color:"#07a0f2", cursor:"pointer" }} onClick={() => setMode(proprioConnecte || adminConnecte ? "proprio" : "loginProprio")}>🔑 Je suis la propriétaire</button>
-            <button style={{ background:"none", border:"1px solid #ddd", borderRadius:8, padding:"6px 14px", fontSize:11, color:"#aaa", cursor:"pointer" }} onClick={() => setMode(adminConnecte ? "proprio" : "loginAdmin")}>⚙️ Admin</button>
-          </div>
+          {/* Accès gestion : invisibles pour les visiteurs et les clients.
+              N'apparaissent que lorsque la propriétaire ou l'admin est déjà connecté(e)
+              (connexion via l'URL secrète, voir HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN). */}
+          {(proprioConnecte || adminConnecte) && (
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid #e0eef2", display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+              <button style={{ background:"none", border:"1px solid #b8e0f8", borderRadius:8, padding:"6px 14px", fontSize:12, color:"#07a0f2", cursor:"pointer" }} onClick={() => setMode("proprio")}>🔑 Je suis la propriétaire</button>
+              <button style={{ background:"none", border:"1px solid #ddd", borderRadius:8, padding:"6px 14px", fontSize:11, color:"#aaa", cursor:"pointer" }} onClick={() => setMode(adminConnecte ? "proprio" : "loginAdmin")}>⚙️ Admin</button>
+            </div>
+          )}
         </div>
         {(proprioConnecte || adminConnecte) && (
           <div style={card}>
@@ -4614,12 +4645,9 @@ export default function App() {
         <div style={{ fontSize:13, color:"#aaa" }}>
           Merci de votre patience 🙏
         </div>
-        {/* Lien discret pour le propriétaire */}
-        <div style={{ marginTop:40 }}>
-          <span onClick={()=>setMode("loginAdmin")} style={{ fontSize:11, color:"#ccc", cursor:"pointer", textDecoration:"underline" }}>
-            Accès propriétaire
-          </span>
-        </div>
+        {/* Plus de lien visible pour le propriétaire : l'accès se fait par
+            l'URL secrète (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui
+            fonctionne aussi pendant la maintenance. */}
       </div>
     </div>
   );
