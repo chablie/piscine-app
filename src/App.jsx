@@ -583,6 +583,11 @@ const SOCIETE_SIRET = "107 413 965 00016";
 const ASSUJETTI_TVA = false;
 const TAUX_TVA = 20; // en %, utilisé seulement si ASSUJETTI_TVA = true
 const SOCIETE_EUID = "FR4901.107413965";
+// Mention TVA unique, réutilisée dans les mentions légales, les CGV, le pied de
+// page et la facture. Bascule automatiquement avec ASSUJETTI_TVA.
+const MENTION_TVA = ASSUJETTI_TVA
+  ? `TVA intracommunautaire : ${SOCIETE_EUID}`
+  : "TVA non applicable, art. 293 B du CGI.";
 const SOCIETE_IMMATRICULATION = "22/07/2026";
 const SOCIETE_ADRESSE = "Lieu-dit le Bois Séné, 49000 Écouflant";
 const SOCIETE_DIRECTEUR_PUBLICATION = "Aurélie BRIAND, Présidente";
@@ -617,6 +622,8 @@ Capital social : ${SOCIETE_CAPITAL}
 Siège social : ${SOCIETE_ADRESSE}
 Immatriculation : ${SOCIETE_RCS}, le ${SOCIETE_IMMATRICULATION}
 Numéro SIREN : ${SOCIETE_SIREN}
+Numéro SIRET (siège) : ${SOCIETE_SIRET}
+${MENTION_TVA}
 Identifiant européen (EUID) : ${SOCIETE_EUID}
 
 Directrice de la publication : ${SOCIETE_DIRECTEUR_PUBLICATION}
@@ -751,7 +758,8 @@ Dernière mise à jour : ${new Date().toLocaleDateString("fr-FR")}
 ${SOCIETE_NOM} — ${SOCIETE_FORME}
 Capital social : ${SOCIETE_CAPITAL}
 Siège social : ${SOCIETE_ADRESSE}
-${SOCIETE_RCS}
+${SOCIETE_RCS} — SIRET (siège) : ${SOCIETE_SIRET}
+${MENTION_TVA}
 Email : ${EMAIL_CONTACT}${TELEPHONE_CONTACT ? " — Téléphone : " + TELEPHONE_CONTACT : ""}
 
 2. OBJET
@@ -766,7 +774,7 @@ Le processus est le suivant : le client soumet une demande de réservation sans 
 
 4. PRIX ET PAIEMENT
 
-Les prix sont indiqués en euros toutes taxes comprises. Le tarif applicable est celui affiché au moment de la réservation.
+Les prix sont indiqués en euros. ${ASSUJETTI_TVA ? `Ils s'entendent toutes taxes comprises (TVA ${TAUX_TVA} %).` : `${MENTION_TVA} Les tarifs affichés sont nets, aucune TVA n'est facturée.`} Le tarif applicable est celui affiché au moment de la réservation.
 
 Le paiement s'effectue en ligne par carte bancaire via Stripe, prestataire certifié PCI-DSS : l'intégralité du montant, ou sur option un acompte de 20 % en ligne avec solde en espèces le jour de la prestation.
 
@@ -3880,9 +3888,9 @@ export default function App() {
         )
       : null;
     return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header showSteps={false} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
         {verifEmailResultat && (
           <div style={{
             background: verifEmailResultat === "ok" ? "#e8faf0" : "#fff0f0",
@@ -4036,7 +4044,7 @@ export default function App() {
         {/* Pied de page légal — obligations d'information (LCEN, RGPD, accessibilité).
             De vrais <button> plutôt que des <span> : navigables au clavier et
             annoncés correctement par les lecteurs d'écran. */}
-        <footer style={{ textAlign:"center", marginTop:18, fontSize:12, color:"#6b7f8c", lineHeight:1.9 }}>
+        <footer style={{ textAlign:"center", marginTop:"auto", paddingTop:24, fontSize:12, color:"#6b7f8c", lineHeight:1.9 }}>
           <nav aria-label="Informations légales" style={{ display:"flex", flexWrap:"wrap", gap:"4px 10px", justifyContent:"center" }}>
             {[
               ["mentions", "Mentions légales"],
@@ -4052,7 +4060,9 @@ export default function App() {
           </nav>
           <div style={{ marginTop:6, fontSize:11, color:"#6b7f8c" }}>
             {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br />
-            {SOCIETE_ADRESSE} — {SOCIETE_RCS}
+            {SOCIETE_ADRESSE}<br />
+            SIRET {SOCIETE_SIRET} · {SOCIETE_RCS}<br />
+            {MENTION_TVA}
           </div>
         </footer>
       </div>
