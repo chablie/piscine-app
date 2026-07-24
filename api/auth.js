@@ -11,6 +11,39 @@ import bcrypt from 'bcryptjs';
 import { signerSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
 import { selectUn, upsert, supprimerUn } from '../lib/supabaseAdmin.js';
 
+const SITE_URL = "https://mypiscineprivee.com";
+
+// Génère un jeton de vérification unique (48h) et envoie au client l'email
+// contenant le lien de validation. Utilise Resend via /api/envoyer-email.
+async function creerEtEnvoyerVerification(emailNorm, prenom) {
+  const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  const expire = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+  await upsert('verification_email', { token, email: emailNorm, expire_le: expire, cree_le: new Date().toISOString() });
+  const lien = `${SITE_URL}/?verifier=${encodeURIComponent(token)}`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #f8f9fa; padding: 24px;">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:32px;">🏊</div>
+        <div style="font-size:20px; font-weight:700; color:#07a0f2;">My Piscine Privée</div>
+      </div>
+      <div style="background:#fff; border-radius:14px; padding:24px;">
+        <h2 style="color:#07a0f2; margin-top:0;">Bienvenue ${prenom} !</h2>
+        <p style="color:#2C3E50; font-size:14px;">Merci d'avoir créé votre compte. Il ne reste qu'une étape : confirmez votre adresse email en cliquant sur le bouton ci-dessous.</p>
+        <div style="text-align:center; margin:24px 0;">
+          <a href="${lien}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; padding:13px 28px; border-radius:50px; font-weight:700;">Confirmer mon email</a>
+        </div>
+        <p style="color:#888; font-size:12px;">Ce lien est valable 48 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement cet email.</p>
+        <p style="color:#888; font-size:11px; word-break:break-all;">Ou copiez ce lien : ${lien}</p>
+      </div>
+    </div>`;
+  const rep = await fetch(`${SITE_URL}/api/envoyer-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ destinataire: emailNorm, sujet: 'Confirmez votre email — My Piscine Privée', html }),
+  });
+  if (!rep.ok) throw new Error(`Envoi email vérification: ${rep.status}`);
+}
+
 const ADMIN_EMAIL = "aurelie.briand@yahoo.fr";
 const PROPRIO_EMAIL = "aurelie.briand@yahoo.fr";
 const SESSION_COURTE = 60 * 60 * 8;       // 8h (admin/proprio)
@@ -121,12 +154,45 @@ export default async function handler(req, res) {
       const existant = await selectUn('comptes', 'email', emailNorm, 'email');
       if (existant) return res.status(409).json({ error: 'Un compte existe déjà avec cet email' });
       const motdepasseHache = bcrypt.hashSync(motdepasse, 10);
-      const compteData = { prenom, nom, telephone, adresse: adresse || '', codePostal: codePostal || '', ville: ville || '', reservations: [] };
+      // Le compte naît "email non vérifié" : il faudra cliquer sur le lien reçu
+      // par email. Cela détecte immédiatement une adresse mal saisie.
+      const compteData = { prenom, nom, telephone, adresse: adresse || '', codePostal: codePostal || '', ville: ville || '', reservations: [], emailVerifie: false };
       await upsert('comptes', { email: emailNorm, data: compteData });
       await upsert('comptes_auth', { email: emailNorm, motdepasse_hache: motdepasseHache, updated_at: new Date().toISOString() });
+      // Génération et envoi du lien de vérification (échec non bloquant : le
+      // compte existe, le client pourra redemander l'email s'il ne l'a pas reçu)
+      await creerEtEnvoyerVerification(emailNorm, prenom).catch(e => console.error('Envoi vérification échoué:', e));
       const token = signerSession({ role: 'locataire', email: emailNorm, exp: Date.now() + SESSION_LONGUE * 1000 }, SESSION_SECRET);
       res.setHeader('Set-Cookie', cookieSession('sp_locataire', token, SESSION_LONGUE));
       return res.status(200).json({ ok: true, email: emailNorm, compte: compteData });
+    }
+
+    // ── verifier-email : le client a cliqué sur le lien reçu par email ──
+    if (action === 'verifier-email') {
+      const { token: jeton } = req.body;
+      if (!jeton) return res.status(400).json({ error: 'Lien invalide' });
+      const ligne = await selectUn('verification_email', 'token', jeton, 'token,email,expire_le');
+      if (!ligne) return res.status(404).json({ error: 'Ce lien de vérification est invalide ou a déjà été utilisé.' });
+      if (new Date(ligne.expire_le).getTime() < Date.now()) {
+        return res.status(410).json({ error: 'Ce lien de vérification a expiré. Demandez-en un nouveau depuis votre espace.' });
+      }
+      const compte = await selectUn('comptes', 'email', ligne.email, 'email,data');
+      if (compte) {
+        await upsert('comptes', { email: ligne.email, data: { ...compte.data, emailVerifie: true } });
+      }
+      await supprimerUn('verification_email', 'token', jeton); // jeton à usage unique
+      return res.status(200).json({ ok: true, email: ligne.email });
+    }
+
+    // ── renvoyer-verification : renvoyer le lien de validation ──
+    if (action === 'renvoyer-verification') {
+      const { email } = req.body;
+      const emailNorm = (email || '').trim().toLowerCase();
+      const compte = await selectUn('comptes', 'email', emailNorm, 'email,data');
+      if (!compte) return res.status(404).json({ error: 'Compte introuvable' });
+      if (compte.data?.emailVerifie) return res.status(200).json({ ok: true, dejaVerifie: true });
+      await creerEtEnvoyerVerification(emailNorm, compte.data?.prenom || '').catch(e => console.error('Renvoi vérification échoué:', e));
+      return res.status(200).json({ ok: true });
     }
 
     // ── connexion-locataire ──

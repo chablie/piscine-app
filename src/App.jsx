@@ -2030,11 +2030,32 @@ export default function App() {
   const [suppressionResultat, setSuppressionResultat] = useState(null); // "ok" | "erreur" | null
   // Bannière de retour après paiement Stripe (lien envoyé à l'acceptation)
   const [retourPaiement, setRetourPaiement] = useState(null); // { type: "paiement", ref }
+  const [verifEmailResultat, setVerifEmailResultat] = useState(null); // "ok" | "expire" | "erreur" | null
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("paiement") === "succes") {
       setRetourPaiement({ type: "paiement", ref: params.get("ref") || "" });
       window.history.replaceState({}, "", window.location.pathname);
+    }
+    // Retour depuis le lien de vérification d'email cliqué dans la boîte du client
+    const jetonVerif = params.get("verifier");
+    if (jetonVerif) {
+      window.history.replaceState({}, "", window.location.pathname);
+      fetch('/api/auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ action: 'verifier-email', token: jetonVerif }),
+      }).then(async rep => {
+        if (rep.ok) {
+          const d = await rep.json().catch(() => ({}));
+          setVerifEmailResultat("ok");
+          // Si le compte vérifié est celui connecté, on rafraîchit son statut localement
+          if (d.email) setComptes(prev => prev[d.email] ? { ...prev, [d.email]: { ...prev[d.email], emailVerifie: true } } : prev);
+        } else if (rep.status === 410) {
+          setVerifEmailResultat("expire");
+        } else {
+          setVerifEmailResultat("erreur");
+        }
+      }).catch(() => setVerifEmailResultat("erreur"));
     }
   }, []);
   // Extras configurables
@@ -3654,6 +3675,21 @@ export default function App() {
     <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
       <Header showSteps={false} />
       <div style={{ padding: "16px 16px 32px" }}>
+        {verifEmailResultat && (
+          <div style={{
+            background: verifEmailResultat === "ok" ? "#e8faf0" : "#fff0f0",
+            border: `2px solid ${verifEmailResultat === "ok" ? "#7fd6a2" : "#FF6B6B"}`,
+            borderRadius: 12, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <div style={{ fontSize: 14, color: verifEmailResultat === "ok" ? "#1a9850" : "#c0302a", lineHeight: 1.5 }}>
+              {verifEmailResultat === "ok"
+                ? <>✅ <strong>Email confirmé !</strong> Votre adresse est bien vérifiée, votre compte est prêt.</>
+                : verifEmailResultat === "expire"
+                ? <>⏳ <strong>Lien expiré.</strong> Connectez-vous et renvoyez un email de confirmation depuis votre espace.</>
+                : <>❌ <strong>Lien invalide.</strong> Il a peut-être déjà été utilisé. Connectez-vous pour vérifier l'état de votre compte.</>}
+            </div>
+            <button onClick={() => setVerifEmailResultat(null)} style={{ background: "transparent", border: "none", color: verifEmailResultat === "ok" ? "#1a9850" : "#c0302a", fontSize: 18, cursor: "pointer", fontWeight: 700, flexShrink: 0 }}>✕</button>
+          </div>
+        )}
         {retourPaiement && (
           <div style={{ background: "#e8f6fe", border: "2px solid #39b8f5", borderRadius: 12, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <div style={{ fontSize: 14, color: "#07a0f2", lineHeight: 1.5 }}>
@@ -3670,6 +3706,25 @@ export default function App() {
               <div style={{ fontFamily:"'Nunito',sans-serif", fontSize: 20, fontWeight: 700, color: "#07a0f2", marginBottom: 4 }}>
                 Bonjour {comptes[compteConnecte]?.prenom} !
               </div>
+              {/* Rappel de vérification tant que l'email n'est pas confirmé : c'est
+                  ce qui alerte un client ayant saisi une adresse erronée. */}
+              {comptes[compteConnecte] && comptes[compteConnecte].emailVerifie === false && (
+                <div style={{ background: "#fff8e1", border: "1.5px solid #f0c040", borderRadius: 12, padding: "12px 14px", margin: "10px 0", textAlign: "left" }}>
+                  <div style={{ fontWeight: 700, color: "#a06000", fontSize: 13, marginBottom: 4 }}>📧 Vérifiez votre adresse email</div>
+                  <div style={{ fontSize: 12, color: "#a06000", lineHeight: 1.5, marginBottom: 8 }}>
+                    Un email de confirmation a été envoyé à <strong>{compteConnecte}</strong>. Cliquez sur le lien qu'il contient. Si vous ne l'avez pas reçu, vérifiez vos spams ou renvoyez-le.
+                  </div>
+                  <button onClick={async () => {
+                    try {
+                      const rep = await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'renvoyer-verification', email: compteConnecte }) });
+                      if (rep.ok) alert("📧 Email de confirmation renvoyé. Pensez à vérifier vos spams.");
+                      else alert("Impossible de renvoyer l'email pour le moment.");
+                    } catch { alert("Erreur réseau."); }
+                  }} style={{ padding: "6px 14px", borderRadius: 50, background: "#fff", color: "#a06000", border: "1.5px solid #f0c040", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                    Renvoyer l'email de confirmation
+                  </button>
+                </div>
+              )}
               {sessionEnCours ? (
                 // Session active en ce moment
                 <div style={{ background: "#07a0f2", borderRadius: 14, padding: "16px", margin: "12px 0", color: "#fff" }}>
@@ -3720,16 +3775,36 @@ export default function App() {
               </button>
             </>
           ) : (
-            // ── Accueil visiteur ──
+            // ── Accueil visiteur : choix du profil, façon Swimmy ──
             <>
-              <div style={{ fontSize: 14, color: "#6b7f8c", marginBottom: 18, lineHeight: 1.6 }}>Bienvenue ! Réservez notre piscine privée ou accédez à votre espace.</div>
+              <div style={{ fontSize: 14, color: "#6b7f8c", marginBottom: 16, lineHeight: 1.6 }}>Bienvenue ! Que souhaitez-vous faire ?</div>
               <BanniereInstallation />
-              <button style={btnP} onClick={() => setMode("annonce")}>🏊 Voir l'annonce & Réserver</button>
-              <button style={{ ...btnS, marginTop: 10 }} onClick={() => { setAuthMode("login"); setMode("auth"); }}>👤 Se connecter / Créer un compte</button>
+
+              {/* Carte baigneur */}
+              <button onClick={() => setMode("annonce")}
+                style={{ width: "100%", textAlign: "left", background: "#e8f6fe", border: "2px solid #39b8f5", borderRadius: 16, padding: "16px 18px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
+                <div style={{ fontSize: 34, flexShrink: 0 }}>🏊</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Je veux me baigner</div>
+                  <div style={{ fontSize: 12.5, color: "#6b7f8c", lineHeight: 1.4, marginTop: 2 }}>Voir l'annonce, choisir un créneau et réserver la piscine.</div>
+                </div>
+                <div style={{ fontSize: 20, color: "#07a0f2", flexShrink: 0 }}>→</div>
+              </button>
+
+              {/* Carte espace client (connexion / inscription) */}
+              <button onClick={() => { setAuthMode("login"); setMode("auth"); }}
+                style={{ width: "100%", textAlign: "left", background: "#fff", border: "2px solid #b8e0f8", borderRadius: 16, padding: "16px 18px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
+                <div style={{ fontSize: 34, flexShrink: 0 }}>👤</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Mon espace baigneur</div>
+                  <div style={{ fontSize: 12.5, color: "#6b7f8c", lineHeight: 1.4, marginTop: 2 }}>Me connecter ou créer un compte pour suivre mes réservations.</div>
+                </div>
+                <div style={{ fontSize: 20, color: "#07a0f2", flexShrink: 0 }}>→</div>
+              </button>
             </>
           )}
           <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid #e0eef2", display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-            <button style={{ background:"none", border:"1px solid #b8e0f8", borderRadius:8, padding:"6px 14px", fontSize:12, color:"#07a0f2", cursor:"pointer" }} onClick={() => setMode(proprioConnecte || adminConnecte ? "proprio" : "loginProprio")}>🔑 Espace propriétaire</button>
+            <button style={{ background:"none", border:"1px solid #b8e0f8", borderRadius:8, padding:"6px 14px", fontSize:12, color:"#07a0f2", cursor:"pointer" }} onClick={() => setMode(proprioConnecte || adminConnecte ? "proprio" : "loginProprio")}>🔑 Je suis la propriétaire</button>
             <button style={{ background:"none", border:"1px solid #ddd", borderRadius:8, padding:"6px 14px", fontSize:11, color:"#aaa", cursor:"pointer" }} onClick={() => setMode(adminConnecte ? "proprio" : "loginAdmin")}>⚙️ Admin</button>
           </div>
         </div>
@@ -5897,8 +5972,8 @@ export default function App() {
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ fontSize: 22 }}>✅</div>
                   <div>
-                    <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14 }}>Téléphone vérifié</div>
-                    <div style={{ fontSize: 12, color: "#6b7f8c" }}>Votre numéro a été confirmé. Vous pouvez finaliser votre réservation.</div>
+                    <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14 }}>{otpCanal === "email" ? "Email vérifié" : "Téléphone vérifié"}</div>
+                    <div style={{ fontSize: 12, color: "#6b7f8c" }}>{otpCanal === "email" ? "Votre adresse email a été confirmée." : "Votre numéro a été confirmé."} Vous pouvez finaliser votre réservation.</div>
                   </div>
                 </div>
               ) : (
