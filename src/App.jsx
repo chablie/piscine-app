@@ -565,18 +565,18 @@ const EQUIPEMENTS_LABELS = {
 // confidentialité. Une seule source de vérité : modifier ici met tout à jour.
 const SOCIETE_NOM = "AB KAIZEN";
 const SOCIETE_FORME = "Société par actions simplifiée à associé unique (SASU)";
-const SOCIETE_CAPITAL = "1 000,00 €";
+const SOCIETE_CAPITAL = "1 000 €";
 const SOCIETE_RCS = "107 413 965 R.C.S. Angers";
 const SOCIETE_SIREN = "107 413 965";
 // SIRET du siège = SIREN + code établissement (NIC, 5 chiffres). À compléter dès
 // que tu l'as (sur ton avis de situation INSEE / extrait Kbis). Laisse "" tant que
 // tu ne l'as pas : la facture affichera alors le SIREN + RCS, déjà suffisant.
-const SOCIETE_SIRET = "";
+const SOCIETE_SIRET = "107 413 965 00016";
 // ── Paramètres de facturation ──
-// Numéro de facture : préfixe fixe + compteur séquentiel à 4 chiffres (0001, 0002…).
-// Le compteur est géré côté serveur (Supabase) pour garantir une suite continue,
-// sans trou ni doublon. Modifie le préfixe ici si besoin (ex. "FA2026-").
-const PREFIXE_FACTURE = "FA2200-";
+// Numéro de facture : FA + année en cours + compteur à 4 chiffres, remis à
+// 0001 chaque 1er janvier (ex. FA2026-0001, FA2026-0002… puis FA2027-0001).
+// Le numéro complet est calculé et figé côté serveur (Supabase) au paiement ;
+// le client se contente de l'afficher (r.numeroFacture).
 // TVA : mets à false tant que tu es en franchise en base (art. 293 B du CGI).
 // Passe à true UNIQUEMENT après confirmation de ton assujettissement : la facture
 // affichera alors automatiquement le détail HT / TVA / TTC.
