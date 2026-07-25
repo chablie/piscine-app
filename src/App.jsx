@@ -188,6 +188,23 @@ function detailPrix(adultes, enfants12, creneaux) {
   return { normal: normal.length * PAS, soir: soir.length * PAS };
 }
 function formatEur(n) { return (n || 0).toFixed(2).replace(".", ",") + " €"; }
+// Une réservation n'est définitivement réservée qu'une fois le paiement confirmé.
+// Sert notamment à verrouiller l'état des lieux tant que la réservation n'est pas réglée.
+function estPayee(r) { return r?.paiement?.statut === "paye"; }
+
+// Ajoute automatiquement au contrôle de l'état des lieux les extras loués par
+// CE locataire (barbecue, hamac, bouées…), en plus du mobilier fixe de la
+// piscine — pas besoin de les ajouter à la main à chaque réservation.
+function elementsEdlAvecExtras(elementsBase, extrasDisponibles, reservation) {
+  const labelsExtras = (extrasDisponibles || [])
+    .filter(e => (reservation?.extrasChoisis?.[e.id] || 0) > 0)
+    .map(e => {
+      const qte = reservation.extrasChoisis[e.id];
+      const suffixe = e.type === "personne" && qte > 1 ? ` (×${qte})` : "";
+      return `${e.emoji ? e.emoji + " " : ""}${e.nom}${suffixe}`;
+    });
+  return [...elementsBase, ...labelsExtras];
+}
 
 // ─── Facturation ────────────────────────────────────────────────────────────
 // Numéro de facture affiché : le numéro légal figé (r.numeroFacture) s'il existe,
@@ -3073,9 +3090,10 @@ export default function App() {
   // Validation de l'état des lieux d'entrée le jour J (depuis la page edlEntree)
   function validerEdlEntree() {
     // Compléter les réponses par défaut (tout présent/fonctionnel) pour les
-    // éléments que le locataire n'a pas touchés — cocher est l'exception
+    // éléments que le locataire n'a pas touchés — cocher est l'exception.
+    // La liste inclut le mobilier fixe + les extras loués pour CETTE réservation.
     const reponsesCompletes = {};
-    elementsEdl.forEach(item => { reponsesCompletes[item] = edlReponses[item] || { present: true, fonctionnel: true }; });
+    elementsEdlAvecExtras(elementsEdl, extras, reservation).forEach(item => { reponsesCompletes[item] = edlReponses[item] || { present: true, fonctionnel: true }; });
     const edlEntree = { reponses: reponsesCompletes, commentaire: edlCommentaire, signature: edlSignature, date: new Date().toISOString() };
     setReservations(prev => {
       const next = prev.map(r => r.ref === reservation?.ref ? { ...r, edlEntree, edlEntreeFait: true } : r);
@@ -3323,8 +3341,9 @@ export default function App() {
   }
 
   function cloturerSession() {
+    // Même liste que l'entrée (mobilier fixe + extras loués) pour rester cohérent.
     const reponsesCompletes = {};
-    elementsEdl.forEach(item => { reponsesCompletes[item] = edlReponsesSortie[item] || { present: true, fonctionnel: true }; });
+    elementsEdlAvecExtras(elementsEdl, extras, reservation).forEach(item => { reponsesCompletes[item] = edlReponsesSortie[item] || { present: true, fonctionnel: true }; });
     const edlSortie = { reponses: reponsesCompletes, commentaire: edlCommentaireSortie, signature: edlSignatureSortie, date: new Date().toISOString() };
     setReservations(prev => {
       const next = prev.map(r => r.ref === reservation?.ref ? { ...r, edlSortie, photosCasse, descriptionCasse, edlSortieFait: true, edlValideProprio: false } : r);
@@ -3608,6 +3627,33 @@ export default function App() {
     );
   }
 
+  // ── Pied de page légal réutilisable (présent sur toutes les pages publiques) ──
+  // origine : la page depuis laquelle on ouvre une page légale, pour y revenir.
+  // sticky  : ancre le pied de page tout en bas (nécessite un parent flex-colonne).
+  const PiedDePageLegal = ({ origine = "accueil", sticky = false }) => (
+    <footer style={{ textAlign:"center", marginTop: sticky ? "auto" : 28, paddingTop:24, fontSize:12, color:"#6b7f8c", lineHeight:1.9 }}>
+      <nav aria-label="Informations légales" style={{ display:"flex", flexWrap:"wrap", gap:"4px 10px", justifyContent:"center" }}>
+        {[
+          ["mentions", "Mentions légales"],
+          ["confidentialite", "Confidentialité"],
+          ["cgu", "CGV / CGU"],
+          ["accessibilite", "Accessibilité"],
+        ].map(([cle, libelle]) => (
+          <button key={cle} onClick={() => { setModeOrigineAvantLegal(origine); setMode(cle); }}
+            style={{ background:"none", border:"none", padding:"2px 4px", color:"#0480c4", fontSize:12, fontFamily:"inherit", cursor:"pointer", textDecoration:"underline" }}>
+            {libelle}
+          </button>
+        ))}
+      </nav>
+      <div style={{ marginTop:6, fontSize:11, color:"#6b7f8c" }}>
+        {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br />
+        {SOCIETE_ADRESSE}<br />
+        SIRET {SOCIETE_SIRET} · {SOCIETE_RCS}<br />
+        {MENTION_TVA}
+      </div>
+    </footer>
+  );
+
   // ── ÉCRAN DE CHARGEMENT INITIAL ───────────────────────────────────────────
   if (chargementInitial) return (
     <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center" }}>
@@ -3829,6 +3875,7 @@ export default function App() {
             </button>
           )}
           <button style={btnS} onClick={() => setMode("accueil")}>← Retour</button>
+          <PiedDePageLegal origine="annonce" />
         </div>
       </div>
     </div>
@@ -3883,6 +3930,7 @@ export default function App() {
           r.email?.toLowerCase() === compteConnecte.toLowerCase() &&
           r.date === today() &&
           r.statut === "acceptee" &&
+          estPayee(r) &&
           parseFloat(r.heureDebut) <= heureNow &&
           parseFloat(r.heureFin) > heureNow
         )
@@ -4041,30 +4089,8 @@ export default function App() {
             ))}
           </div>
         )}
-        {/* Pied de page légal — obligations d'information (LCEN, RGPD, accessibilité).
-            De vrais <button> plutôt que des <span> : navigables au clavier et
-            annoncés correctement par les lecteurs d'écran. */}
-        <footer style={{ textAlign:"center", marginTop:"auto", paddingTop:24, fontSize:12, color:"#6b7f8c", lineHeight:1.9 }}>
-          <nav aria-label="Informations légales" style={{ display:"flex", flexWrap:"wrap", gap:"4px 10px", justifyContent:"center" }}>
-            {[
-              ["mentions", "Mentions légales"],
-              ["confidentialite", "Confidentialité"],
-              ["cgu", "CGV / CGU"],
-              ["accessibilite", "Accessibilité"],
-            ].map(([cle, libelle]) => (
-              <button key={cle} onClick={() => { setModeOrigineAvantLegal("accueil"); setMode(cle); }}
-                style={{ background:"none", border:"none", padding:"2px 4px", color:"#0480c4", fontSize:12, fontFamily:"inherit", cursor:"pointer", textDecoration:"underline" }}>
-                {libelle}
-              </button>
-            ))}
-          </nav>
-          <div style={{ marginTop:6, fontSize:11, color:"#6b7f8c" }}>
-            {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br />
-            {SOCIETE_ADRESSE}<br />
-            SIRET {SOCIETE_SIRET} · {SOCIETE_RCS}<br />
-            {MENTION_TVA}
-          </div>
-        </footer>
+        {/* Pied de page légal — obligations d'information (LCEN, RGPD, accessibilité). */}
+        <PiedDePageLegal origine="accueil" sticky />
       </div>
     </div>
   );
@@ -4193,6 +4219,7 @@ export default function App() {
           )}
         </div>
         <button style={btnS} onClick={()=>setMode("accueil")}>← Accueil</button>
+        <PiedDePageLegal origine="auth" />
       </div>
     </div>
     );
@@ -4401,7 +4428,14 @@ export default function App() {
                     )
                   })()}
                     <div style={{ display:"flex", gap:8, marginTop:10 }}>
-                      {!r.edlEntreeFait && (
+                      {!r.edlEntreeFait && !estPayee(r) && r.statut === "acceptee" && (
+                        // Verrouillé tant que la réservation n'est pas réglée : le bandeau
+                        // de paiement est déjà affiché juste au-dessus pour indiquer quoi faire.
+                        <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#f5f5f5", color:"#888", textAlign:"center", fontWeight:600, fontSize:12 }}>
+                          🔒 État des lieux disponible après règlement
+                        </div>
+                      )}
+                      {!r.edlEntreeFait && estPayee(r) && (
                         <button onClick={() => { setReservation(r); setMode("edlEntree"); }}
                           style={{ flex:1, padding:"9px", borderRadius:8, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:12, cursor:"pointer" }}>
                           📷 État des lieux d'entrée
@@ -4568,6 +4602,7 @@ export default function App() {
         </div>
         <div style={{ padding: "0 8px 24px" }}>
           <button style={{ width:"100%", padding:"12px", borderRadius:10, background:"transparent", border:"2px solid #07a0f2", color:"#07a0f2", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={() => setMode("accueil")}>← Retour à l'accueil</button>
+          <PiedDePageLegal origine="compte" />
         </div>
       </div>
     );
@@ -4713,6 +4748,7 @@ export default function App() {
             style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}>
             ← Retour
           </button>
+          <PiedDePageLegal origine="accueil" />
         </div>
       </div>
     );
@@ -4767,6 +4803,7 @@ export default function App() {
         </div>
         <button style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}
           onClick={()=>setMode("accueil")}>← Accueil</button>
+        <PiedDePageLegal origine="accueil" />
       </div>
     </div>
   );
@@ -4821,6 +4858,7 @@ export default function App() {
         </div>
         <button style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}
           onClick={()=>setMode("accueil")}>← Accueil</button>
+        <PiedDePageLegal origine="accueil" />
       </div>
     </div>
   );
@@ -5741,6 +5779,7 @@ export default function App() {
                     <button style={btnS} onClick={() => setMode("accueil")}>← Accueil</button>
           <button style={{ background:"transparent", color:"#FF6B6B", border:"2px solid #FF6B6B", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%", marginTop:8 }}
             onClick={() => { if (adminConnecte) deconnecterAdmin(); if (proprioConnecte) deconnecterProprio(); }}>🔓 Se déconnecter</button>
+          <PiedDePageLegal origine="proprio" />
         </div>
       </div>
     );
@@ -5947,6 +5986,7 @@ export default function App() {
         )}
         <button style={btnP} onClick={async () => { if (await validerEtape1()) setStep(2); }}>Continuer →</button>
         <button style={btnS} onClick={() => setMode("accueil")}>← Accueil</button>
+        <PiedDePageLegal origine="locataire" />
       </div>
     </div>
   );
@@ -5966,6 +6006,7 @@ export default function App() {
         </div>
         <button style={{ ...btnP, opacity: form.reglementAccepte ? 1 : .5 }} onClick={() => form.reglementAccepte && setStep(3)}>Accepter et continuer →</button>
         <button style={btnS} onClick={() => setStep(1)}>← Retour</button>
+        <PiedDePageLegal origine="locataire" />
       </div>
     </div>
   );
@@ -6061,6 +6102,7 @@ export default function App() {
         </div>
         <button style={btnP} onClick={() => setStep(4)}>Continuer →</button>
         <button style={btnS} onClick={() => setStep(2)}>← Retour</button>
+        <PiedDePageLegal origine="locataire" />
       </div>
     </div>
   );
@@ -6272,12 +6314,33 @@ export default function App() {
         <div style={{ textAlign:"center", fontSize:12, color:"#6b7f8c", marginTop:8 }}>
           Aucun paiement maintenant — vous serez recontacté(e) après validation par le propriétaire.
         </div>
+        <PiedDePageLegal origine="locataire" />
       </div>
     </div>
   );
 
   // ── PAGE ÉTAT DES LIEUX D'ENTRÉE (le jour J, depuis Mon compte ou la bannière) ──
-  if (mode === "edlEntree") return (
+  if (mode === "edlEntree") {
+    // Garde-fou : l'état des lieux n'a de sens que sur une réservation réglée.
+    // Protège contre un accès direct (état manipulé) même si les boutons qui y
+    // mènent sont déjà masqués tant que ce n'est pas payé.
+    if (!estPayee(reservation)) return (
+      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <Header showSteps={false} />
+        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+          <div style={{ ...card, textAlign: "center" }}>
+            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
+            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>État des lieux indisponible</div>
+            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+              L'état des lieux d'entrée n'est accessible qu'une fois la réservation réglée.
+            </div>
+            <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
+          </div>
+          <PiedDePageLegal origine="accueil" sticky />
+        </div>
+      </div>
+    );
+    return (
     <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
       <Header showSteps={false} />
       <div style={{ padding: "16px 16px 32px" }}>
@@ -6287,7 +6350,7 @@ export default function App() {
           <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.5 }}>
             Pour chaque élément, vérifiez qu'il est bien <strong>présent</strong> et <strong>fonctionnel</strong> (les photos de référence de la propriétaire sont affichées). En cas de souci, décochez et précisez dans les commentaires.
           </div>
-          {elementsEdl.map(item => {
+          {elementsEdlAvecExtras(elementsEdl, extras, reservation).map(item => {
             const rep = edlReponses[item] || { present: true, fonctionnel: true };
             const refPhotos = inventaire[item] || [];
             return (
@@ -6331,6 +6394,7 @@ export default function App() {
       </div>
     </div>
   );
+  }
 
   // ── ÉTAPE 6 : Confirmation / En attente ───────────────────────────────────
   if (mode === "locataire" && step === 5) {
@@ -6427,6 +6491,25 @@ export default function App() {
 
   // ── PAGE ÉTAT DES LIEUX DE SORTIE (le jour J, depuis Mon compte ou la bannière) ──
   if (mode === "edlSortie") {
+    // Garde-fou : la sortie n'a de sens que sur une réservation réglée (une
+    // sortie ne peut logiquement survenir sans entrée, déjà verrouillée par
+    // paiement, mais on protège aussi cet écran contre un accès direct).
+    if (!estPayee(reservation)) return (
+      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <Header showSteps={false} />
+        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+          <div style={{ ...card, textAlign: "center" }}>
+            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
+            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>État des lieux indisponible</div>
+            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+              L'état des lieux de sortie n'est accessible qu'une fois la réservation réglée.
+            </div>
+            <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
+          </div>
+          <PiedDePageLegal origine="accueil" sticky />
+        </div>
+      </div>
+    );
     // Garde-fou : même en arrivant directement sur cet écran (retour arrière,
     // lien mémorisé), la sortie reste verrouillée avant les 30 dernières minutes.
     if (!sortieAutorisee(reservation)) return (
@@ -6456,7 +6539,7 @@ export default function App() {
           <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.5 }}>
             Vérifiez chaque élément dans l'état où vous le laissez : toujours <strong>présent</strong> et <strong>fonctionnel</strong> ?
           </div>
-          {elementsEdl.map(item => {
+          {elementsEdlAvecExtras(elementsEdl, extras, reservation).map(item => {
             const rep = edlReponsesSortie[item] || { present: true, fonctionnel: true };
             const refPhotos = inventaire[item] || [];
             return (
