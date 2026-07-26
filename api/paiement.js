@@ -6,7 +6,7 @@
 //     session (propriétaire/admin uniquement) car c'est un mouvement d'argent réel.
 
 import { selectUn, upsert } from '../lib/supabaseAdmin.js';
-import { sessionDepuisRequete } from '../lib/session.js';
+import { sessionDepuisRequete, signerSession } from '../lib/session.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
 
@@ -52,9 +52,24 @@ export default async function handler(req, res) {
       const prixRep = await fetch('https://api.stripe.com/v1/prices', { method: 'POST', headers: stripeHeaders, body: prixBody });
       const prix = await prixRep.json();
       if (!prixRep.ok) { console.error('Erreur Stripe (price):', prix); return res.status(502).json({ error: prix.error?.message || 'Erreur Stripe (prix)' }); }
+      // Jeton de reconnexion automatique : le paiement se fait souvent depuis un
+      // lien reçu par email (autre appareil, session déjà expirée). Sans ce jeton,
+      // le locataire retombe sur "Mes réservations" déconnecté et doit se
+      // ré-authentifier juste après avoir payé. Le jeton est à courte durée de
+      // vie (30 min, largement suffisant pour aller-retour Stripe) et ne fait que
+      // rétablir SA propre session — même niveau de sécurité qu'un lien de
+      // réinitialisation de mot de passe.
+      const SESSION_SECRET = process.env.SESSION_SECRET;
+      let urlJeton = "";
+      if (SESSION_SECRET && r.email) {
+        const jeton = signerSession({ role: "paiement-retour", email: r.email, ref, exp: Date.now() + 30 * 60 * 1000 }, SESSION_SECRET);
+        urlJeton = `&jeton=${encodeURIComponent(jeton)}`;
+      } else {
+        console.error("SESSION_SECRET manquant ou email absent : reconnexion automatique après paiement désactivée pour", ref);
+      }
       const lienBody = new URLSearchParams({
         'line_items[0][price]': prix.id, 'line_items[0][quantity]': '1', 'metadata[ref]': ref,
-        'after_completion[type]': 'redirect', 'after_completion[redirect][url]': `${SITE_URL}/?paiement=succes&ref=${encodeURIComponent(ref)}`,
+        'after_completion[type]': 'redirect', 'after_completion[redirect][url]': `${SITE_URL}/?paiement=succes&ref=${encodeURIComponent(ref)}${urlJeton}`,
       });
       const lienRep = await fetch('https://api.stripe.com/v1/payment_links', { method: 'POST', headers: stripeHeaders, body: lienBody });
       const lien = await lienRep.json();

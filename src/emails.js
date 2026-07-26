@@ -51,10 +51,15 @@ async function envoyerSms(destinataire, message) {
   }
 }
 
+// Lien direct vers l'espace de gestion (URL secrète, cf. HASH_ACCES_PROPRIO
+// dans App.jsx). Placé dans les SMS reçus par la propriétaire pour ouvrir le
+// tableau de bord d'un simple tap depuis le téléphone.
+const LIEN_ESPACE_PROPRIO = "https://mypiscineprivee.com/#acces-gestion";
+
 // ─── SMS : nouvelle demande de réservation (alerte instantanée propriétaire) ──
 export async function envoyerSmsNouvelleDemande(reservation) {
   const montant = reservation.totalGeneral ?? reservation.prix ?? 0;
-  const message = `🔔 My Piscine Privée : nouvelle demande de ${reservation.prenom} ${reservation.nom} le ${reservation.date} de ${formatHeureEmail(reservation.heureDebut)} à ${formatHeureEmail(reservation.heureFin)} — ${formatEurEmail(montant)}. Réf ${reservation.ref}.`;
+  const message = `🔔 My Piscine Privée : nouvelle demande de ${reservation.prenom} ${reservation.nom} le ${reservation.date} de ${formatHeureEmail(reservation.heureDebut)} à ${formatHeureEmail(reservation.heureFin)} — ${formatEurEmail(montant)}. Réf ${reservation.ref}. Gérer : ${LIEN_ESPACE_PROPRIO}`;
   return envoyerSms(TELEPHONE_PROPRIO, message);
 }
 
@@ -279,6 +284,6 @@ export async function envoyerEmailEdlAValider(reservation, emailProprio) {
 
 // ─── SMS : alerte instantanée état des lieux à valider ───────────────────────
 export async function envoyerSmsEdlAValider(reservation) {
-  const message = `📋 My Piscine Privée : ${reservation.prenom} a clôturé sa session (${reservation.ref}). État des lieux signé, à valider dans ton espace après ton tour de la piscine.`;
+  const message = `📋 My Piscine Privée : ${reservation.prenom} a clôturé sa session (${reservation.ref}). État des lieux signé, à valider dans ton espace après ton tour de la piscine. Ouvrir : ${LIEN_ESPACE_PROPRIO}`;
   return envoyerSms(TELEPHONE_PROPRIO, message);
 }

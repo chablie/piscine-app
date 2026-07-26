@@ -8,7 +8,7 @@
 //   - deconnexion
 
 import bcrypt from 'bcryptjs';
-import { signerSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
+import { signerSession, verifierSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
 import { selectUn, upsert, supprimerUn } from '../lib/supabaseAdmin.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
@@ -214,6 +214,25 @@ export default async function handler(req, res) {
       const token = signerSession({ role: 'locataire', email: emailNorm, exp: Date.now() + SESSION_LONGUE * 1000 }, SESSION_SECRET);
       res.setHeader('Set-Cookie', cookieSession('sp_locataire', token, SESSION_LONGUE));
       return res.status(200).json({ ok: true, email: emailNorm, compte: profil?.data || {} });
+    }
+
+    // ── connexion-retour-paiement : reconnexion automatique après un paiement ──
+    // effectué depuis un lien reçu par email (session éventuellement absente
+    // ou expirée dans ce navigateur). Le jeton est signé côté serveur au moment
+    // de la création du lien Stripe, valable 30 minutes, à usage limité à CE
+    // retour de paiement (voir /api/paiement, action creer-lien-paiement).
+    if (action === 'connexion-retour-paiement') {
+      const { jeton } = req.body;
+      const payload = jeton ? verifierSession(jeton, SESSION_SECRET) : null;
+      if (!payload || payload.role !== 'paiement-retour' || !payload.email) {
+        return res.status(401).json({ error: 'Jeton de reconnexion invalide ou expiré' });
+      }
+      const emailNorm = payload.email;
+      const profil = await selectUn('comptes', 'email', emailNorm, 'data');
+      if (!profil) return res.status(404).json({ error: 'Compte introuvable' });
+      const token = signerSession({ role: 'locataire', email: emailNorm, exp: Date.now() + SESSION_LONGUE * 1000 }, SESSION_SECRET);
+      res.setHeader('Set-Cookie', cookieSession('sp_locataire', token, SESSION_LONGUE));
+      return res.status(200).json({ ok: true, email: emailNorm, compte: profil.data || {} });
     }
 
     // ── reinitialiser-mdp-locataire (après validation OTP côté client) ──

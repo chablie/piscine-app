@@ -480,11 +480,17 @@ function heuresBloquees(reservations, date) {
 }
 
 // Pour une date donnée : retourne le statut créneau par créneau (pas de 30 min)
-function statutHeures(disponibilites, reservations, date) {
+function statutHeures(disponibilites, reservations, date, maintenant = new Date()) {
   const plages = disponibilites[date] || [];
   const blocked = heuresBloquees(reservations, date);
+  // Un créneau déjà commencé aujourd'hui n'est plus réservable, même si la
+  // plage horaire est ouverte et libre (on ne peut pas remonter le temps).
+  const aujourdhuiISO = maintenant.toISOString().split("T")[0];
+  const estAujourdhui = date === aujourdhuiISO;
+  const heureActuelle = maintenant.getHours() + maintenant.getMinutes() / 60;
   const result = {};
   ALL_SLOTS.forEach(h => {
+    if (estAujourdhui && h < heureActuelle) { result[h] = "passe"; return; }
     const dispo = plages.some(p => h >= p.debut && h < p.fin);
     const res = reservations.find(r => r.date === date && r.paiement?.statut === "paye" && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
     if (res) result[h] = "reserve";
@@ -611,6 +617,21 @@ const SOCIETE_SIRET = "107 413 965 00016";
 // Passe à true UNIQUEMENT après confirmation de ton assujettissement : la facture
 // affichera alors automatiquement le détail HT / TVA / TTC.
 const ASSUJETTI_TVA = false;
+// Vérification du numéro de téléphone à la réservation :
+//   - false (actuel) : si le SMS échoue (Twilio en essai gratuit ne peut envoyer
+//     qu'à des numéros vérifiés), on bascule sur un code par email pour ne pas
+//     bloquer le client. Le numéro n'est alors PAS confirmé joignable.
+//   - true : SMS UNIQUEMENT, aucune bascule email. À activer quand Twilio passe
+//     en version payante — le but étant bien de vérifier le NUMÉRO. (La vérif de
+//     l'email, elle, se fait déjà à la création du compte via le lien reçu.)
+const SMS_OBLIGATOIRE = false;
+// Lien "Écrire un avis" Google de l'établissement. Proposé au locataire après un
+// bon retour (4-5★) pour qu'il publie lui-même son avis sur Google (on ne peut
+// pas publier à sa place : Google exige un acte volontaire depuis son compte).
+// Pour l'obtenir : fiche d'établissement Google → "Demander des avis" → copier
+// le lien court (de la forme https://g.page/r/XXXX/review ou https://search.google.com/local/writereview?placeid=XXXX).
+// Laisser "" tant que la fiche n'est pas prête : le bouton n'apparaîtra pas.
+const LIEN_AVIS_GOOGLE = "";
 const TAUX_TVA = 20; // en %, utilisé seulement si ASSUJETTI_TVA = true
 const SOCIETE_EUID = "FR4901.107413965";
 // Mention TVA unique, réutilisée dans les mentions légales, les CGV, le pied de
@@ -1347,8 +1368,8 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
     onToggle(next);
   }
 
-  const coulBg = { libre: "#e8f6fe", reserve: "#ffd6d6", tampon: "#ffe8b0", ferme: "#f0f0f0" };
-  const coulText = { libre: "#07a0f2", reserve: "#c0302a", tampon: "#a06000", ferme: "#bbb" };
+  const coulBg = { libre: "#e8f6fe", reserve: "#ffd6d6", tampon: "#ffe8b0", ferme: "#f0f0f0", passe: "#f0f0f0" };
+  const coulText = { libre: "#07a0f2", reserve: "#c0302a", tampon: "#a06000", ferme: "#bbb", passe: "#bbb" };
 
   return (
     <div>
@@ -1384,7 +1405,7 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
               <br />
               <span style={{ fontSize: 9, fontWeight: 400, opacity: .85 }}>
                 {sel ? (isMin && isMax ? "✓ 30 min" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
-                 st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "ferme" ? "Fermé" : "Libre"}
+                 st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "passe" ? "Passé" : st === "ferme" ? "Fermé" : "Libre"}
               </span>
               {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 8, color: "#f0a500", marginTop: 1 }}>+1€/h 🌙</div>}
             </div>
@@ -1407,7 +1428,7 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
       )}
       {/* Légende */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        {[["#07a0f2","#fff","Sélectionné"],["#e8f6fe","#07a0f2","Libre"],["#ffd6d6","#c0302a","Réservé"],["#ffe8b0","#a06000","Indisponible"],["#f0f0f0","#bbb","Fermé"]].map(([bg,col,label])=>(
+        {[["#07a0f2","#fff","Sélectionné"],["#e8f6fe","#07a0f2","Libre"],["#ffd6d6","#c0302a","Réservé"],["#ffe8b0","#a06000","Indisponible"],["#f0f0f0","#bbb","Fermé"],["#f0f0f0","#bbb","Passé"]].map(([bg,col,label])=>(
           <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:11}}>
             <div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${col}`}}/>
             <span style={{color:"#6b7f8c"}}>{label}</span>
@@ -2281,6 +2302,25 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("paiement") === "succes") {
       setRetourPaiement({ type: "paiement", ref: params.get("ref") || "" });
+      // Reconnexion automatique : le paiement vient souvent d'un lien reçu par
+      // email, dans un navigateur où la session peut être absente ou expirée.
+      // Sans ce jeton, le locataire se retrouve déconnecté juste après avoir
+      // payé et doit ressaisir son mot de passe pour voir sa réservation.
+      const jetonRetour = params.get("jeton");
+      if (jetonRetour) {
+        fetch('/api/auth', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ action: 'connexion-retour-paiement', jeton: jetonRetour }),
+        }).then(async rep => {
+          if (rep.ok) {
+            const d = await rep.json();
+            setComptes(prev => ({ ...prev, [d.email]: d.compte }));
+            setCompteConnecte(d.email);
+            setForm(f => ({ ...f, prenom: d.compte.prenom || "", nom: d.compte.nom || "", email: d.email, telephone: d.compte.telephone || "" }));
+            sessionStorage.setItem('sp_mode', 'compte');
+          }
+        }).catch(e => console.error('Reconnexion automatique après paiement échouée:', e));
+      }
       window.history.replaceState({}, "", window.location.pathname);
     }
     // Retour depuis le lien de vérification d'email cliqué dans la boîte du client
@@ -3020,6 +3060,14 @@ export default function App() {
     if (!form.date) e.date = "Sélectionnez une date";
     if (form.creneaux.length === 0) e.creneaux = "Sélectionnez au moins un créneau";
     else if (form.creneaux.length < MIN_SLOTS) e.creneaux = "La réservation doit durer au moins 1 heure";
+    else if (form.date === today()) {
+      // Garde-fou : un créneau valide au chargement de la page peut être devenu
+      // passé entre-temps (session laissée ouverte, horloge qui avance).
+      const heureActuelle = new Date().getHours() + new Date().getMinutes() / 60;
+      if (Math.min(...form.creneaux) < heureActuelle) {
+        e.creneaux = "Ce créneau est déjà passé. Merci d'en choisir un autre.";
+      }
+    }
     if (form.adultes < 1) e.adultes = "Minimum 1 adulte";
     if (form.formuleGroupe && FORMULES_GROUPE[form.formuleGroupe]) {
       const f = FORMULES_GROUPE[form.formuleGroupe];
@@ -3189,16 +3237,19 @@ export default function App() {
         setOtpEnvoye(true);
       } else {
         const d = await rep.json().catch(() => ({}));
-        if (canal === "sms") {
-          // Échec du SMS : on bascule tout de suite sur l'email plutôt que de
-          // laisser le client devant un message d'erreur sans solution.
+        if (canal === "sms" && !SMS_OBLIGATOIRE) {
+          // Échec du SMS : on bascule sur l'email plutôt que de laisser le client
+          // devant un message d'erreur sans solution. (Désactivé quand
+          // SMS_OBLIGATOIRE = true : on veut alors vraiment vérifier le numéro.)
           setOtpEnCours(false);
           return envoyerOTP("email");
         }
-        setOtpErreur(d.error || "Erreur lors de l'envoi du code. Vérifiez vos coordonnées.");
+        setOtpErreur(d.error || (canal === "sms"
+          ? "Envoi du SMS impossible. Vérifiez votre numéro de téléphone et réessayez."
+          : "Erreur lors de l'envoi du code. Vérifiez vos coordonnées."));
       }
     } catch (e) {
-      if (canal === "sms") { setOtpEnCours(false); return envoyerOTP("email"); }
+      if (canal === "sms" && !SMS_OBLIGATOIRE) { setOtpEnCours(false); return envoyerOTP("email"); }
       setOtpErreur("Erreur lors de l'envoi. Vérifiez votre connexion.");
     }
     setOtpEnCours(false);
@@ -6274,10 +6325,12 @@ export default function App() {
                         style={{ width: "100%", padding: "11px", borderRadius: 9, background: "#07a0f2", color: "#fff", border: "none", fontWeight: 700, fontSize: 14, cursor: otpEnCours ? "not-allowed" : "pointer", opacity: otpEnCours ? 0.7 : 1 }}>
                         {otpEnCours ? "Envoi en cours…" : "📲 Recevoir mon code par SMS"}
                       </button>
-                      <button onClick={() => envoyerOTP("email")} disabled={otpEnCours}
-                        style={{ width: "100%", marginTop: 8, background: "none", border: "none", color: "#0480c4", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
-                        Je préfère recevoir le code par email
-                      </button>
+                      {!SMS_OBLIGATOIRE && (
+                        <button onClick={() => envoyerOTP("email")} disabled={otpEnCours}
+                          style={{ width: "100%", marginTop: 8, background: "none", border: "none", color: "#0480c4", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
+                          Je préfère recevoir le code par email
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>
@@ -6303,8 +6356,9 @@ export default function App() {
                         </button>
                       </div>
                       {otpErreur && <div style={{ fontSize: 12, color: "#FF6B6B", marginBottom: 6 }}>❌ {otpErreur}</div>}
-                      {/* Recours toujours visible : personne ne doit rester bloqué faute de SMS */}
-                      {otpCanal === "sms" && (
+                      {/* Recours toujours visible : personne ne doit rester bloqué faute de SMS
+                          (sauf si SMS_OBLIGATOIRE = true : on veut vraiment vérifier le numéro). */}
+                      {otpCanal === "sms" && !SMS_OBLIGATOIRE && (
                         <div style={{ background: "#fff8e1", border: "1px solid #f0c040", borderRadius: 8, padding: "9px 11px", marginBottom: 8 }}>
                           <div style={{ fontSize: 12, color: "#a06000", marginBottom: 6 }}>Vous ne recevez pas le SMS ?</div>
                           <button onClick={() => envoyerOTP("email")} disabled={otpEnCours}
@@ -6649,7 +6703,7 @@ export default function App() {
         {!avisEnvoye ? (
           <div style={card}>
             <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", marginBottom: 6, fontWeight: 700, textAlign: "center" }}>Votre avis nous est précieux</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", textAlign: "center", marginBottom: 10 }}>Si vous avez été un locataire exemplaire, vous pourriez recevoir un <strong>code -5%</strong> valable 1 mois !</div>
+            <div style={{ fontSize: 13, color: "#6b7f8c", textAlign: "center", marginBottom: 10 }}>Partagez sincèrement votre expérience — cela nous aide à nous améliorer.</div>
             <Stars value={note} onChange={setNote} />
             <div style={{ marginTop: 10 }}><label style={lbl}>Commentaire (optionnel)</label><textarea value={commentaire} onChange={e => setCommentaire(e.target.value)} placeholder="Partagez votre expérience..." style={{ ...inp, height: 80, resize: "vertical", fontSize: 13 }} /></div>
             <button style={{ ...btnP, opacity: note === 0 ? .5 : 1 }} onClick={soumettreAvis}>Envoyer mon avis</button>
@@ -6665,6 +6719,15 @@ export default function App() {
                 <div style={{ fontSize: 34, marginBottom: 8 }}>⏳</div>
                 <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Merci pour votre avis !</div>
                 <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.7 }}>{"⭐".repeat(note)} — votre retour a bien été enregistré.<br />Si le propriétaire vous attribue 4 étoiles ou plus, vous recevrez un <strong>code -5%</strong>.</div>
+                {LIEN_AVIS_GOOGLE && note >= 4 && (
+                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #e8f4f7" }}>
+                    <div style={{ fontSize: 13, color: "#2C3E50", marginBottom: 10 }}>Ravi que votre visite vous ait plu ! Vous pouvez aussi partager votre expérience sur Google — ça nous aide énormément. 🙏</div>
+                    <a href={LIEN_AVIS_GOOGLE} target="_blank" rel="noopener noreferrer"
+                      style={{ display: "inline-block", background: "#fff", color: "#07a0f2", border: "1.5px solid #07a0f2", borderRadius: 50, padding: "9px 20px", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+                      ⭐ Publier mon avis sur Google
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           );
