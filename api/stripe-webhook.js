@@ -75,6 +75,8 @@ const TEXTE_ACCES = [
   "Merci également de faire l'état des lieux d'entrée et de sortie. Vous avez les instructions depuis votre téléphone.",
 ];
 const LIEN_PLAN = "https://maps.app.goo.gl/qFNt1Ns2zswQzspc8?g_st=ic";
+// Lien vers l'espace locataire "Mon compte" (états des lieux, factures, suivi).
+const LIEN_ESPACE_LOCATAIRE = "https://mypiscineprivee.com/";
 
 async function envoyerEmailAcces(r) {
   const html = `
@@ -90,6 +92,10 @@ async function envoyerEmailAcces(r) {
           <a href="${LIEN_PLAN}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; padding:12px 24px; border-radius:50px; font-weight:700;">Ouvrir l'itinéraire</a>
         </div>
         ${TEXTE_ACCES.map(p => `<p style="color:#2C3E50; font-size:14px; line-height:1.6;">${p}</p>`).join("")}
+        <div style="text-align:center; margin:22px 0 6px; padding-top:16px; border-top:1px solid #eef4f7;">
+          <p style="color:#2C3E50; font-size:14px; margin:0 0 12px;">Retrouvez votre réservation, vos états des lieux et votre facture dans votre espace :</p>
+          <a href="${LIEN_ESPACE_LOCATAIRE}" style="display:inline-block; background:#fff; color:#07a0f2; border:1.5px solid #07a0f2; text-decoration:none; padding:11px 24px; border-radius:50px; font-weight:700;">Accéder à mon espace</a>
+        </div>
         <p style="color:#2C3E50; font-size:14px; margin-top:18px;">Bien cordialement,<br>Aurélie</p>
       </div>
     </div>`;

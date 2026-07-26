@@ -55,6 +55,8 @@ async function envoyerSms(destinataire, message) {
 // dans App.jsx). Placé dans les SMS reçus par la propriétaire pour ouvrir le
 // tableau de bord d'un simple tap depuis le téléphone.
 const LIEN_ESPACE_PROPRIO = "https://mypiscineprivee.com/#acces-gestion";
+// Lien vers l'espace locataire "Mon compte" (suivi, paiement, états des lieux, facture).
+const LIEN_ESPACE_LOCATAIRE = "https://mypiscineprivee.com/";
 
 // Les comptes Twilio en ESSAI GRATUIT rejettent souvent les SMS contenant une
 // URL (filtrage anti-spam) : le SMS ne part alors pas du tout. On n'inclut donc
@@ -212,6 +214,9 @@ export async function envoyerEmailAcceptation(reservation) {
     </table>
     ${blocPaiement}
     <p style="color: #2C3E50; font-size: 14px;">Le jour de votre venue, vous pourrez réaliser l'état des lieux d'entrée et de sortie directement depuis votre espace "Mon compte".</p>
+    <div style="text-align:center; margin: 18px 0;">
+      <a href="${LIEN_ESPACE_LOCATAIRE}" style="display:inline-block; background:#fff; color:#07a0f2; border:1.5px solid #07a0f2; text-decoration:none; font-weight:700; font-size:14px; padding:11px 26px; border-radius:8px;">Accéder à mon espace</a>
+    </div>
     <p style="color: #2C3E50; font-size: 14px;">À bientôt ! 🌊</p>
   `);
   return envoyerEmail(reservation.email, `🎉 Réservation acceptée — ${reservation.ref}`, html);

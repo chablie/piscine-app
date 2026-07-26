@@ -159,8 +159,8 @@ const ALL_SLOTS = ALL_HOURS.flatMap(h => [h, h + 0.5]); // créneaux de 30 min :
 const MIN_SLOTS = 2; // réservation minimum : 1 heure = 2 créneaux de 30 min
 // Délai minimum entre la demande et le début de la session (en heures) : laisse
 // à la propriétaire le temps de nettoyer et préparer la piscine. Un créneau qui
-// commence dans moins de ce délai n'est pas réservable aujourd'hui.
-const DELAI_MIN_RESERVATION = 1;
+// commence dans moins de ce délai n'est pas réservable aujourd'hui. 0.75 = 45 min.
+const DELAI_MIN_RESERVATION = 0.75;
 const TARIF_SOIREE = 1; // majoration €/pers/h après 20h
 
 // ─── Comptes Admin & Propriétaire ──────────────────────────────────────────────
@@ -1381,7 +1381,7 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
     <div>
       <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 10, lineHeight: 1.5 }}>
         Chaque bouton représente un bloc de <strong style={{color:"#07a0f2"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#07a0f2"}}>1 heure</strong> (2 blocs).<br/>
-        <span style={{ fontSize: 12 }}>⏳ Pour le jour même, réservez au moins <strong>{DELAI_MIN_RESERVATION}h à l'avance</strong> (temps de préparation de la piscine).</span>
+        <span style={{ fontSize: 12 }}>⏳ Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {ALL_SLOTS.map(h => {
@@ -3072,7 +3072,7 @@ export default function App() {
       // trop proche entre-temps. On impose le même délai minimum qu'à l'affichage.
       const heureActuelle = new Date().getHours() + new Date().getMinutes() / 60;
       if (Math.min(...form.creneaux) < heureActuelle + DELAI_MIN_RESERVATION) {
-        e.creneaux = `Ce créneau est trop proche. Merci de réserver au moins ${DELAI_MIN_RESERVATION}h à l'avance.`;
+        e.creneaux = `Ce créneau est trop proche. Merci de réserver au moins ${Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.`;
       }
     }
     if (form.adultes < 1) e.adultes = "Minimum 1 adulte";
