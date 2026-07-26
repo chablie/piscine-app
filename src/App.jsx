@@ -146,6 +146,44 @@ function SelecteurEmoji({ onChoisir }) {
   );
 }
 
+// ─── Géolocalisation approximative par code postal ──────────────────────────
+// Coordonnées (lat, lng) du centre de chaque département métropolitain, indexées
+// par les 2 premiers chiffres du code postal. Sert à estimer la distance des
+// clients SANS appel à une API externe (pas de clé, pas de réseau). L'estimation
+// vise l'ordre de grandeur de la zone de chalandise, pas la précision au km.
+const CENTROIDES_DEPT = {
+  "01":[46.10,5.35],"02":[49.55,3.55],"03":[46.40,3.20],"04":[44.10,6.25],"05":[44.65,6.30],"06":[43.90,7.20],"07":[44.75,4.40],"08":[49.65,4.65],"09":[42.95,1.55],"10":[48.30,4.15],
+  "11":[43.10,2.40],"12":[44.30,2.60],"13":[43.55,5.10],"14":[49.10,-0.30],"15":[45.10,2.65],"16":[45.70,0.15],"17":[45.75,-0.80],"18":[47.05,2.50],"19":[45.35,1.90],"21":[47.45,4.75],
+  "22":[48.40,-2.85],"23":[46.05,2.05],"24":[45.15,0.75],"25":[47.15,6.35],"26":[44.70,5.15],"27":[49.10,1.05],"28":[48.35,1.35],"29":[48.25,-4.05],"2A":[41.75,9.00],"2B":[42.45,9.20],
+  "30":[43.95,4.25],"31":[43.45,1.30],"32":[43.70,0.55],"33":[44.85,-0.55],"34":[43.65,3.45],"35":[48.15,-1.65],"36":[46.80,1.65],"37":[47.25,0.70],"38":[45.25,5.60],"39":[46.75,5.75],
+  "40":[43.95,-0.75],"41":[47.60,1.35],"42":[45.75,4.15],"43":[45.05,3.85],"44":[47.35,-1.65],"45":[47.90,2.25],"46":[44.60,1.60],"47":[44.35,0.60],"48":[44.50,3.50],"49":[47.45,-0.55],
+  "50":[49.10,-1.30],"51":[48.95,4.15],"52":[48.10,5.15],"53":[48.15,-0.65],"54":[48.75,6.15],"55":[48.95,5.35],"56":[47.85,-2.80],"57":[49.05,6.55],"58":[47.15,3.55],"59":[50.45,3.20],
+  "60":[49.40,2.45],"61":[48.60,0.10],"62":[50.50,2.35],"63":[45.75,3.15],"64":[43.30,-0.80],"65":[43.05,0.15],"66":[42.60,2.55],"67":[48.60,7.55],"68":[47.85,7.25],"69":[45.75,4.65],
+  "70":[47.65,6.15],"71":[46.65,4.55],"72":[48.00,0.20],"73":[45.50,6.45],"74":[46.05,6.45],"75":[48.85,2.35],"76":[49.65,1.05],"77":[48.60,2.95],"78":[48.80,1.90],"79":[46.45,-0.35],
+  "80":[49.90,2.30],"81":[43.80,2.15],"82":[44.05,1.30],"83":[43.45,6.25],"84":[44.00,5.15],"85":[46.65,-1.30],"86":[46.55,0.45],"87":[45.90,1.25],"88":[48.15,6.45],"89":[47.80,3.55],
+  "90":[47.60,6.85],"91":[48.50,2.25],"92":[48.85,2.25],"93":[48.90,2.45],"94":[48.75,2.45],"95":[49.05,2.15],
+};
+// Piscine (Écouflant, 49000) — point de référence pour les distances.
+const PISCINE_COORD = [47.52, -0.52];
+
+function toRad(d) { return d * Math.PI / 180; }
+// Distance à vol d'oiseau (km) entre deux points GPS — formule de Haversine.
+function distanceKm(a, b) {
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]), dLng = toRad(b[1] - a[1]);
+  const s = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLng/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1-s)));
+}
+// Distance estimée (km) d'un code postal jusqu'à la piscine, via le centroïde
+// de son département. Retourne null si le code postal est inexploitable.
+function distanceDepuisPiscine(codePostal) {
+  if (!codePostal || codePostal.length < 2) return null;
+  const dept = codePostal.slice(0, 2);
+  const coord = CENTROIDES_DEPT[dept];
+  if (!coord) return null;
+  return distanceKm(PISCINE_COORD, coord);
+}
+
 const EXTRAS_DEFAUT = [
   { id:"e1", nom:"Zéro vis-à-vis", description:"Jardin + terrasse privatisés pour votre session. Aucun regard extérieur.", tarif:15, type:"forfait", emoji:"🌿", actif:true },
   { id:"e2", nom:"Barbecue", description:"Barbecue à charbon mis à disposition avec allumage. Charbon inclus.", tarif:5, type:"personne", emoji:"🍖", actif:true },
@@ -1764,24 +1802,73 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 function StatsAvancees({ reservations, comptes, extras }) {
   const card = { background: "#fff", borderRadius: 20, boxShadow: "0 4px 24px rgba(0,0,0,.06)", padding: "20px 16px", marginBottom: 14 };
 
-  const locatairesAvecCompte = reservations.map(r => comptes[r.email]).filter(Boolean);
+  // ── Géo (refonte : orientée ciblage communication) ──
+  // On travaille au niveau des RÉSERVATIONS (pas des comptes) pour rattacher un
+  // CA à chaque provenance. La provenance vient du compte du locataire (adresse
+  // renseignée à l'inscription), rattachée via l'email.
+  const resAvecGeo = reservations
+    .map(r => ({ r, c: comptes[r.email] }))
+    .filter(x => x.c && x.c.codePostal && x.c.ville);
+  const totalGeo = new Set(resAvecGeo.map(x => x.r.email)).size; // clients géolocalisés distincts
 
-  // ── Géo ──
-  const parVille = {};
-  locatairesAvecCompte.forEach(c => {
-    if (!c.ville) return;
+  // Agrégat par ville : nb de réservations, CA généré, distance estimée
+  const villesMap = {};
+  resAvecGeo.forEach(({ r, c }) => {
     const key = `${c.codePostal} ${c.ville}`;
-    parVille[key] = (parVille[key]||0) + 1;
+    if (!villesMap[key]) villesMap[key] = { nb: 0, ca: 0, dist: distanceDepuisPiscine(c.codePostal), clients: new Set() };
+    villesMap[key].nb += 1;
+    villesMap[key].ca += (r.totalGeneral || r.prix || 0);
+    villesMap[key].clients.add(r.email);
   });
-  const villesSorted = Object.entries(parVille).sort((a,b)=>b[1]-a[1]);
-  const totalGeo = locatairesAvecCompte.filter(c=>c.ville).length;
-  const parDept = {};
-  locatairesAvecCompte.forEach(c => {
-    if (!c.codePostal) return;
-    const dept = c.codePostal.slice(0,2);
-    parDept[dept] = (parDept[dept]||0) + 1;
+  const villesSorted = Object.entries(villesMap)
+    .map(([ville, d]) => ({ ville, ...d, nbClients: d.clients.size }))
+    .sort((a, b) => b.ca - a.ca);
+
+  // Agrégat par département
+  const deptMap = {};
+  resAvecGeo.forEach(({ r, c }) => {
+    const dept = c.codePostal.slice(0, 2);
+    if (!deptMap[dept]) deptMap[dept] = { nb: 0, ca: 0, dist: distanceDepuisPiscine(c.codePostal) };
+    deptMap[dept].nb += 1;
+    deptMap[dept].ca += (r.totalGeneral || r.prix || 0);
   });
-  const deptSorted = Object.entries(parDept).sort((a,b)=>b[1]-a[1]);
+  const deptSorted = Object.entries(deptMap)
+    .map(([dept, d]) => ({ dept, ...d }))
+    .sort((a, b) => b.ca - a.ca);
+  const caGeoTotal = resAvecGeo.reduce((s, x) => s + (x.r.totalGeneral || x.r.prix || 0), 0);
+
+  // Distances : moyenne pondérée par réservation + répartition par tranches
+  const distancesRes = resAvecGeo.map(x => distanceDepuisPiscine(x.c.codePostal)).filter(d => d != null);
+  const distanceMoyenne = distancesRes.length ? Math.round(distancesRes.reduce((s, d) => s + d, 0) / distancesRes.length) : null;
+  const TRANCHES = [
+    { label: "Moins de 15 km", min: 0, max: 15 },
+    { label: "15 à 30 km", min: 15, max: 30 },
+    { label: "30 à 60 km", min: 30, max: 60 },
+    { label: "Plus de 60 km", min: 60, max: Infinity },
+  ];
+  const repartitionDistance = TRANCHES.map(t => ({
+    ...t,
+    nb: distancesRes.filter(d => d >= t.min && d < t.max).length,
+  }));
+  const maxTranche = Math.max(1, ...repartitionDistance.map(t => t.nb));
+
+  // Top clients fidèles : nb de réservations et CA par client (nom via compte)
+  const clientsMap = {};
+  reservations.forEach(r => {
+    if (!r.email) return;
+    if (!clientsMap[r.email]) {
+      const c = comptes[r.email] || {};
+      clientsMap[r.email] = { nom: `${r.prenom || c.prenom || ""} ${r.nom || c.nom || ""}`.trim() || r.email, ville: c.ville || "", nb: 0, ca: 0 };
+    }
+    clientsMap[r.email].nb += 1;
+    clientsMap[r.email].ca += (r.totalGeneral || r.prix || 0);
+  });
+  const clientsFideles = Object.values(clientsMap)
+    .filter(c => c.nb >= 2)
+    .sort((a, b) => b.nb - a.nb || b.ca - a.ca)
+    .slice(0, 8);
+  const nbClientsUniques = Object.keys(clientsMap).length;
+  const tauxFidelite = nbClientsUniques ? Math.round(Object.values(clientsMap).filter(c => c.nb >= 2).length / nbClientsUniques * 100) : 0;
 
   // ── Démographie ──
   const totalAdultes = reservations.reduce((s,r)=>s+(r.adultes||0),0);
@@ -2019,17 +2106,24 @@ function StatsAvancees({ reservations, comptes, extras }) {
         )}
       </div>
 
-      {/* Géographie */}
+      {/* Géographie — orientée ciblage communication */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>📍 Origine géographique</div>
+        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:4, fontWeight:700 }}>📍 D'où viennent mes clients</div>
+        <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:14 }}>Pour savoir où concentrer votre communication (flyers, pubs locales, groupes Facebook…).</div>
         {totalGeo === 0 ? (
           <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>
-            Aucune donnée. Les locataires inscrits avec adresse apparaîtront ici.
+            Aucune donnée pour l'instant. Dès que des locataires réserveront avec une adresse renseignée, vous verrez ici leur provenance, la distance parcourue et le chiffre d'affaires par zone.
           </div>
         ) : (
           <>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
-              {[["🏙️","Villes",villesSorted.length],["🗺️","Départements",deptSorted.length],["👤","Géolocalisés",totalGeo],["📌","Ville #1",villesSorted[0]?.[0]?.split(" ").slice(1).join(" ")||"—"]].map(([emoji,label,val])=>(
+            {/* KPIs synthétiques réellement distincts */}
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
+              {[
+                ["📏", distanceMoyenne != null ? `${distanceMoyenne} km` : "—", "Distance moyenne"],
+                ["🎯", villesSorted[0]?.ville.split(" ").slice(1).join(" ") || "—", "Ville n°1 (CA)"],
+                ["🏙️", villesSorted.length, "Villes distinctes"],
+                ["👥", totalGeo, "Clients localisés"],
+              ].map(([emoji,val,label])=>(
                 <div key={label} style={{ background:"#f0f9ff", borderRadius:9, padding:"10px", border:"1px solid #b8e0f8", textAlign:"center" }}>
                   <div style={{ fontSize:18 }}>{emoji}</div>
                   <div style={{ fontWeight:700, fontSize:14, color:"#07a0f2" }}>{val}</div>
@@ -2037,32 +2131,98 @@ function StatsAvancees({ reservations, comptes, extras }) {
                 </div>
               ))}
             </div>
-            <div style={{ marginBottom:12 }}>
-              <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Par ville</div>
-              {villesSorted.map(([ville,nb])=>{
-                const pct=Math.round(nb/totalGeo*100);
-                return (
-                  <div key={ville} style={{ marginBottom:8 }}>
-                    <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-                      <span style={{ fontWeight:600, color:"#2C3E50" }}>{ville}</span>
-                      <span style={{ color:"#07a0f2", fontWeight:700 }}>{nb} · {pct}%</span>
+
+            {/* Répartition par distance : la zone de chalandise en un coup d'œil */}
+            {distancesRes.length > 0 && (
+              <div style={{ marginBottom:16 }}>
+                <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Zone de chalandise (distance à vol d'oiseau)</div>
+                {repartitionDistance.map(t=>{
+                  const pct = Math.round(t.nb / distancesRes.length * 100);
+                  return (
+                    <div key={t.label} style={{ marginBottom:8 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
+                        <span style={{ fontWeight:600, color:"#2C3E50" }}>{t.label}</span>
+                        <span style={{ color:"#07a0f2", fontWeight:700 }}>{t.nb} résa · {pct}%</span>
+                      </div>
+                      <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${(t.nb/maxTranche)*100}%`, background:"#39b8f5", borderRadius:4 }}/>
+                      </div>
                     </div>
-                    <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${pct}%`, background:"#07a0f2", borderRadius:4 }}/>
+                  );
+                })}
+                <div style={{ fontSize:11, color:"#a0aeb8", marginTop:4, fontStyle:"italic" }}>Distance estimée à partir du code postal (au niveau du département).</div>
+              </div>
+            )}
+
+            {/* Classement des villes AVEC chiffre d'affaires */}
+            <div style={{ marginBottom:16 }}>
+              <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Villes par chiffre d'affaires</div>
+              {villesSorted.map(v=>{
+                const pctCa = caGeoTotal ? Math.round(v.ca / caGeoTotal * 100) : 0;
+                return (
+                  <div key={v.ville} style={{ marginBottom:10, background:"#fafdff", borderRadius:8, padding:"8px 10px", border:"1px solid #e8f4f7" }}>
+                    <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:4 }}>
+                      <span style={{ fontWeight:700, color:"#2C3E50" }}>{v.ville}</span>
+                      <span style={{ color:"#07a0f2", fontWeight:700 }}>{formatEur(v.ca)}</span>
+                    </div>
+                    <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden", marginBottom:4 }}>
+                      <div style={{ height:"100%", width:`${pctCa}%`, background:"#07a0f2", borderRadius:4 }}/>
+                    </div>
+                    <div style={{ display:"flex", gap:10, fontSize:11, color:"#6b7f8c" }}>
+                      <span>{v.nbClients} client{v.nbClients>1?"s":""}</span>
+                      <span>·</span>
+                      <span>{v.nb} réservation{v.nb>1?"s":""}</span>
+                      {v.dist != null && <><span>·</span><span>≈ {v.dist} km</span></>}
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            {/* Départements avec CA */}
             {deptSorted.length>0 && (
-              <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-                {deptSorted.map(([dept,nb])=>(
-                  <div key={dept} style={{ background:"#07a0f2", color:"#fff", borderRadius:8, padding:"6px 12px", fontSize:13, fontWeight:700, textAlign:"center" }}>
-                    {dept}<br/><span style={{fontSize:10,fontWeight:400}}>{nb} loc.</span>
-                  </div>
-                ))}
+              <div>
+                <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Départements</div>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+                  {deptSorted.map(d=>(
+                    <div key={d.dept} style={{ background:"#07a0f2", color:"#fff", borderRadius:8, padding:"7px 12px", fontSize:13, fontWeight:700, textAlign:"center", lineHeight:1.35 }}>
+                      {d.dept}<br/><span style={{fontSize:10,fontWeight:400}}>{formatEur(d.ca)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
+          </>
+        )}
+      </div>
+
+      {/* Clients fidèles */}
+      <div style={card}>
+        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:4, fontWeight:700 }}>🔁 Clients fidèles</div>
+        <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:14 }}>Ceux qui reviennent : vos meilleurs relais de bouche-à-oreille.</div>
+        {clientsFideles.length === 0 ? (
+          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>
+            Aucun client n'a encore réservé plus d'une fois. Cette section listera vos habitués dès qu'un client reviendra.
+          </div>
+        ) : (
+          <>
+            <div style={{ background:"#f0f9ff", borderRadius:9, padding:"10px", border:"1px solid #b8e0f8", textAlign:"center", marginBottom:14 }}>
+              <div style={{ fontWeight:700, fontSize:18, color:"#07a0f2" }}>{tauxFidelite}%</div>
+              <div style={{ fontSize:11, color:"#6b7f8c" }}>de vos clients ont réservé au moins 2 fois</div>
+            </div>
+            {clientsFideles.map((c,i)=>(
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8, background:"#fafdff", borderRadius:8, padding:"8px 10px", border:"1px solid #e8f4f7" }}>
+                <div style={{ width:26, height:26, borderRadius:"50%", background:"#07a0f2", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:12, flexShrink:0 }}>{i+1}</div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontWeight:700, fontSize:13, color:"#2C3E50", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{c.nom}</div>
+                  {c.ville && <div style={{ fontSize:11, color:"#6b7f8c" }}>{c.ville}</div>}
+                </div>
+                <div style={{ textAlign:"right", flexShrink:0 }}>
+                  <div style={{ fontWeight:700, fontSize:13, color:"#07a0f2" }}>{c.nb} résas</div>
+                  <div style={{ fontSize:11, color:"#6b7f8c" }}>{formatEur(c.ca)}</div>
+                </div>
+              </div>
+            ))}
           </>
         )}
       </div>
