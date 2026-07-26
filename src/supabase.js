@@ -117,8 +117,9 @@ export async function sauvegarderReservation(reservation) {
     credentials: 'same-origin',
     body: JSON.stringify({ reservation }),
   });
-  if (!rep.ok) console.error('sauvegarderReservation', await rep.json().catch(() => ({})));
-  return rep.ok;
+  if (!rep.ok) { console.error('sauvegarderReservation', await rep.json().catch(() => ({}))); return { ok: false }; }
+  const d = await rep.json().catch(() => ({}));
+  return { ok: true, numeroFacture: d.numeroFacture || null };
 }
 
 // ═══════════════════════════════════════════════════════════════════════

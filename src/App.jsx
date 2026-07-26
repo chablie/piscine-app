@@ -157,6 +157,10 @@ const PAS = 0.5; // granularité des créneaux : 30 minutes
 const TAMPON = 0.5; // tampon de 30 min avant et après chaque réservation
 const ALL_SLOTS = ALL_HOURS.flatMap(h => [h, h + 0.5]); // créneaux de 30 min : 7:00, 7:30, ... 23:30
 const MIN_SLOTS = 2; // réservation minimum : 1 heure = 2 créneaux de 30 min
+// Délai minimum entre la demande et le début de la session (en heures) : laisse
+// à la propriétaire le temps de nettoyer et préparer la piscine. Un créneau qui
+// commence dans moins de ce délai n'est pas réservable aujourd'hui.
+const DELAI_MIN_RESERVATION = 1;
 const TARIF_SOIREE = 1; // majoration €/pers/h après 20h
 
 // ─── Comptes Admin & Propriétaire ──────────────────────────────────────────────
@@ -325,6 +329,7 @@ function imprimerFactureA4(r, extras) {
         <div class="t">FACTURE</div>
         <div class="n">${esc(numeroFactureAffiche(r))}</div>
         <div class="dt">Émise le ${dateFactureAffichee(r)}</div>
+        <div class="dt">Réf. réservation : ${esc(r.ref)}</div>
       </div>
     </div>
     <div class="parties">
@@ -387,10 +392,10 @@ function sortieAutorisee(reservation, maintenant = new Date()) {
   return heureActuelle >= parseFloat(reservation.heureFin) - MINUTES_AVANT_SORTIE / 60;
 }
 
-// L'état des lieux d'entrée ne s'ouvre qu'à l'approche du début de la session :
-// 15 minutes avant l'heure de début (marge d'arrivée), et pas avant le jour J.
-// Empêche un locataire de remplir l'état des lieux plusieurs jours à l'avance.
-const MINUTES_AVANT_ENTREE = 15;
+// L'état des lieux d'entrée ne s'ouvre qu'à partir de l'heure de début RÉELLE de
+// la session (pas avant), et pas avant le jour J. Empêche de le remplir en
+// avance — le locataire doit être sur place, la session commencée.
+const MINUTES_AVANT_ENTREE = 0;
 function entreeAutorisee(reservation, maintenant = new Date()) {
   if (!reservation) return false;
   const aujourdhuiISO = maintenant.toISOString().split("T")[0];
@@ -483,14 +488,15 @@ function heuresBloquees(reservations, date) {
 function statutHeures(disponibilites, reservations, date, maintenant = new Date()) {
   const plages = disponibilites[date] || [];
   const blocked = heuresBloquees(reservations, date);
-  // Un créneau déjà commencé aujourd'hui n'est plus réservable, même si la
-  // plage horaire est ouverte et libre (on ne peut pas remonter le temps).
+  // Un créneau déjà commencé aujourd'hui, OU qui commence dans moins du délai
+  // minimum de réservation (préparation/nettoyage), n'est plus réservable.
   const aujourdhuiISO = maintenant.toISOString().split("T")[0];
   const estAujourdhui = date === aujourdhuiISO;
   const heureActuelle = maintenant.getHours() + maintenant.getMinutes() / 60;
+  const heureMiniReservable = heureActuelle + DELAI_MIN_RESERVATION;
   const result = {};
   ALL_SLOTS.forEach(h => {
-    if (estAujourdhui && h < heureActuelle) { result[h] = "passe"; return; }
+    if (estAujourdhui && h < heureMiniReservable) { result[h] = "passe"; return; }
     const dispo = plages.some(p => h >= p.debut && h < p.fin);
     const res = reservations.find(r => r.date === date && r.paiement?.statut === "paye" && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
     if (res) result[h] = "reserve";
@@ -1374,7 +1380,8 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
   return (
     <div>
       <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 10, lineHeight: 1.5 }}>
-        Chaque bouton représente un bloc de <strong style={{color:"#07a0f2"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#07a0f2"}}>1 heure</strong> (2 blocs).
+        Chaque bouton représente un bloc de <strong style={{color:"#07a0f2"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#07a0f2"}}>1 heure</strong> (2 blocs).<br/>
+        <span style={{ fontSize: 12 }}>⏳ Pour le jour même, réservez au moins <strong>{DELAI_MIN_RESERVATION}h à l'avance</strong> (temps de préparation de la piscine).</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {ALL_SLOTS.map(h => {
@@ -3062,10 +3069,10 @@ export default function App() {
     else if (form.creneaux.length < MIN_SLOTS) e.creneaux = "La réservation doit durer au moins 1 heure";
     else if (form.date === today()) {
       // Garde-fou : un créneau valide au chargement de la page peut être devenu
-      // passé entre-temps (session laissée ouverte, horloge qui avance).
+      // trop proche entre-temps. On impose le même délai minimum qu'à l'affichage.
       const heureActuelle = new Date().getHours() + new Date().getMinutes() / 60;
-      if (Math.min(...form.creneaux) < heureActuelle) {
-        e.creneaux = "Ce créneau est déjà passé. Merci d'en choisir un autre.";
+      if (Math.min(...form.creneaux) < heureActuelle + DELAI_MIN_RESERVATION) {
+        e.creneaux = `Ce créneau est trop proche. Merci de réserver au moins ${DELAI_MIN_RESERVATION}h à l'avance.`;
       }
     }
     if (form.adultes < 1) e.adultes = "Minimum 1 adulte";
@@ -4551,7 +4558,20 @@ export default function App() {
                     </div>
                   )}
                   {/* Bouton facture */}
-                  <button onClick={() => setFactureOuverte(showFacture ? null : r.ref)}
+                  <button onClick={async () => {
+                      const ouvrir = !showFacture;
+                      setFactureOuverte(ouvrir ? r.ref : null);
+                      // Rattrapage : si la réservation est payée mais n'a pas encore
+                      // de numéro de facture (webhook Stripe qui avait échoué), on le
+                      // fait attribuer par le serveur à la première ouverture, puis on
+                      // met à jour l'affichage avec le numéro renvoyé.
+                      if (ouvrir && estPayee(r) && !r.numeroFacture) {
+                        const res = await sauvegarderReservation(r);
+                        if (res?.numeroFacture) {
+                          setReservations(prev => prev.map(x => x.ref === r.ref ? { ...x, numeroFacture: res.numeroFacture, dateFacture: x.dateFacture || r.paiement?.datePaiement } : x));
+                        }
+                      }
+                    }}
                     style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:8, background:showFacture?"#e8f4f7":"#07a0f2", color:showFacture?"#07a0f2":"#fff", border:showFacture?"1.5px solid #07a0f2":"none", fontSize:13, fontWeight:600, cursor:"pointer" }}>
                     {showFacture ? "▲ Masquer la facture" : "🧾 Voir la facture / ticket"}
                   </button>
@@ -4567,8 +4587,9 @@ export default function App() {
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:10, fontSize:11, fontFamily:"monospace" }}>
                         <div><span style={{ color:"#6b7f8c" }}>N° facture</span><br/><strong>{numeroFactureAffiche(r)}</strong></div>
                         <div><span style={{ color:"#6b7f8c" }}>Émise le</span><br/><strong>{dateFactureAffichee(r)}</strong></div>
-                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Client</span><br/><strong>{r.prenom} {r.nom}</strong></div>
+                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Réf. réservation</span><br/><strong>{r.ref}</strong></div>
                         <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Session du</span><br/><strong>{r.date}</strong></div>
+                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Client</span><br/><strong>{r.prenom} {r.nom}</strong></div>
                       </div>
                       <div style={{ height:1, background:"#e0e0e0", margin:"8px 0" }}/>
                       <div style={{ fontSize:11, fontFamily:"monospace", marginBottom:8 }}>

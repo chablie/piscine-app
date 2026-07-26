@@ -56,10 +56,17 @@ async function envoyerSms(destinataire, message) {
 // tableau de bord d'un simple tap depuis le téléphone.
 const LIEN_ESPACE_PROPRIO = "https://mypiscineprivee.com/#acces-gestion";
 
+// Les comptes Twilio en ESSAI GRATUIT rejettent souvent les SMS contenant une
+// URL (filtrage anti-spam) : le SMS ne part alors pas du tout. On n'inclut donc
+// le lien que lorsque le compte Twilio est payant (TWILIO_PAYANT = true).
+// À passer à true en même temps que SMS_OBLIGATOIRE dans App.jsx.
+const TWILIO_PAYANT = false;
+
 // ─── SMS : nouvelle demande de réservation (alerte instantanée propriétaire) ──
 export async function envoyerSmsNouvelleDemande(reservation) {
   const montant = reservation.totalGeneral ?? reservation.prix ?? 0;
-  const message = `🔔 My Piscine Privée : nouvelle demande de ${reservation.prenom} ${reservation.nom} le ${reservation.date} de ${formatHeureEmail(reservation.heureDebut)} à ${formatHeureEmail(reservation.heureFin)} — ${formatEurEmail(montant)}. Réf ${reservation.ref}. Gérer : ${LIEN_ESPACE_PROPRIO}`;
+  const lien = TWILIO_PAYANT ? ` Gérer : ${LIEN_ESPACE_PROPRIO}` : "";
+  const message = `🔔 My Piscine Privée : nouvelle demande de ${reservation.prenom} ${reservation.nom} le ${reservation.date} de ${formatHeureEmail(reservation.heureDebut)} à ${formatHeureEmail(reservation.heureFin)} — ${formatEurEmail(montant)}. Réf ${reservation.ref}.${lien}`;
   return envoyerSms(TELEPHONE_PROPRIO, message);
 }
 
@@ -153,6 +160,9 @@ export async function envoyerEmailNouvelleDemande(reservation, emailProprietaire
       ${ligneInfo('Montant', formatEurEmail(reservation.totalGeneral || reservation.prix))}
     </table>
     <p style="color: #2C3E50; font-size: 14px;">Connectez-vous à votre espace propriétaire pour accepter ou refuser cette demande.</p>
+    <div style="text-align:center; margin: 18px 0;">
+      <a href="${LIEN_ESPACE_PROPRIO}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 28px; border-radius:8px;">Ouvrir mon espace propriétaire</a>
+    </div>
   `);
   return envoyerEmail(emailProprietaire, `🔔 Nouvelle demande de réservation — ${reservation.ref}`, html);
 }
@@ -284,6 +294,7 @@ export async function envoyerEmailEdlAValider(reservation, emailProprio) {
 
 // ─── SMS : alerte instantanée état des lieux à valider ───────────────────────
 export async function envoyerSmsEdlAValider(reservation) {
-  const message = `📋 My Piscine Privée : ${reservation.prenom} a clôturé sa session (${reservation.ref}). État des lieux signé, à valider dans ton espace après ton tour de la piscine. Ouvrir : ${LIEN_ESPACE_PROPRIO}`;
+  const lien = TWILIO_PAYANT ? ` Ouvrir : ${LIEN_ESPACE_PROPRIO}` : "";
+  const message = `📋 My Piscine Privée : ${reservation.prenom} a clôturé sa session (${reservation.ref}). État des lieux signé, à valider dans ton espace après ton tour de la piscine.${lien}`;
   return envoyerSms(TELEPHONE_PROPRIO, message);
 }

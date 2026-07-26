@@ -9,7 +9,7 @@
 // Sans session valide correspondant à ces règles, la requête est rejetée.
 
 import { sessionDepuisRequete } from '../lib/session.js';
-import { selectUn, upsert } from '../lib/supabaseAdmin.js';
+import { selectUn, upsert, rpc } from '../lib/supabaseAdmin.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -40,15 +40,48 @@ export default async function handler(req, res) {
       }
     }
 
+    // ── Filet de secours : numéro de facture ──
+    // Le numéro est normalement attribué par le webhook Stripe au paiement.
+    // Mais si le webhook a échoué (script SQL pas encore exécuté à ce moment-là,
+    // erreur réseau…), la réservation reste payée SANS numéro. On le rattrape ici :
+    // dès qu'une réservation payée sans numéro repasse par le serveur, on lui en
+    // attribue un. L'attribution reste côté serveur (le client ne peut jamais
+    // fabriquer ou imposer un numéro), à partir de la donnée en base pour éviter
+    // qu'un client trafique le statut de paiement.
+    const donneeSource = existante?.data || reservation;
+    const estPayeeEnBase = donneeSource?.paiement?.statut === 'paye';
+    const dejaNumerotee = !!donneeSource?.numeroFacture;
+    let numeroAttribue = null, dateFactureAttribuee = null;
+    if (estPayeeEnBase && !dejaNumerotee) {
+      try {
+        const annee = new Date().getFullYear();
+        const seq = await rpc('attribuer_numero_facture', { p_annee: annee });
+        const n = Array.isArray(seq) ? seq[0] : seq;
+        numeroAttribue = 'FA' + annee + '-' + String(n).padStart(4, '0');
+        dateFactureAttribuee = donneeSource?.paiement?.datePaiement || new Date().toISOString();
+      } catch (e) {
+        console.error('Filet de secours numéro de facture échoué pour', reservation.ref, e);
+      }
+    }
+
+    // On repart TOUJOURS de la donnée reçue, mais on force le numéro de facture
+    // à sa valeur en base (ou nouvellement attribuée) : le client ne peut ni le
+    // changer, ni l'effacer.
+    const donneeFinale = {
+      ...reservation,
+      ...(donneeSource?.numeroFacture ? { numeroFacture: donneeSource.numeroFacture, dateFacture: donneeSource.dateFacture } : {}),
+      ...(numeroAttribue ? { numeroFacture: numeroAttribue, dateFacture: dateFactureAttribuee } : {}),
+    };
+
     await upsert('reservations', {
       ref: reservation.ref,
-      data: reservation,
+      data: donneeFinale,
       date: reservation.date,
       email: reservation.email,
       statut: reservation.statut || 'en_attente',
       updated_at: new Date().toISOString(),
     });
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, numeroFacture: donneeFinale.numeroFacture || null });
   } catch (e) {
     console.error('Erreur sauvegarder-reservation:', e);
     return res.status(500).json({ error: 'Erreur serveur' });
