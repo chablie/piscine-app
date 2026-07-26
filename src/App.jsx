@@ -387,6 +387,19 @@ function sortieAutorisee(reservation, maintenant = new Date()) {
   return heureActuelle >= parseFloat(reservation.heureFin) - MINUTES_AVANT_SORTIE / 60;
 }
 
+// L'état des lieux d'entrée ne s'ouvre qu'à l'approche du début de la session :
+// 15 minutes avant l'heure de début (marge d'arrivée), et pas avant le jour J.
+// Empêche un locataire de remplir l'état des lieux plusieurs jours à l'avance.
+const MINUTES_AVANT_ENTREE = 15;
+function entreeAutorisee(reservation, maintenant = new Date()) {
+  if (!reservation) return false;
+  const aujourdhuiISO = maintenant.toISOString().split("T")[0];
+  if (reservation.date < aujourdhuiISO) return true;   // jour déjà passé (rattrapage)
+  if (reservation.date > aujourdhuiISO) return false;  // pas encore le jour J
+  const heureActuelle = maintenant.getHours() + maintenant.getMinutes() / 60;
+  return heureActuelle >= parseFloat(reservation.heureDebut) - MINUTES_AVANT_ENTREE / 60;
+}
+
 // ─── Compression d'image ─────────────────────────────────────────────────────
 // Les photos de téléphone pèsent 3 à 10 Mo. Encodées en base64 pour être
 // stockées, elles dépassent les limites de la base de données et l'enregistrement
@@ -4435,7 +4448,14 @@ export default function App() {
                           🔒 État des lieux disponible après règlement
                         </div>
                       )}
-                      {!r.edlEntreeFait && estPayee(r) && (
+                      {!r.edlEntreeFait && estPayee(r) && !entreeAutorisee(r) && (
+                        // Payée mais trop tôt : la session n'a pas encore commencé.
+                        // Évite un bouton cliquable qui mènerait à un écran bloqué.
+                        <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#f5f5f5", color:"#888", textAlign:"center", fontWeight:600, fontSize:12 }}>
+                          🔒 Ouverture le {r.date} à {padH(parseFloat(r.heureDebut) - MINUTES_AVANT_ENTREE / 60)}
+                        </div>
+                      )}
+                      {!r.edlEntreeFait && estPayee(r) && entreeAutorisee(r) && (
                         <button onClick={() => { setReservation(r); setMode("edlEntree"); }}
                           style={{ flex:1, padding:"9px", borderRadius:8, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:12, cursor:"pointer" }}>
                           📷 État des lieux d'entrée
@@ -6333,6 +6353,25 @@ export default function App() {
             <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>État des lieux indisponible</div>
             <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
               L'état des lieux d'entrée n'est accessible qu'une fois la réservation réglée.
+            </div>
+            <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
+          </div>
+          <PiedDePageLegal origine="accueil" sticky />
+        </div>
+      </div>
+    );
+    // Garde-fou temporel : l'entrée ne s'ouvre qu'à l'approche du début de session.
+    if (!entreeAutorisee(reservation)) return (
+      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <Header showSteps={false} />
+        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+          <div style={{ ...card, textAlign: "center" }}>
+            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
+            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Pas encore l'heure</div>
+            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+              L'état des lieux d'entrée s'ouvrira le jour de votre session,
+              {reservation?.heureDebut != null && <> à partir de <strong>{padH(parseFloat(reservation.heureDebut) - MINUTES_AVANT_ENTREE / 60)}</strong> le <strong>{reservation.date}</strong></>}.
+              <br />À bientôt au bord de l'eau ! 🏊
             </div>
             <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
           </div>
