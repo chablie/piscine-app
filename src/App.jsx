@@ -234,6 +234,19 @@ function formatEur(n) { return (n || 0).toFixed(2).replace(".", ",") + " €"; }
 // Sert notamment à verrouiller l'état des lieux tant que la réservation n'est pas réglée.
 function estPayee(r) { return r?.paiement?.statut === "paye"; }
 
+// Une session est terminée si son jour est passé, OU si c'est aujourd'hui et que
+// l'heure de fin est dépassée. Empêche de noter/clôturer une session en cours ou
+// à venir le jour même (avant, r.date <= today() suffisait, ce qui autorisait la
+// notation dès le matin d'une session de l'après-midi).
+function sessionTerminee(reservation, maintenant = new Date()) {
+  if (!reservation?.date) return false;
+  const aujourdhuiISO = maintenant.toISOString().split("T")[0];
+  if (reservation.date < aujourdhuiISO) return true;
+  if (reservation.date > aujourdhuiISO) return false;
+  const heureActuelle = maintenant.getHours() + maintenant.getMinutes() / 60;
+  return heureActuelle >= parseFloat(reservation.heureFin);
+}
+
 // Ajoute automatiquement au contrôle de l'état des lieux les extras loués par
 // CE locataire (barbecue, hamac, bouées…), en plus du mobilier fixe de la
 // piscine — pas besoin de les ajouter à la main à chaque réservation.
@@ -3525,7 +3538,7 @@ export default function App() {
       console.error('Erreur réseau création lien paiement:', e);
     }
 
-    const updated = { ...current, statut: "acceptee", ...(paiement ? { paiement } : {}) };
+    const updated = { ...current, statut: "acceptee", dateAcceptation: new Date().toISOString(), ...(paiement ? { paiement } : {}) };
     setReservations(prev => prev.map(r => r.ref === ref ? updated : r));
     sauvegarderReservation(updated);
     envoyerEmailAcceptation(updated);
@@ -4331,9 +4344,10 @@ export default function App() {
   if (mode === "auth") {
     // Honeypot : champ caché, les robots le remplissent, les humains non
     const honeypotStyle = { position:"absolute", left:"-9999px", opacity:0, height:0, overflow:"hidden" };
-    const champOeil = (key, val, onChange, placeholder) => (
+    const champOeil = (key, val, onChange, placeholder, onEnter) => (
       <div style={{ position:"relative" }}>
-        <input style={{ ...inp, paddingRight:42 }} type={showMdp[key] ? "text" : "password"} value={val} onChange={onChange} placeholder={placeholder || "••••••••"} autoComplete="new-password"/>
+        <input style={{ ...inp, paddingRight:42 }} type={showMdp[key] ? "text" : "password"} value={val} onChange={onChange} placeholder={placeholder || "••••••••"} autoComplete="new-password"
+          onKeyDown={e => { if (e.key === "Enter" && onEnter) onEnter(); }} />
         <button type="button" onClick={()=>setShowMdp(p=>({...p,[key]:!p[key]}))}
           style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:18, color:"#6b7f8c", padding:2 }}>
           {showMdp[key] ? "🙈" : "👁️"}
@@ -4393,7 +4407,7 @@ export default function App() {
           {/* Mot de passe */}
           <div style={{ marginBottom:10 }}>
             <label style={lbl}>Mot de passe {authMode==="register" ? "* (8 caractères min.)" : ""}</label>
-            {champOeil("login", authForm.motdepasse, e=>setAuthForm(f=>({...f,motdepasse:e.target.value})))}
+            {champOeil("login", authForm.motdepasse, e=>setAuthForm(f=>({...f,motdepasse:e.target.value})), undefined, authMode === "login" ? connecter : undefined)}
           </div>
 
           {/* Confirmation mot de passe — en dessous, pas à côté */}
@@ -5758,7 +5772,7 @@ export default function App() {
                   </div>
                   {resasDuJour.map(r => {
                 const noteP = notesLocataires[r.ref];
-                const sessionPassee = r.date <= today();
+                const sessionPassee = sessionTerminee(r);
                 const statut = r.statut || "acceptee"; // anciennes résas sans statut = acceptées par défaut
                 const badgeStatut = {
                   en_attente: { bg:"#fff8e1", color:"#a06000", border:"#f0c040", label:"⏳ En attente" },
@@ -6014,6 +6028,13 @@ export default function App() {
                       ) : (
                         <button style={{ marginTop: 10, width: "100%", padding: "8px", borderRadius: 8, background: "#07a0f2", color: "#fff", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer" }} onClick={() => { setNoteEnCoursRef(r.ref); setNoteProprioVal(0); setCommentaireProprioVal(""); }}>⭐ Noter ce locataire</button>
                       )
+                    )}
+                    {/* Facture côté proprio — même contenu que le locataire */}
+                    {estPayee(r) && (
+                      <button onClick={() => imprimerFactureA4(r, extras)}
+                        style={{ marginTop: 8, width: "100%", padding: "7px", borderRadius: 8, background: "#f0f9ff", color: "#07a0f2", border: "1.5px solid #07a0f2", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                        🧾 Voir / Imprimer la facture
+                      </button>
                     )}
                     <div style={{ fontSize: 11, color: "#aaa", marginTop: 5 }}>🔒 Tampon : {padH(parseFloat(r.heureDebut) - TAMPON)} – {padH(parseFloat(r.heureFin) + TAMPON)}</div>
                   </div>
