@@ -3,13 +3,14 @@
 // pour rester sous la limite de 12 fonctions serverless du forfait Vercel Hobby.
 // Le champ "action" du corps de la requête détermine l'opération effectuée :
 //   - connexion-admin, connexion-proprio, connexion-locataire
-//   - creer-compte, reinitialiser-mdp-locataire
+//   - creer-compte, demander-code-mdp-locataire, reinitialiser-mdp-locataire
 //   - sauvegarder-compte, supprimer-mon-compte
 //   - deconnexion
 
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { signerSession, verifierSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
-import { selectUn, upsert, supprimerUn } from '../lib/supabaseAdmin.js';
+import { selectUn, upsert, supprimerUn, insererSiAbsent } from '../lib/supabaseAdmin.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
 
@@ -94,6 +95,51 @@ async function enregistrerEchec(id) {
 // Réinitialise le compteur après une connexion réussie
 async function reinitialiserTentatives(id) {
   await supprimerUn('tentatives_connexion', 'id', id).catch(() => {});
+}
+
+// ─── Mot de passe oublié (locataire) ───────────────────────────────────────
+const DUREE_CODE_MS = 15 * 60 * 1000;
+const MAX_CODES_PAR_HEURE = 3;
+const MAX_ESSAIS_CODE_PAR_HEURE = 10;
+
+function normaliserEmail(email) {
+  return typeof email === 'string' ? email.trim().toLowerCase() : '';
+}
+
+// Empreinte du code : impossible à recalculer sans le secret du serveur
+function empreinteCode(email, code, secret) {
+  return crypto.createHmac('sha256', secret).update(`reinit-mdp:${email}:${code}`).digest('hex');
+}
+
+// Consomme un essai parmi `max` par heure et par email. Chaque essai est une
+// ligne distincte créée atomiquement : des requêtes simultanées ne peuvent pas
+// dépasser la limite. En cas d'erreur de base, l'exception refuse l'opération.
+async function prendreEssai(type, email, max) {
+  const heure = Math.floor(Date.now() / 3600000);
+  for (let n = 1; n <= max; n++) {
+    const cree = await insererSiAbsent('tentatives_connexion', {
+      id: `${type}:${email}:${heure}:${n}`, compteur: 1, updated_at: new Date().toISOString(),
+    });
+    if (cree) return true;
+  }
+  return false;
+}
+
+async function envoyerCodeMdp(email, code) {
+  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#f8f9fa;padding:24px;">
+      <div style="text-align:center;margin-bottom:20px;"><div style="font-size:32px;">🏊</div><div style="font-size:20px;font-weight:700;color:#07a0f2;">My Piscine Privée</div></div>
+      <div style="background:#fff;border-radius:12px;padding:24px;">
+        <h2 style="color:#07a0f2;margin-top:0;">🔐 Réinitialisation de mot de passe</h2>
+        <p style="color:#2C3E50;font-size:14px;">Voici votre code de vérification pour réinitialiser votre mot de passe :</p>
+        <div style="text-align:center;font-size:42px;font-weight:900;letter-spacing:10px;color:#07a0f2;margin:24px 0;font-family:monospace;">${code}</div>
+        <p style="color:#888;font-size:12px;text-align:center;">Ce code est valable 15 minutes. Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
+      </div></div>`;
+  const rep = await fetch(`${SITE_URL}/api/envoyer-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ destinataire: email, sujet: '🔐 Votre code de réinitialisation — My Piscine Privée', html }),
+  });
+  if (!rep.ok) throw new Error(`Envoi du code: ${rep.status}`);
 }
 
 export default async function handler(req, res) {
@@ -235,12 +281,47 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, email: emailNorm, compte: profil.data || {} });
     }
 
-    // ── reinitialiser-mdp-locataire (après validation OTP côté client) ──
+    // ── demander-code-mdp-locataire : envoie un code à 6 chiffres par email ──
+    // Le code n'est JAMAIS renvoyé au navigateur : il part uniquement par email.
+    // Le navigateur reçoit une "demande" signée, à renvoyer avec le code. La
+    // réponse est la même que le compte existe ou non.
+    if (action === 'demander-code-mdp-locataire') {
+      const emailNorm = normaliserEmail(req.body.email);
+      if (!emailNorm.includes('@')) return res.status(400).json({ error: 'Email requis' });
+      if (!(await prendreEssai('mdp-envoi', emailNorm, MAX_CODES_PAR_HEURE))) {
+        return res.status(429).json({ error: 'Trop de codes demandés. Réessayez dans une heure.' });
+      }
+      const code = String(crypto.randomInt(100000, 1000000));
+      const compte = await selectUn('comptes', 'email', emailNorm, 'email');
+      if (compte) await envoyerCodeMdp(emailNorm, code);
+      const demande = signerSession({
+        role: 'reinit-mdp', email: emailNorm,
+        empreinte: empreinteCode(emailNorm, code, SESSION_SECRET),
+        exp: Date.now() + DUREE_CODE_MS,
+      }, SESSION_SECRET);
+      return res.status(200).json({ ok: true, demande });
+    }
+
+    // ── reinitialiser-mdp-locataire : exige le code reçu par email ──
     if (action === 'reinitialiser-mdp-locataire') {
-      const { email, nouveauMotdepasse } = req.body;
-      const emailNorm = (email || '').trim().toLowerCase();
-      if (!emailNorm || !nouveauMotdepasse) return res.status(400).json({ error: 'Champs requis manquants' });
-      if (nouveauMotdepasse.length < 8) return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères' });
+      const { nouveauMotdepasse, code, demande } = req.body;
+      const emailNorm = normaliserEmail(req.body.email);
+      if (!emailNorm || !nouveauMotdepasse || !code || !demande) return res.status(400).json({ error: 'Champs requis manquants' });
+      if (typeof nouveauMotdepasse !== 'string' || nouveauMotdepasse.length < 8) return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères' });
+      const payload = verifierSession(demande, SESSION_SECRET);
+      if (!payload || payload.role !== 'reinit-mdp' || payload.email !== emailNorm) {
+        return res.status(401).json({ error: 'Code expiré. Demandez un nouveau code.', codeInvalide: true });
+      }
+      if (!(await prendreEssai('mdp-essai', emailNorm, MAX_ESSAIS_CODE_PAR_HEURE))) {
+        return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans une heure.' });
+      }
+      const attendu = Buffer.from(String(payload.empreinte));
+      const recu = Buffer.from(empreinteCode(emailNorm, String(code).trim(), SESSION_SECRET));
+      if (attendu.length !== recu.length || !crypto.timingSafeEqual(attendu, recu)) {
+        return res.status(401).json({ error: 'Code incorrect. Réessayez.', codeInvalide: true });
+      }
+      const compte = await selectUn('comptes', 'email', emailNorm, 'email');
+      if (!compte) return res.status(401).json({ error: 'Code incorrect. Réessayez.', codeInvalide: true });
       const motdepasseHache = bcrypt.hashSync(nouveauMotdepasse, 10);
       await upsert('comptes_auth', { email: emailNorm, motdepasse_hache: motdepasseHache, updated_at: new Date().toISOString() });
       await reinitialiserTentatives(`locataire:${emailNorm}`);
