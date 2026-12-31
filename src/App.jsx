@@ -15,10 +15,10 @@ import {
   ecouterReservations, ecouterAnnonce,
 } from "./supabase.js";
 import {
-  envoyerEmailNouvelleDemande, envoyerEmailAcceptation,
+  envoyerEmailAcceptation,
   envoyerEmailRefus, envoyerEmailAnnulation,
-  envoyerSmsNouvelleDemande, envoyerEmailCodePromo, envoyerEmailRemboursementCommercial,
-  envoyerEmailEdlAValider, envoyerSmsEdlAValider, envoyerSmsInvitationPaiement,
+  envoyerEmailCodePromo, envoyerEmailRemboursementCommercial,
+  envoyerSmsInvitationPaiement, notifier,
 } from "./emails.js";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
@@ -2435,11 +2435,8 @@ export default function App() {
   // ── Réinitialisation mot de passe ──
   const [resetMode, setResetMode] = useState(null); // null | "admin" | "proprio" | "locataire"
   const [resetEmail, setResetEmail] = useState("");
-  const [resetOtpEnvoye, setResetOtpEnvoye] = useState(false);
-  const [resetOtpCode, setResetOtpCode] = useState("");
   const [resetOtpSaisi, setResetOtpSaisi] = useState("");
   const [resetDemande, setResetDemande] = useState(""); // demande signée par le serveur (locataire)
-  const [resetOtpExp, setResetOtpExp] = useState(null);
   const [resetNouveauMdp, setResetNouveauMdp] = useState("");
   const [resetNouveauMdp2, setResetNouveauMdp2] = useState("");
   const [voirResetMdp, setVoirResetMdp] = useState(false); // afficher/masquer le mot de passe en clair
@@ -2754,12 +2751,12 @@ export default function App() {
   // Canal réellement utilisé pour le code : "sms" (vérifie aussi le numéro)
   // ou "email" (recours quand le SMS n'arrive pas)
   const [otpCanal, setOtpCanal] = useState("sms");
-  const [otpCode, setOtpCode] = useState("");
+  // Demandes signées par le serveur : le code lui-même n'arrive jamais ici
+  const [otpDemandes, setOtpDemandes] = useState([]);
   const [otpSaisi, setOtpSaisi] = useState("");
   const [otpErreur, setOtpErreur] = useState("");
   const [otpVerifie, setOtpVerifie] = useState(false);
   const [otpEnCours, setOtpEnCours] = useState(false);
-  const [otpExpiration, setOtpExpiration] = useState(null);
 
   // ── Avis ──
   const [note, setNote] = useState(0);
@@ -2894,86 +2891,43 @@ export default function App() {
   function ouvrirReset(type) {
     setResetMode(type);
     setResetEmail(type === "admin" ? ADMIN_EMAIL : type === "proprio" ? PROPRIO_EMAIL : "");
-    setResetOtpEnvoye(false);
-    setResetOtpCode("");
     setResetOtpSaisi("");
     setResetDemande("");
     setResetNouveauMdp("");
     setResetNouveauMdp2("");
     setResetErreur("");
-    setResetEtape(1);
+    // Admin / propriétaire : le mot de passe se change dans Vercel, aucun code à envoyer
+    setResetEtape(type === "locataire" ? 1 : 3);
     setMode("resetMdp");
   }
 
   async function envoyerResetOTP() {
     const email = resetEmail.trim();
     if (!email) { setResetErreur("Veuillez saisir votre email."); return; }
-    // Vérifier que l'email correspond au bon compte
-    if (resetMode === "admin" && email !== ADMIN_EMAIL) { setResetErreur("Email inconnu pour ce compte."); return; }
-    if (resetMode === "proprio" && email !== PROPRIO_EMAIL) { setResetErreur("Email inconnu pour ce compte."); return; }
-    if (resetMode === "locataire") {
-      // Le code est créé, envoyé et vérifié par le serveur : il n'arrive jamais ici.
-      try {
-        const rep = await fetch('/api/auth', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-          body: JSON.stringify({ action: 'demander-code-mdp-locataire', email }),
-        });
-        const d = await rep.json().catch(() => ({}));
-        if (!rep.ok) { setResetErreur(d.error || "Erreur lors de l'envoi. Réessayez."); return; }
-        setResetDemande(d.demande);
-        setResetOtpSaisi("");
-        setResetErreur("");
-        setResetOtpEnvoye(true);
-        setResetEtape(2);
-      } catch (e) {
-        setResetErreur("Erreur lors de l'envoi. Vérifiez votre connexion.");
-      }
-      return;
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const exp = Date.now() + 15 * 60 * 1000; // 15 min
-    setResetOtpCode(code);
-    setResetOtpExp(exp);
-    setResetErreur("");
-    const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#f8f9fa;padding:24px;">
-      <div style="text-align:center;margin-bottom:20px;"><div style="font-size:32px;">🏊</div><div style="font-size:20px;font-weight:700;color:#07a0f2;">My Piscine Privée</div></div>
-      <div style="background:#fff;border-radius:12px;padding:24px;">
-        <h2 style="color:#07a0f2;margin-top:0;">🔐 Réinitialisation de mot de passe</h2>
-        <p style="color:#2C3E50;font-size:14px;">Voici votre code de vérification pour réinitialiser votre mot de passe :</p>
-        <div style="text-align:center;font-size:42px;font-weight:900;letter-spacing:10px;color:#07a0f2;margin:24px 0;font-family:monospace;">${code}</div>
-        <p style="color:#888;font-size:12px;text-align:center;">Ce code est valable 15 minutes. Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
-      </div></div>`;
+    // Le code est créé, envoyé et vérifié par le serveur : il n'arrive jamais ici.
     try {
-      await fetch('/api/envoyer-email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ destinataire: email, sujet: `🔐 Code de réinitialisation : ${code}`, html }) });
-      setResetOtpEnvoye(true);
+      const rep = await fetch('/api/auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ action: 'demander-code-mdp-locataire', email }),
+      });
+      const d = await rep.json().catch(() => ({}));
+      if (!rep.ok) { setResetErreur(d.error || "Erreur lors de l'envoi. Réessayez."); return; }
+      setResetDemande(d.demande);
+      setResetOtpSaisi("");
+      setResetErreur("");
       setResetEtape(2);
-    } catch(e) {
+    } catch (e) {
       setResetErreur("Erreur lors de l'envoi. Vérifiez votre connexion.");
     }
   }
 
   function validerResetOTP() {
-    if (resetMode === "locataire") {
-      // Vérifié par le serveur à l'enregistrement du nouveau mot de passe
-      if (resetOtpSaisi.length !== 6) { setResetErreur("Le code contient 6 chiffres."); return; }
-      setResetErreur(""); setResetEtape(3);
-      return;
-    }
-    if (Date.now() > resetOtpExp) { setResetErreur("Code expiré. Cliquez sur « Renvoyer »."); setResetEtape(1); return; }
-    if (resetOtpSaisi.trim() === resetOtpCode) { setResetErreur(""); setResetEtape(3); }
-    else { setResetErreur("Code incorrect. Réessayez."); }
+    // Vérifié par le serveur à l'enregistrement du nouveau mot de passe
+    if (resetOtpSaisi.length !== 6) { setResetErreur("Le code contient 6 chiffres."); return; }
+    setResetErreur(""); setResetEtape(3);
   }
 
   async function validerNouveauMdp() {
-    if (resetMode === "admin" || resetMode === "proprio") {
-      // Les mots de passe admin/propriétaire ne vivent plus que dans les variables
-      // d'environnement Vercel (ADMIN_PASSWORD / PROPRIO_PASSWORD) — ils ne peuvent
-      // plus être changés depuis l'app, pour éviter qu'ils soient de nouveau exposés
-      // au navigateur. Il faut les modifier dans Vercel → Settings → Environment Variables.
-      setResetErreur("");
-      setResetEtape(4);
-      return;
-    }
     if (resetNouveauMdp.length < 8) { setResetErreur("Le mot de passe doit contenir au moins 8 caractères."); return; }
     if (resetNouveauMdp !== resetNouveauMdp2) { setResetErreur("Les deux mots de passe ne correspondent pas."); return; }
     try {
@@ -3183,7 +3137,7 @@ export default function App() {
     if (penalite.impossible) return;
     let updated = { ...r, statut: "annulee", motifAnnulation: annulLocMotif || "Annulation à la demande du locataire", annulationParLocataire: true, penaliteTaux: penalite.taux, montantRetenu: penalite.retenu, montantRembourse: penalite.rembourse };
     setReservations(prev => prev.map(x => x.ref === ref ? updated : x));
-    sauvegarderReservation(updated);
+    await sauvegarderReservation(updated);
     // Remboursement automatique Stripe (montant net après pénalité éventuelle)
     if (r.paiement?.statut === "paye" && penalite.rembourse > 0) {
       try {
@@ -3200,7 +3154,7 @@ export default function App() {
         }
       } catch (e) { console.error('Erreur réseau remboursement:', e); }
     }
-    envoyerEmailAnnulation(updated);
+    notifier("annulation", ref);
     setAnnulLocRef(null); setAnnulLocMotif(""); setAnnulLocConfirm(false);
   }
 
@@ -3384,63 +3338,24 @@ export default function App() {
   }
 
   // ── Vérification téléphone par OTP ──
-  // Convertit un numéro français saisi localement (ex: "06 12 34 56 78") au
-  // format international E.164 attendu par Twilio (ex: "+33612345678")
-  function normaliserTelephoneFR(tel) {
-    const chiffres = (tel || "").replace(/\D/g, "");
-    if (chiffres.startsWith("33") && chiffres.length === 11) return "+" + chiffres;
-    if (chiffres.startsWith("0") && chiffres.length === 10) return "+33" + chiffres.slice(1);
-    return "+" + chiffres; // repli : on suppose que l'indicatif est déjà inclus
-  }
-
   // Envoi du code de vérification. Deux canaux possibles : SMS (par défaut, il
   // vérifie en prime que le numéro fourni est joignable) et email en recours,
   // pour ne jamais bloquer un client qui ne reçoit pas le SMS (pas de réseau,
   // numéro mal saisi, opérateur capricieux…).
   async function envoyerOTP(canal = "sms") {
-    // Un code déjà en cours reste valable : on ne le régénère que si besoin,
-    // ainsi un client qui bascule sur l'email peut aussi saisir le code du SMS
-    // s'il finit par arriver.
-    const code = otpCode || String(Math.floor(100000 + Math.random() * 900000));
-    setOtpCode(code);
-    setOtpExpiration(Date.now() + 10 * 60 * 1000); // 10 minutes
     setOtpErreur("");
     setOtpEnCours(true);
     setOtpCanal(canal);
 
     try {
-      let rep;
-      if (canal === "email") {
-        const html = `
-          <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #f8f9fa; padding: 24px;">
-            <div style="text-align:center; margin-bottom:20px;">
-              <div style="font-size:32px;">🏊</div>
-              <div style="font-size:20px; font-weight:700; color:#07a0f2;">My Piscine Privée</div>
-            </div>
-            <div style="background:#fff; border-radius:14px; padding:24px;">
-              <h2 style="color:#07a0f2; margin-top:0;">🔐 Votre code de vérification</h2>
-              <p style="color:#2C3E50; font-size:14px;">Saisissez ce code dans l'application pour confirmer votre réservation :</p>
-              <div style="text-align:center; font-size:40px; font-weight:900; letter-spacing:10px; color:#07a0f2; margin:24px 0; font-family:monospace;">${code}</div>
-              <p style="color:#888; font-size:12px; text-align:center;">Ce code est valable 10 minutes.</p>
-            </div>
-          </div>`;
-        rep = await fetch('/api/envoyer-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ destinataire: form.email, sujet: `🔐 Code de vérification : ${code}`, html }),
-        });
-      } else {
-        rep = await fetch('/api/envoyer-sms', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            destinataire: normaliserTelephoneFR(form.telephone),
-            message: `🏊 My Piscine Privée : votre code de vérification est ${code} (valable 10 minutes).`,
-          }),
-        });
-      }
+      const rep = await fetch('/api/auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ action: 'demander-code-contact', canal, contact: canal === "email" ? form.email : form.telephone }),
+      });
 
       if (rep.ok) {
+        const d = await rep.json();
+        setOtpDemandes(prev => [...prev, d.demande].slice(-4));
         setOtpEnvoye(true);
       } else {
         const d = await rep.json().catch(() => ({}));
@@ -3462,14 +3377,19 @@ export default function App() {
     setOtpEnCours(false);
   }
 
-  function validerOTP() {
-    if (!otpCode) { setOtpErreur("Code non généré, renvoyez-le."); return; }
-    if (Date.now() > otpExpiration) { setOtpErreur("Ce code a expiré. Demandez-en un nouveau."); setOtpEnvoye(false); return; }
-    if (otpSaisi.trim() === otpCode) {
-      setOtpVerifie(true);
-      setOtpErreur("");
-    } else {
-      setOtpErreur(`Code incorrect. Vérifiez ${otpCanal === "email" ? "votre email" : "votre SMS"} et réessayez.`);
+  async function validerOTP() {
+    if (otpSaisi.length !== 6) { setOtpErreur("Le code contient 6 chiffres."); return; }
+    try {
+      const rep = await fetch('/api/auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ action: 'verifier-code-contact', code: otpSaisi, demandes: otpDemandes }),
+      });
+      if (rep.ok) { setOtpVerifie(true); setOtpErreur(""); return; }
+      const d = await rep.json().catch(() => ({}));
+      setOtpErreur(d.error || "Vérification impossible. Réessayez.");
+      if (d.expire) { setOtpDemandes([]); setOtpEnvoye(false); }
+    } catch (e) {
+      setOtpErreur("Erreur réseau. Réessayez.");
     }
   }
 
@@ -3522,8 +3442,7 @@ export default function App() {
     setReservation(r);
     await sauvegarderReservation(r);
     // L'état des lieux d'entrée et de sortie se font le jour J, depuis "Mon compte" ou via la bannière d'alerte
-    envoyerEmailNouvelleDemande(r, PROPRIO_EMAIL);
-    envoyerSmsNouvelleDemande(r);
+    notifier("nouvelle-demande", r.ref);
     if (codePromoStatut === "ok" && codePromoSaisi) {
       const code = codePromoSaisi.trim().toUpperCase();
       setRegistreCodes(prev => {
@@ -3620,10 +3539,8 @@ export default function App() {
       const next = prev.map(r => r.ref === reservation?.ref ? { ...r, edlSortie, photosCasse, descriptionCasse, edlSortieFait: true, edlValideProprio: false } : r);
       const updated = next.find(r => r.ref === reservation?.ref);
       if (updated) {
-        sauvegarderReservation(updated);
-        // Notifier la propriétaire : l'état des lieux de sortie attend sa validation
-        envoyerEmailEdlAValider(updated, PROPRIO_EMAIL);
-        envoyerSmsEdlAValider(updated);
+        // Notifier la propriétaire une fois l'état des lieux enregistré
+        sauvegarderReservation(updated).then(rep => { if (rep.ok) notifier("edl-a-valider", updated.ref); });
       }
       return next;
     });
@@ -3799,7 +3716,7 @@ export default function App() {
     setReservation(null); setNote(0); setCommentaire(""); setAvisEnvoye(false); setCodePromo(null);
     setCodePromoSaisi(""); setCodePromoStatut(null); setRemise(0);
     setExtrasChoisis({}); setModePaiement(null);
-    setOtpEnvoye(false); setOtpCode(""); setOtpSaisi(""); setOtpErreur(""); setOtpVerifie(false); setOtpEnCours(false); setOtpExpiration(null);
+    setOtpEnvoye(false); setOtpDemandes([]); setOtpSaisi(""); setOtpErreur(""); setOtpVerifie(false); setOtpEnCours(false);
     setFormMdp({ motdepasse: "", motdepasse2: "" }); setEmailExistant(false); setLoginInlineMode(false); setLoginInlineMdp(""); setLoginInlineErreur("");
   }
 
@@ -4998,7 +4915,7 @@ export default function App() {
               <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:14, lineHeight:1.6 }}>
                 Pour votre sécurité, le mot de passe {resetMode === "admin" ? "administrateur" : "propriétaire"} ne peut plus être modifié depuis l'application — il vit uniquement dans les variables d'environnement de Vercel. Pour le changer : Vercel → Settings → Environment Variables → {resetMode === "admin" ? "ADMIN_PASSWORD" : "PROPRIO_PASSWORD"}, puis redéployez.
               </div>
-              <button onClick={validerNouveauMdp}
+              <button onClick={()=>setMode(resetMode === "proprio" ? "loginProprio" : "loginAdmin")}
                 style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 J'ai compris
               </button>

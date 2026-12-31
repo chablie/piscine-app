@@ -1,8 +1,26 @@
 // Module d'envoi d'emails — appelle la fonction serverless /api/envoyer-email
 // qui elle-même contacte Resend de façon sécurisée.
 
-// Numéro de la propriétaire pour les alertes SMS instantanées (format E.164)
-const TELEPHONE_PROPRIO = "+33679419114";
+// Les emails et SMS libres ci-dessous ne partent que si la propriétaire ou l'admin
+// est connecté(e). Ce qu'un client déclenche passe par notifier() : le serveur
+// relit la réservation et rédige lui-même le message (lib/messagerie.js).
+// Types : "nouvelle-demande", "edl-a-valider" (email + SMS à la propriétaire),
+// "annulation" (email au client).
+export async function notifier(type, ref) {
+  try {
+    const reponse = await fetch('/api/envoyer-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ type, ref }),
+    });
+    if (!reponse.ok) console.error('Erreur notification:', type, await reponse.json().catch(() => ({})));
+    return reponse.ok;
+  } catch (e) {
+    console.error('Erreur réseau notification:', e);
+    return false;
+  }
+}
 
 async function envoyerEmail(destinataire, sujet, html) {
   try {
@@ -51,26 +69,8 @@ async function envoyerSms(destinataire, message) {
   }
 }
 
-// Lien direct vers l'espace de gestion (URL secrète, cf. HASH_ACCES_PROPRIO
-// dans App.jsx). Placé dans les SMS reçus par la propriétaire pour ouvrir le
-// tableau de bord d'un simple tap depuis le téléphone.
-const LIEN_ESPACE_PROPRIO = "https://mypiscineprivee.com/#acces-gestion";
 // Lien vers l'espace locataire "Mon compte" (suivi, paiement, états des lieux, facture).
 const LIEN_ESPACE_LOCATAIRE = "https://mypiscineprivee.com/";
-
-// Les comptes Twilio en ESSAI GRATUIT rejettent souvent les SMS contenant une
-// URL (filtrage anti-spam) : le SMS ne part alors pas du tout. On n'inclut donc
-// le lien que lorsque le compte Twilio est payant (TWILIO_PAYANT = true).
-// À passer à true en même temps que SMS_OBLIGATOIRE dans App.jsx.
-const TWILIO_PAYANT = false;
-
-// ─── SMS : nouvelle demande de réservation (alerte instantanée propriétaire) ──
-export async function envoyerSmsNouvelleDemande(reservation) {
-  const montant = reservation.totalGeneral ?? reservation.prix ?? 0;
-  const lien = TWILIO_PAYANT ? ` Gérer : ${LIEN_ESPACE_PROPRIO}` : "";
-  const message = `🔔 My Piscine Privée : nouvelle demande de ${reservation.prenom} ${reservation.nom} le ${reservation.date} de ${formatHeureEmail(reservation.heureDebut)} à ${formatHeureEmail(reservation.heureFin)} — ${formatEurEmail(montant)}. Réf ${reservation.ref}.${lien}`;
-  return envoyerSms(TELEPHONE_PROPRIO, message);
-}
 
 // ─── SMS : demande acceptée, invitation à payer ──────────────────────────────
 // Envoyé au client dès que la propriétaire valide sa demande. Le lien de
@@ -146,27 +146,6 @@ function formatHeureEmail(h) {
   const heure = Math.floor(n) % 24;
   const minutes = Math.round((n - Math.floor(n)) * 60);
   return `${heure}h${String(minutes).padStart(2, "0")}`;
-}
-
-// ─── Email : nouvelle demande de réservation (au propriétaire) ──────────────
-export async function envoyerEmailNouvelleDemande(reservation, emailProprietaire) {
-  const html = enveloppe(`
-    <h2 style="color: #07a0f2; margin-top: 0;">🔔 Nouvelle demande de réservation</h2>
-    <p style="color: #2C3E50; font-size: 14px;">Une nouvelle demande de réservation est en attente de votre validation.</p>
-    <table style="width: 100%; margin: 16px 0;">
-      ${ligneInfo('Référence', reservation.ref)}
-      ${ligneInfo('Locataire', `${reservation.prenom} ${reservation.nom}`)}
-      ${ligneInfo('Date', reservation.date)}
-      ${ligneInfo('Créneau', `${formatHeureEmail(reservation.heureDebut)} → ${formatHeureEmail(reservation.heureFin)}`)}
-      ${ligneInfo('Participants', `${reservation.adultes} adulte(s)${reservation.enfants12 ? ` + ${reservation.enfants12} enfant(s)` : ''}`)}
-      ${ligneInfo('Montant', formatEurEmail(reservation.totalGeneral || reservation.prix))}
-    </table>
-    <p style="color: #2C3E50; font-size: 14px;">Connectez-vous à votre espace propriétaire pour accepter ou refuser cette demande.</p>
-    <div style="text-align:center; margin: 18px 0;">
-      <a href="${LIEN_ESPACE_PROPRIO}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 28px; border-radius:8px;">Ouvrir mon espace propriétaire</a>
-    </div>
-  `);
-  return envoyerEmail(emailProprietaire, `🔔 Nouvelle demande de réservation — ${reservation.ref}`, html);
 }
 
 // ─── Email : réservation acceptée (au locataire) ─────────────────────────────
@@ -277,29 +256,4 @@ export async function envoyerEmailCreneauPerdu(reservation) {
     <p style="color: #2C3E50; font-size: 14px;">Aucune somme ne vous a été prélevée. N'hésitez pas à choisir un autre créneau disponible — n'attendez pas trop longtemps pour régler la prochaine fois afin de garantir votre place !</p>
   `);
   return envoyerEmail(reservation.email, `Créneau attribué à un autre client — ${reservation.ref}`, html);
-}
-
-// ─── Notification : état des lieux de sortie à valider par la propriétaire ───
-export async function envoyerEmailEdlAValider(reservation, emailProprio) {
-  const anomalies = Object.entries(reservation.edlSortie?.reponses || {})
-    .filter(([, rep]) => !rep.present || !rep.fonctionnel)
-    .map(([item, rep]) => `${item} : ${!rep.present ? "absent" : "présent"}${!rep.fonctionnel ? ", non fonctionnel" : ""}`);
-  const html = enveloppe(`
-    <h2 style="color: #07a0f2; margin-top: 0;">📋 État des lieux à valider</h2>
-    <p style="color: #2C3E50; font-size: 14px;">${reservation.prenom} ${reservation.nom} vient de clôturer sa session (réservation <strong>${reservation.ref}</strong>) et a signé son état des lieux de sortie.</p>
-    ${anomalies.length
-      ? `<div style="background:#fff3f3; border-radius:10px; padding:12px 14px; margin:14px 0;"><strong style="color:#c0302a;">⚠️ ${anomalies.length} anomalie(s) signalée(s) :</strong><ul style="color:#2C3E50; font-size:13px; margin:8px 0 0;">${anomalies.map(a => `<li>${a}</li>`).join("")}</ul></div>`
-      : `<p style="color: #1a9850; font-size: 14px;">✅ Tous les éléments sont indiqués présents et fonctionnels.</p>`}
-    ${reservation.edlSortie?.commentaire ? `<p style="color: #2C3E50; font-size: 13px; font-style: italic;">💬 « ${reservation.edlSortie.commentaire} »</p>` : ""}
-    ${reservation.descriptionCasse ? `<p style="color: #c0302a; font-size: 13px;"><strong>Dégât signalé :</strong> ${reservation.descriptionCasse}</p>` : ""}
-    <p style="color: #2C3E50; font-size: 14px;">Faites le tour de la piscine, puis validez cet état des lieux depuis votre espace propriétaire (onglet Résas).</p>
-  `);
-  return envoyerEmail(emailProprio, `📋 État des lieux à valider — ${reservation.ref}`, html);
-}
-
-// ─── SMS : alerte instantanée état des lieux à valider ───────────────────────
-export async function envoyerSmsEdlAValider(reservation) {
-  const lien = TWILIO_PAYANT ? ` Ouvrir : ${LIEN_ESPACE_PROPRIO}` : "";
-  const message = `📋 My Piscine Privée : ${reservation.prenom} a clôturé sa session (${reservation.ref}). État des lieux signé, à valider dans ton espace après ton tour de la piscine.${lien}`;
-  return envoyerSms(TELEPHONE_PROPRIO, message);
 }
