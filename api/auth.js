@@ -4,18 +4,20 @@
 // Le champ "action" du corps de la requête détermine l'opération effectuée :
 //   - connexion-admin, connexion-proprio, connexion-locataire
 //   - creer-compte, demander-code-mdp-locataire, reinitialiser-mdp-locataire
+//   - demander-code-contact, verifier-code-contact
 //   - sauvegarder-compte, supprimer-mon-compte
 //   - deconnexion
 
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { signerSession, verifierSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
-import { selectUn, upsert, supprimerUn, insererSiAbsent } from '../lib/supabaseAdmin.js';
+import { selectUn, upsert, supprimerUn } from '../lib/supabaseAdmin.js';
+import { envoyerEmailResend, envoyerSmsTwilio, prendreEssai, adresseIp, emailCode, nomSur } from '../lib/messagerie.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
 
 // Génère un jeton de vérification unique (48h) et envoie au client l'email
-// contenant le lien de validation. Utilise Resend via /api/envoyer-email.
+// contenant le lien de validation. Utilise Resend (lib/messagerie.js).
 async function creerEtEnvoyerVerification(emailNorm, prenom) {
   const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
   const expire = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
@@ -28,7 +30,7 @@ async function creerEtEnvoyerVerification(emailNorm, prenom) {
         <div style="font-size:20px; font-weight:700; color:#07a0f2;">My Piscine Privée</div>
       </div>
       <div style="background:#fff; border-radius:14px; padding:24px;">
-        <h2 style="color:#07a0f2; margin-top:0;">Bienvenue ${prenom} !</h2>
+        <h2 style="color:#07a0f2; margin-top:0;">Bienvenue ${nomSur(prenom)} !</h2>
         <p style="color:#2C3E50; font-size:14px;">Merci d'avoir créé votre compte. Il ne reste qu'une étape : confirmez votre adresse email en cliquant sur le bouton ci-dessous.</p>
         <div style="text-align:center; margin:24px 0;">
           <a href="${lien}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; padding:13px 28px; border-radius:50px; font-weight:700;">Confirmer mon email</a>
@@ -37,12 +39,7 @@ async function creerEtEnvoyerVerification(emailNorm, prenom) {
         <p style="color:#888; font-size:11px; word-break:break-all;">Ou copiez ce lien : ${lien}</p>
       </div>
     </div>`;
-  const rep = await fetch(`${SITE_URL}/api/envoyer-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ destinataire: emailNorm, sujet: 'Confirmez votre email — My Piscine Privée', html }),
-  });
-  if (!rep.ok) throw new Error(`Envoi email vérification: ${rep.status}`);
+  await envoyerEmailResend(emailNorm, 'Confirmez votre email — My Piscine Privée', html);
 }
 
 const ADMIN_EMAIL = "aurelie.briand@yahoo.fr";
@@ -111,35 +108,25 @@ function empreinteCode(email, code, secret) {
   return crypto.createHmac('sha256', secret).update(`reinit-mdp:${email}:${code}`).digest('hex');
 }
 
-// Consomme un essai parmi `max` par heure et par email. Chaque essai est une
-// ligne distincte créée atomiquement : des requêtes simultanées ne peuvent pas
-// dépasser la limite. En cas d'erreur de base, l'exception refuse l'opération.
-async function prendreEssai(type, email, max) {
-  const heure = Math.floor(Date.now() / 3600000);
-  for (let n = 1; n <= max; n++) {
-    const cree = await insererSiAbsent('tentatives_connexion', {
-      id: `${type}:${email}:${heure}:${n}`, compteur: 1, updated_at: new Date().toISOString(),
-    });
-    if (cree) return true;
-  }
-  return false;
+async function envoyerCodeMdp(email, code) {
+  await envoyerEmailResend(email, '🔐 Votre code de réinitialisation — My Piscine Privée',
+    emailCode('Réinitialisation de mot de passe', 'Voici votre code de vérification pour réinitialiser votre mot de passe :', code, 15));
 }
 
-async function envoyerCodeMdp(email, code) {
-  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#f8f9fa;padding:24px;">
-      <div style="text-align:center;margin-bottom:20px;"><div style="font-size:32px;">🏊</div><div style="font-size:20px;font-weight:700;color:#07a0f2;">My Piscine Privée</div></div>
-      <div style="background:#fff;border-radius:12px;padding:24px;">
-        <h2 style="color:#07a0f2;margin-top:0;">🔐 Réinitialisation de mot de passe</h2>
-        <p style="color:#2C3E50;font-size:14px;">Voici votre code de vérification pour réinitialiser votre mot de passe :</p>
-        <div style="text-align:center;font-size:42px;font-weight:900;letter-spacing:10px;color:#07a0f2;margin:24px 0;font-family:monospace;">${code}</div>
-        <p style="color:#888;font-size:12px;text-align:center;">Ce code est valable 15 minutes. Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
-      </div></div>`;
-  const rep = await fetch(`${SITE_URL}/api/envoyer-email`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ destinataire: email, sujet: '🔐 Votre code de réinitialisation — My Piscine Privée', html }),
-  });
-  if (!rep.ok) throw new Error(`Envoi du code: ${rep.status}`);
+// ─── Code de vérification avant réservation (SMS ou email) ────────────────
+const DUREE_CODE_CONTACT_MS = 10 * 60 * 1000;
+
+// Les SMS sont payants : seuls les mobiles français sont acceptés, sinon un
+// robot pourrait vider le crédit Twilio avec des numéros étrangers surtaxés.
+// Un client avec un numéro étranger reçoit son code par email.
+function mobileFrancais(tel) {
+  const c = String(tel || '').replace(/\D/g, '').replace(/^0033/, '33').replace(/^330/, '33');
+  const n = c.startsWith('33') ? c.slice(2) : c.startsWith('0') ? c.slice(1) : '';
+  return /^[67]\d{8}$/.test(n) ? `+33${n}` : null;
+}
+
+function empreinteContact(contact, code, secret) {
+  return crypto.createHmac('sha256', secret).update(`contact:${contact}:${code}`).digest('hex');
 }
 
 export default async function handler(req, res) {
@@ -191,6 +178,49 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // ── demander-code-contact : code de vérification par SMS ou email ──
+    // Comme pour le mot de passe oublié, le code n'est jamais renvoyé au navigateur.
+    if (action === 'demander-code-contact') {
+      const canal = req.body.canal === 'email' ? 'email' : 'sms';
+      const contact = canal === 'email' ? normaliserEmail(req.body.contact) : mobileFrancais(req.body.contact);
+      if (!contact || (canal === 'email' && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(contact))) {
+        return res.status(400).json({ error: canal === 'email' ? 'Adresse email invalide.' : 'Numéro de mobile français invalide.' });
+      }
+      const autorise = await prendreEssai('code-ip', adresseIp(req), 10)
+        && await prendreEssai('code-contact', contact, 4)
+        && (canal === 'email' || await prendreEssai('code-sms-total', 'site', 30));
+      if (!autorise) return res.status(429).json({ error: 'Trop de codes demandés. Réessayez dans une heure.' });
+      const code = String(crypto.randomInt(100000, 1000000));
+      if (canal === 'email') {
+        await envoyerEmailResend(contact, '🔐 Votre code de vérification — My Piscine Privée',
+          emailCode('Votre code de vérification', "Saisissez ce code dans l'application pour confirmer votre réservation :", code, 10));
+      } else {
+        await envoyerSmsTwilio(contact, `🏊 My Piscine Privée : votre code de vérification est ${code} (valable 10 minutes).`);
+      }
+      const demande = signerSession({
+        role: 'code-contact', contact, empreinte: empreinteContact(contact, code, SESSION_SECRET), exp: Date.now() + DUREE_CODE_CONTACT_MS,
+      }, SESSION_SECRET);
+      return res.status(200).json({ ok: true, demande });
+    }
+
+    // ── verifier-code-contact ──
+    // Plusieurs demandes possibles : un SMS arrivé en retard reste utilisable
+    // même si le client a entre-temps demandé un code par email.
+    if (action === 'verifier-code-contact') {
+      const demandes = (Array.isArray(req.body.demandes) ? req.body.demandes : []).slice(-4)
+        .map(d => verifierSession(d, SESSION_SECRET)).filter(d => d?.role === 'code-contact');
+      if (!demandes.length) return res.status(401).json({ error: 'Ce code a expiré. Demandez-en un nouveau.', expire: true });
+      for (const contact of new Set(demandes.map(d => d.contact))) {
+        if (!(await prendreEssai('essai-contact', contact, 10))) return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans une heure.' });
+      }
+      const code = String(req.body.code || '').trim();
+      const ok = demandes.some(d => {
+        const recu = Buffer.from(empreinteContact(d.contact, code, SESSION_SECRET)), attendu = Buffer.from(String(d.empreinte));
+        return recu.length === attendu.length && crypto.timingSafeEqual(recu, attendu);
+      });
+      return ok ? res.status(200).json({ ok: true }) : res.status(401).json({ error: 'Code incorrect. Vérifiez votre message et réessayez.' });
+    }
+
     // ── creer-compte ──
     if (action === 'creer-compte') {
       const { prenom, nom, email, telephone, adresse, codePostal, ville, motdepasse } = req.body;
@@ -199,6 +229,7 @@ export default async function handler(req, res) {
       if (motdepasse.length < 8) return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères' });
       const existant = await selectUn('comptes', 'email', emailNorm, 'email');
       if (existant) return res.status(409).json({ error: 'Un compte existe déjà avec cet email' });
+      if (!(await prendreEssai('creer-compte', adresseIp(req), 10))) return res.status(429).json({ error: 'Trop de comptes créés. Réessayez dans une heure.' });
       const motdepasseHache = bcrypt.hashSync(motdepasse, 10);
       // Le compte naît "email non vérifié" : il faudra cliquer sur le lien reçu
       // par email. Cela détecte immédiatement une adresse mal saisie.
@@ -237,6 +268,7 @@ export default async function handler(req, res) {
       const compte = await selectUn('comptes', 'email', emailNorm, 'email,data');
       if (!compte) return res.status(404).json({ error: 'Compte introuvable' });
       if (compte.data?.emailVerifie) return res.status(200).json({ ok: true, dejaVerifie: true });
+      if (!(await prendreEssai('renvoi-verif', emailNorm, 3))) return res.status(429).json({ error: 'Trop de demandes. Réessayez dans une heure.' });
       await creerEtEnvoyerVerification(emailNorm, compte.data?.prenom || '').catch(e => console.error('Renvoi vérification échoué:', e));
       return res.status(200).json({ ok: true });
     }

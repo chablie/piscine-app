@@ -10,6 +10,7 @@
 
 import { sessionDepuisRequete } from '../lib/session.js';
 import { selectUn, upsert, rpc } from '../lib/supabaseAdmin.js';
+import { nomSur } from '../lib/messagerie.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -38,6 +39,13 @@ export default async function handler(req, res) {
       if (existante && (existante.data.email || '').trim().toLowerCase() !== session.email) {
         return res.status(403).json({ error: 'Cette réservation ne vous appartient pas' });
       }
+      // Ces champs sont repris dans les emails et SMS du site : on refuse tout
+      // ce qui permettrait d'y glisser un lien ou un faux message.
+      if (!/^RES-[A-Z0-9]{1,20}$/.test(reservation.ref) || !/^\d{4}-\d{2}-\d{2}$/.test(reservation.date || '')) {
+        return res.status(400).json({ error: 'Réservation invalide' });
+      }
+      reservation.prenom = nomSur(reservation.prenom);
+      reservation.nom = nomSur(reservation.nom);
     }
 
     // ── Filet de secours : numéro de facture ──
