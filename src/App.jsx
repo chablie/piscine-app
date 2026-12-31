@@ -2438,6 +2438,7 @@ export default function App() {
   const [resetOtpEnvoye, setResetOtpEnvoye] = useState(false);
   const [resetOtpCode, setResetOtpCode] = useState("");
   const [resetOtpSaisi, setResetOtpSaisi] = useState("");
+  const [resetDemande, setResetDemande] = useState(""); // demande signée par le serveur (locataire)
   const [resetOtpExp, setResetOtpExp] = useState(null);
   const [resetNouveauMdp, setResetNouveauMdp] = useState("");
   const [resetNouveauMdp2, setResetNouveauMdp2] = useState("");
@@ -2896,6 +2897,7 @@ export default function App() {
     setResetOtpEnvoye(false);
     setResetOtpCode("");
     setResetOtpSaisi("");
+    setResetDemande("");
     setResetNouveauMdp("");
     setResetNouveauMdp2("");
     setResetErreur("");
@@ -2909,7 +2911,25 @@ export default function App() {
     // Vérifier que l'email correspond au bon compte
     if (resetMode === "admin" && email !== ADMIN_EMAIL) { setResetErreur("Email inconnu pour ce compte."); return; }
     if (resetMode === "proprio" && email !== PROPRIO_EMAIL) { setResetErreur("Email inconnu pour ce compte."); return; }
-    if (resetMode === "locataire" && !comptes[email]) { setResetErreur("Aucun compte locataire trouvé avec cet email."); return; }
+    if (resetMode === "locataire") {
+      // Le code est créé, envoyé et vérifié par le serveur : il n'arrive jamais ici.
+      try {
+        const rep = await fetch('/api/auth', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ action: 'demander-code-mdp-locataire', email }),
+        });
+        const d = await rep.json().catch(() => ({}));
+        if (!rep.ok) { setResetErreur(d.error || "Erreur lors de l'envoi. Réessayez."); return; }
+        setResetDemande(d.demande);
+        setResetOtpSaisi("");
+        setResetErreur("");
+        setResetOtpEnvoye(true);
+        setResetEtape(2);
+      } catch (e) {
+        setResetErreur("Erreur lors de l'envoi. Vérifiez votre connexion.");
+      }
+      return;
+    }
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const exp = Date.now() + 15 * 60 * 1000; // 15 min
     setResetOtpCode(code);
@@ -2933,6 +2953,12 @@ export default function App() {
   }
 
   function validerResetOTP() {
+    if (resetMode === "locataire") {
+      // Vérifié par le serveur à l'enregistrement du nouveau mot de passe
+      if (resetOtpSaisi.length !== 6) { setResetErreur("Le code contient 6 chiffres."); return; }
+      setResetErreur(""); setResetEtape(3);
+      return;
+    }
     if (Date.now() > resetOtpExp) { setResetErreur("Code expiré. Cliquez sur « Renvoyer »."); setResetEtape(1); return; }
     if (resetOtpSaisi.trim() === resetOtpCode) { setResetErreur(""); setResetEtape(3); }
     else { setResetErreur("Code incorrect. Réessayez."); }
@@ -2953,11 +2979,12 @@ export default function App() {
     try {
       const rep = await fetch('/api/auth', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ action: 'reinitialiser-mdp-locataire', email: resetEmail, nouveauMotdepasse: resetNouveauMdp }),
+        body: JSON.stringify({ action: 'reinitialiser-mdp-locataire', email: resetEmail, nouveauMotdepasse: resetNouveauMdp, code: resetOtpSaisi, demande: resetDemande }),
       });
       if (!rep.ok) {
         const d = await rep.json().catch(() => ({}));
-        setResetErreur(d.error ? `Erreur : ${d.error}` : "Erreur lors de la réinitialisation. Réessayez.");
+        setResetErreur(d.error || "Erreur lors de la réinitialisation. Réessayez.");
+        if (d.codeInvalide) setResetEtape(2);
         return;
       }
     } catch (e) {
@@ -4949,7 +4976,7 @@ export default function App() {
             {resetEtape === 2 && (<>
               <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Entrez votre code</div>
               <div style={{ background:"#e8f6fe", borderRadius:10, padding:"10px 14px", marginBottom:14, fontSize:13, color:"#07a0f2" }}>
-                📧 Un code à 6 chiffres a été envoyé à <strong>{resetEmail}</strong>. Valable 15 minutes.
+                📧 {resetMode === "locataire" ? "Si un compte existe pour cette adresse, un" : "Un"} code à 6 chiffres a été envoyé à <strong>{resetEmail}</strong>. Valable 15 minutes.
               </div>
               <input type="text" inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres"
                 value={resetOtpSaisi} onChange={e=>{ setResetOtpSaisi(e.target.value.replace(/\D/g,"")); setResetErreur(""); }}
