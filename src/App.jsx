@@ -20,6 +20,10 @@ import {
   envoyerEmailCodePromo, envoyerEmailRemboursementCommercial,
   envoyerSmsInvitationPaiement, notifier,
 } from "./emails.js";
+import {
+  TARIF_BASE, TARIF_SOIREE, PAS, MIN_SLOTS, FORMULES_GROUPE,
+  extrasProposes, calculerMontants, calculerPenalite, montantEncaisse,
+} from "../lib/tarifs.js";
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 // Accès caché aux espaces propriétaire et admin : aucun bouton n'est visible sur
@@ -29,7 +33,6 @@ import {
 // Modifiables librement ci-dessous (mettre à jour ses favoris en conséquence).
 const HASH_ACCES_PROPRIO = "#acces-gestion";
 const HASH_ACCES_ADMIN = "#acces-admin";
-const TARIF_BASE = 9;
 const REGLEMENT = `RÈGLEMENT INTÉRIEUR – PISCINE PRIVÉE
 
 1. Accès réservé aux personnes inscrites sur la réservation.
@@ -45,28 +48,7 @@ const REGLEMENT = `RÈGLEMENT INTÉRIEUR – PISCINE PRIVÉE
 
 const MOBILIER = ["Transat 1","Transat 2","Transat 3","Transat 4","Table basse","Parasol","Douche extérieure","Portail d'accès","Local technique","Escalier piscine"];
 
-// Tarifs de groupe spéciaux : forfait fixe (3h), équivalent à 5€/pers/h.
-// Sélectionner une formule désactive la remise fidélité par tranche, mais
-// l'extra "Zéro vis-à-vis" reste offert (le forfait dépasse toujours 30€).
-const FORMULES_GROUPE = {
-  groupe10: { label: "Formule Groupe — 10 personnes max", maxPersonnes: 10, dureeSlots: 6, prix: 150 },
-  groupe5: { label: "Formule Groupe — 5 adultes max", maxAdultes: 5, dureeSlots: 6, prix: 75 },
-};
 
-// Liste historique des extras proposés sur Swimmy (ancienne annonce), à
-// rajouter en complément des extras déjà en place dans l'app.
-const EXTRAS_SWIMMY = [
-  { id:"e1", nom:"Option Zéro Vis à Vis", description:"Jardin + terrasse privatisés pour votre session. Aucun regard extérieur.", tarif:15, type:"forfait", emoji:"🌿", actif:true },
-  { id:"swk_serviettes", nom:"Serviettes", description:"Serviette de piscine fournie par personne.", tarif:5, type:"personne", emoji:"🏖️", actif:true },
-  { id:"swk_molkky", nom:"Molkky", description:"Jeu de quilles finlandais à disposition pour toute la session.", tarif:2, type:"forfait", emoji:"🎯", actif:true },
-  { id:"swk_bouee_adultes", nom:"Bouée adultes", description:"Bouée gonflable format adulte.", tarif:2, type:"personne", emoji:"🔵", actif:true },
-  { id:"swk_bouee_enfant", nom:"Bouée enfant", description:"Bouée gonflable format enfant.", tarif:2, type:"personne", emoji:"🟠", actif:true },
-  { id:"swk_brassard_enfants", nom:"Brassard enfants", description:"Paire de brassards de sécurité enfant.", tarif:2, type:"personne", emoji:"🦺", actif:true },
-  { id:"swk_brassard_adulte", nom:"Brassard adulte", description:"Paire de brassards de sécurité adulte.", tarif:2, type:"personne", emoji:"🦺", actif:true },
-  { id:"swk_velo", nom:"Vélo enfants, adultes", description:"Vélo à disposition, tailles enfant et adulte.", tarif:2, type:"personne", emoji:"🚲", actif:true },
-  { id:"swk_hautparleur", nom:"Haut parleur Perf Roseland", description:"Enceinte bluetooth mise à disposition pour la session.", tarif:5, type:"forfait", emoji:"🔊", actif:true },
-  { id:"swk_transat", nom:"Transat flottant", description:"Transat gonflable flottant pour se relaxer sur l'eau.", tarif:2, type:"personne", emoji:"🛶", actif:true },
-];
 
 // Emoji suggérés pour illustrer un extra rapidement, sans avoir à les taper
 const EMOJI_SUGGESTIONS = [
@@ -184,22 +166,13 @@ function distanceDepuisPiscine(codePostal) {
   return distanceKm(PISCINE_COORD, coord);
 }
 
-const EXTRAS_DEFAUT = [
-  { id:"e1", nom:"Zéro vis-à-vis", description:"Jardin + terrasse privatisés pour votre session. Aucun regard extérieur.", tarif:15, type:"forfait", emoji:"🌿", actif:true },
-  { id:"e2", nom:"Barbecue", description:"Barbecue à charbon mis à disposition avec allumage. Charbon inclus.", tarif:5, type:"personne", emoji:"🍖", actif:true },
-  { id:"e3", nom:"Hamac flottant", description:"Hamac gonflable pour se relaxer sur l'eau.", tarif:2, type:"personne", emoji:"🏝️", actif:true },
-  { id:"e4", nom:"Bouée", description:"Bouée gonflable pour les enfants et adultes.", tarif:2, type:"personne", emoji:"🔵", actif:true },
-];
 const ALL_HOURS = [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
-const PAS = 0.5; // granularité des créneaux : 30 minutes
 const TAMPON = 0.5; // tampon de 30 min avant et après chaque réservation
 const ALL_SLOTS = ALL_HOURS.flatMap(h => [h, h + 0.5]); // créneaux de 30 min : 7:00, 7:30, ... 23:30
-const MIN_SLOTS = 2; // réservation minimum : 1 heure = 2 créneaux de 30 min
 // Délai minimum entre la demande et le début de la session (en heures) : laisse
 // à la propriétaire le temps de nettoyer et préparer la piscine. Un créneau qui
 // commence dans moins de ce délai n'est pas réservable aujourd'hui. 0.75 = 45 min.
 const DELAI_MIN_RESERVATION = 0.75;
-const TARIF_SOIREE = 1; // majoration €/pers/h après 20h
 
 // ─── Comptes Admin & Propriétaire ──────────────────────────────────────────────
 // Les mots de passe ne sont plus ici : ils vivent uniquement dans les variables
@@ -211,17 +184,6 @@ const JOURS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function prixTotal(adultes, enfants12, creneaux) {
-  if (creneaux.length === 0) return 0;
-  let total = 0;
-  creneaux.forEach(h => {
-    // Chaque créneau vaut 30 min → tarif horaire / 2
-    const tarif = (TARIF_BASE + (h >= 20 ? TARIF_SOIREE : 0)) * PAS;
-    const tarifEnfant = ((TARIF_BASE * 0.5) + (h >= 20 ? TARIF_SOIREE * 0.5 : 0)) * PAS;
-    total += adultes * tarif + enfants12 * tarifEnfant;
-  });
-  return +total.toFixed(2);
-}
 
 // Détail du prix pour affichage (en heures)
 function detailPrix(adultes, enfants12, creneaux) {
@@ -2379,6 +2341,8 @@ export default function App() {
   // Annulation par le locataire
   const [annulLocRef, setAnnulLocRef] = useState(null);
   const [annulLocMotif, setAnnulLocMotif] = useState("");
+  const [annulLocErreur, setAnnulLocErreur] = useState("");
+  const [annulLocEnCours, setAnnulLocEnCours] = useState(false);
   const [annulLocConfirm, setAnnulLocConfirm] = useState(false);
   // Remboursement commercial proprio (après location)
   const [rembRef, setRembRef] = useState(null);
@@ -2523,7 +2487,7 @@ export default function App() {
     }
   }, []);
   // Extras configurables
-  const [extras, setExtras] = useState(EXTRAS_DEFAUT);
+  const [extras, setExtras] = useState(() => extrasProposes(null));
   const [banqueImages, setBanqueImages] = useState([]);
   const [nouvelleImageBanque, setNouvelleImageBanque] = useState(null); // { url, nom } en attente de confirmation
   const [choixImageExtraId, setChoixImageExtraId] = useState(null); // id de l'extra en cours de sélection d'image (mode ajout ou édition)
@@ -2562,18 +2526,9 @@ export default function App() {
         if (elementsData) setElementsEdl(elementsData);
         else { await sauvegarderElementsEdl(MOBILIER); }
 
-        if (extrasData) {
-          // Complète l'affichage avec les extras par défaut et Swimmy manquants
-          // pour TOUS les visiteurs (aucune écriture en base ici — ce chargement
-          // initial tourne pour n'importe quel client anonyme, pas seulement la
-          // propriétaire). L'écriture réelle, si besoin, est gérée plus bas par
-          // l'effet de sauvegarde, qui vérifie lui la session propriétaire/admin.
-          const manquantsDefaut = EXTRAS_DEFAUT.filter(def => !extrasData.some(e => e.id === def.id));
-          const manquantsSwimmy = EXTRAS_SWIMMY.filter(sw => !extrasData.some(e => e.id === sw.id) && !manquantsDefaut.some(d => d.id === sw.id));
-          setExtras([...extrasData, ...manquantsDefaut, ...manquantsSwimmy]);
-        } else {
-          setExtras([...EXTRAS_DEFAUT, ...EXTRAS_SWIMMY]);
-        }
+        // Affichage complété par les extras d'origine manquants (aucune écriture en
+        // base ici : ce chargement tourne pour n'importe quel visiteur).
+        setExtras(extrasProposes(extrasData));
 
         setRegistreCodes(codesData || {});
         setNotesLocataires(notesData || {});
@@ -2730,6 +2685,8 @@ export default function App() {
   const [loginInlineMdp, setLoginInlineMdp] = useState("");
   const [loginInlineErreur, setLoginInlineErreur] = useState("");
   const [extrasChoisis, setExtrasChoisis] = useState({}); // { id: true/false }
+  const [envoiErreur, setEnvoiErreur] = useState("");
+  const envoiEnCours = useRef(false);
   const [modePaiement, setModePaiement] = useState(null); // "cb" | "especes" 
   const [photosAvant, setPhotosAvant] = useState([]);
   const [photosApres, setPhotosApres] = useState([]);
@@ -3026,34 +2983,14 @@ export default function App() {
   const duree = nbSlots * PAS; // durée en heures
   const heureDebut = nbSlots > 0 ? Math.min(...form.creneaux) : null;
   const heureFin = nbSlots > 0 ? Math.max(...form.creneaux) + PAS : null;
-  const prix = form.formuleGroupe && FORMULES_GROUPE[form.formuleGroupe]
-    ? FORMULES_GROUPE[form.formuleGroupe].prix
-    : prixTotal(form.adultes, form.enfants12, form.creneaux);
-  // Remise automatique : 5% par tranche de 40€ complète sur le prix de la session
-  // (avant extras), cumulable avec un éventuel code promo. Ex : 95€ → 2 tranches → 10%.
-  // Plafonnée à 40% pour ne pas éroder la marge sur les très grosses réservations.
-  // Remise fidélité automatique : 5% dès 50€ de session (avant extras), puis
-  // +5% par tranche de 50€ supplémentaire. Plafonnée à 40%. Ex : 65€ → 5%,
-  // 100€ → 10%, 150€ → 15%... Non applicable aux tarifs de groupe spéciaux
-  // (voir formuleGroupe plus bas), qui ont leur propre règle de remise.
-  const remiseTranches = form.formuleGroupe ? 0 : Math.min(Math.floor(prix / 50) * 5, 40);
+  // Montants affichés. Le serveur refait le même calcul à l'enregistrement.
+  const montants = calculerMontants({ ...form, extras, extrasChoisis, remise, modePaiement });
+  const { prixBrut: prix, remiseFidelite: remiseTranches, prix: prixFinal, totalExtras, totalGeneral, acompte, resteARegler } = montants;
   const remiseTotalePct = remise + remiseTranches;
-  const prixFinal = remiseTotalePct > 0 ? +(prix * (1 - remiseTotalePct / 100)).toFixed(2) : prix;
-
-  // Calcul extras — l'extra "Zéro vis-à-vis" est offert dès 30€ de session (avant extras)
   const zeroVisAVisOffert = prix >= 30;
-  const totalExtras = extras.filter(e => e.actif && extrasChoisis[e.id] > 0).reduce((sum, e) => {
-    const qte = extrasChoisis[e.id] || 0;
-    const nb = e.type === "personne" ? qte : 1;
-    const gratuit = e.id === "e1" && zeroVisAVisOffert;
-    return sum + (gratuit ? 0 : e.tarif * nb);
-  }, 0);
   const montantZeroVisAVisOffert = (zeroVisAVisOffert && extrasChoisis["e1"] > 0)
     ? (extras.find(e => e.id === "e1")?.tarif || 0)
     : 0;
-  const totalGeneral = +(prixFinal + totalExtras).toFixed(2);
-  const acompte = modePaiement === "especes" ? +(totalGeneral * 0.20).toFixed(2) : totalGeneral;
-  const resteARegler = modePaiement === "especes" ? +(totalGeneral * 0.80).toFixed(2) : 0;
 
   // ── Auth functions ──
   async function inscrire() {
@@ -3119,43 +3056,26 @@ export default function App() {
     setCompteConnecte(null); setMode("accueil");
   }
 
-  // ── Calcul des pénalités d'annulation locataire ──
-  function calculerPenalite(r) {
-    const dateRes = new Date(`${r.date}T${heureToTime(r.heureDebut)}`);
-    const maintenant = new Date();
-    const diffH = (dateRes - maintenant) / 3600000; // différence en heures
-    if (diffH <= 0) return { impossible: true, label: "La session a déjà commencé — annulation impossible." };
-    if (diffH < 24) return { taux: 0.50, retenu: (r.totalGeneral||r.prix)*0.50, rembourse: (r.totalGeneral||r.prix)*0.50, label: "Annulation le jour même : 50% retenu" };
-    if (diffH < 48) return { taux: 0.20, retenu: (r.totalGeneral||r.prix)*0.20, rembourse: (r.totalGeneral||r.prix)*0.80, label: "Annulation < 48h : 20% retenu" };
-    return { taux: 0, retenu: 0, rembourse: r.totalGeneral||r.prix, label: "Annulation > 48h : remboursement intégral" };
-  }
-
+  // Le serveur applique le barème, rembourse et enregistre : le navigateur ne
+  // fait que demander l'annulation de SA réservation.
   async function annulerParLocataire(ref) {
-    const r = reservations.find(x => x.ref === ref);
-    if (!r) return;
-    const penalite = calculerPenalite(r);
-    if (penalite.impossible) return;
-    let updated = { ...r, statut: "annulee", motifAnnulation: annulLocMotif || "Annulation à la demande du locataire", annulationParLocataire: true, penaliteTaux: penalite.taux, montantRetenu: penalite.retenu, montantRembourse: penalite.rembourse };
-    setReservations(prev => prev.map(x => x.ref === ref ? updated : x));
-    await sauvegarderReservation(updated);
-    // Remboursement automatique Stripe (montant net après pénalité éventuelle)
-    if (r.paiement?.statut === "paye" && penalite.rembourse > 0) {
-      try {
-        const rep = await fetch('/api/paiement', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-          body: JSON.stringify({ action: 'rembourser', ref, montant: penalite.rembourse }),
-        });
-        if (rep.ok) {
-          const d = await rep.json();
-          updated = { ...updated, paiement: { ...updated.paiement, rembourse: true, montantRembourseStripe: d.montantRembourse } };
-          setReservations(prev => prev.map(x => x.ref === ref ? updated : x));
-        } else {
-          console.error('Remboursement automatique échoué:', await rep.json().catch(() => ({})));
-        }
-      } catch (e) { console.error('Erreur réseau remboursement:', e); }
+    if (annulLocEnCours) return;
+    setAnnulLocEnCours(true); setAnnulLocErreur("");
+    try {
+      const rep = await fetch('/api/paiement', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ action: 'annuler', ref, motif: annulLocMotif }),
+      });
+      const d = await rep.json().catch(() => ({}));
+      if (!rep.ok) { setAnnulLocErreur(d.error || "L'annulation n'a pas pu être enregistrée. Réessayez."); return; }
+      setReservations(prev => prev.map(x => x.ref === ref ? d.reservation : x));
+      notifier("annulation", ref);
+      setAnnulLocRef(null); setAnnulLocMotif(""); setAnnulLocConfirm(false);
+    } catch (e) {
+      setAnnulLocErreur("Erreur réseau. Réessayez.");
+    } finally {
+      setAnnulLocEnCours(false);
     }
-    notifier("annulation", ref);
-    setAnnulLocRef(null); setAnnulLocMotif(""); setAnnulLocConfirm(false);
   }
 
   // ── Remboursement commercial (geste proprio après location) ──
@@ -3168,7 +3088,7 @@ export default function App() {
     if (!r) return;
     let updated = { ...r, remboursementCommercial: { montantDemande: montant, fraisGestion, netRembourse, date: new Date().toISOString() } };
     setReservations(prev => prev.map(x => x.ref === ref ? updated : x));
-    sauvegarderReservation(updated);
+    await sauvegarderReservation(updated); // avant le remboursement, qui relit la réservation
     if (r.paiement?.statut === "paye") {
       try {
         const rep = await fetch('/api/paiement', {
@@ -3437,18 +3357,20 @@ export default function App() {
     // Le créneau n'est bloqué pour les autres visiteurs qu'une fois payé
     // (voir statutHeures/heuresBloquees) — plusieurs demandes concurrentes sur
     // le même créneau sont possibles, le premier à payer l'obtient.
-    const r = { ...form, email: emailRes, heureDebut, heureFin, prix: prixFinal, prixBrut: prix, remise, remiseFidelite: remiseTranches, extrasChoisis, totalExtras, totalGeneral, modePaiement, acompte, resteARegler, ref, photosAvant: [], photosApres: [], adresse: form.adresse || compteInfo.adresse || "", codePostal: form.codePostal || compteInfo.codePostal || "", ville: form.ville || compteInfo.ville || "", statut: "en_attente", demandeISO, paiement: { statut: "non_paye" } };
-    setReservations(prev => [...prev, r]);
+    let r = { ...form, email: emailRes, heureDebut, heureFin, ...montants, codePromoApplique: codePromoStatut === "ok" ? codePromoSaisi.trim().toUpperCase() : null, extrasChoisis, modePaiement, ref, photosAvant: [], photosApres: [], adresse: form.adresse || compteInfo.adresse || "", codePostal: form.codePostal || compteInfo.codePostal || "", ville: form.ville || compteInfo.ville || "", statut: "en_attente", demandeISO, paiement: { statut: "non_paye" } };
+    // Le serveur recalcule le prix et applique le code promo : c'est la
+    // réservation qu'il renvoie qui fait foi.
+    const enregistree = await sauvegarderReservation(r);
+    if (!enregistree.ok) { setEnvoiErreur(enregistree.error || "Votre demande n'a pas pu être envoyée. Réessayez."); return; }
+    r = enregistree.reservation || r;
+    setReservations(prev => [...prev.filter(x => x.ref !== r.ref), r]);
     setReservation(r);
-    await sauvegarderReservation(r);
     // L'état des lieux d'entrée et de sortie se font le jour J, depuis "Mon compte" ou via la bannière d'alerte
     notifier("nouvelle-demande", r.ref);
     if (codePromoStatut === "ok" && codePromoSaisi) {
       const code = codePromoSaisi.trim().toUpperCase();
       setRegistreCodes(prev => {
-        const next = { ...prev, [code]: { ...prev[code], utilise: true } };
-        sauvegarderCodePromo(code, next[code]);
-        return next;
+        return { ...prev, [code]: { ...prev[code], utilise: true } };
       });
     }
     // Associer au compte locataire
@@ -3509,7 +3431,7 @@ export default function App() {
     if (!r) return;
     let updated = { ...r, statut: "annulee", motifAnnulation: motif || "", annulationParLocataire: !!origineLocataire };
     setReservations(prev => prev.map(x => x.ref === ref ? updated : x));
-    sauvegarderReservation(updated);
+    await sauvegarderReservation(updated); // avant le remboursement, qui relit la réservation
     // Remboursement automatique intégral si la réservation était déjà payée
     // (annulation à l'initiative du propriétaire = pas de pénalité pour le client)
     if (r.paiement?.statut === "paye") {
@@ -4596,7 +4518,7 @@ export default function App() {
                   {r.statut === "annulee" && (
                     <div style={{ marginTop:10, background:"#f5f5f5", borderRadius:8, padding:"9px 12px", fontSize:12, color:"#888", lineHeight:1.5 }}>
                       🚫 Réservation annulée.{r.motifAnnulation ? ` Motif : "${r.motifAnnulation}"` : ""}
-                      {r.montantRembourse !== undefined && (
+                      {(r.montantRembourse > 0 || r.montantRetenu > 0) && (
                         <div style={{ marginTop:4 }}>
                           {r.montantRetenu > 0
                             ? <>💸 Retenu : <strong>{formatEur(r.montantRetenu)}</strong> · Remboursé : <strong>{formatEur(r.montantRembourse)}</strong></>
@@ -4618,19 +4540,20 @@ export default function App() {
                           ⚠️ {pen.label}<br/>
                           {pen.taux > 0
                             ? <>Montant retenu : <strong>{formatEur(pen.retenu)}</strong> · Remboursé : <strong>{formatEur(pen.rembourse)}</strong></>
-                            : <strong>Vous serez remboursé(e) intégralement.</strong>
+                            : <strong>{pen.paye > 0 ? "Vous serez remboursé(e) intégralement." : "Rien n'a été prélevé."}</strong>
                           }
                         </div>
+                        {annulLocErreur && <div role="alert" style={{ fontSize:12, color:"#c0302a", fontWeight:700, marginBottom:10 }}>❌ {annulLocErreur}</div>}
                         <label style={{ fontSize:12, color:"#6b7f8c", marginBottom:6, display:"block" }}>Motif (optionnel)</label>
                         <input value={annulLocMotif} onChange={e=>setAnnulLocMotif(e.target.value)}
                           style={{ width:"100%", padding:"9px 10px", borderRadius:8, border:"1.5px solid #FFb0b0", fontSize:13, marginBottom:10, boxSizing:"border-box" }}
                           placeholder="Raison de l'annulation..."/>
                         <div style={{ display:"flex", gap:8 }}>
-                          <button onClick={()=>annulerParLocataire(r.ref)}
+                          <button disabled={annulLocEnCours} onClick={()=>annulerParLocataire(r.ref)}
                             style={{ flex:1, padding:"10px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
-                            ✗ Confirmer l'annulation
+                            {annulLocEnCours ? "Annulation en cours…" : "✗ Confirmer l'annulation"}
                           </button>
-                          <button onClick={()=>{ setAnnulLocRef(null); setAnnulLocMotif(""); }}
+                          <button onClick={()=>{ setAnnulLocRef(null); setAnnulLocMotif(""); setAnnulLocErreur(""); }}
                             style={{ flex:1, padding:"10px", borderRadius:8, background:"#e8f4f7", color:"#07a0f2", border:"none", fontWeight:600, fontSize:13, cursor:"pointer" }}>
                             Garder ma réservation
                           </button>
@@ -5880,11 +5803,11 @@ export default function App() {
                           <div style={{ display:"flex", gap:8 }}>
                             <button style={{ flex:1, padding:"9px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
                               onClick={async () => {
-                                const montantRemb = annulationParLocataireVal && !pen.impossible ? pen.rembourse : (r.totalGeneral||r.prix);
+                                const montantRemb = annulationParLocataireVal && !pen.impossible ? pen.rembourse : montantEncaisse(r);
                                 const montantRet = annulationParLocataireVal && !pen.impossible ? pen.retenu : 0;
                                 let updated = { ...r, statut:"annulee", motifAnnulation: motifAnnulVal||"", annulationParLocataire: annulationParLocataireVal, montantRetenu: montantRet, montantRembourse: montantRemb, penaliteTaux: annulationParLocataireVal && !pen.impossible ? pen.taux : 0 };
                                 setReservations(prev => prev.map(x => x.ref===r.ref?updated:x));
-                                sauvegarderReservation(updated);
+                                await sauvegarderReservation(updated); // avant le remboursement, qui relit la réservation
                                 // Remboursement automatique Stripe si déjà payée
                                 if (r.paiement?.statut === "paye" && montantRemb > 0) {
                                   try {
@@ -6532,9 +6455,14 @@ export default function App() {
 
           <button
             style={{ ...btnP, opacity: (modePaiement && otpVerifie) ? 1 : 0.4 }}
-            onClick={() => modePaiement && otpVerifie && confirmerReservation()}>
+            onClick={async () => {
+              if (!modePaiement || !otpVerifie || envoiEnCours.current) return;
+              envoiEnCours.current = true; setEnvoiErreur("");
+              try { await confirmerReservation(); } finally { envoiEnCours.current = false; }
+            }}>
             ✓ Envoyer ma demande de réservation
           </button>
+          {(envoiErreur || authErreur) && <div role="alert" style={{ color:"#FF6B6B", fontSize:13, marginTop:10, padding:"8px 10px", background:"#fff0f0", borderRadius:8 }}>❌ {envoiErreur || authErreur}</div>}
           <button style={btnS} onClick={() => setStep(3)}>← Retour</button>
         </div>
         <div style={{ textAlign:"center", fontSize:12, color:"#6b7f8c", marginTop:8 }}>
