@@ -3921,6 +3921,33 @@ export default function App() {
   );
 
 
+  // ── PAGE MAINTENANCE (vue locataires) ─────────────────────────────────────
+  // Placée AVANT toutes les pages publiques (accueil, annonce, compte…), sinon
+  // celles-ci s'affichent quand même. Restent accessibles : les connexions de
+  // gestion, leur « mot de passe oublié » et les pages légales.
+  const pagesOuvertesEnMaintenance = ["loginAdmin", "loginProprio", "confidentialite", "cgu", "mentions", "accessibilite"];
+  const resetGestion = mode === "resetMdp" && (resetMode === "admin" || resetMode === "proprio");
+  if (modeMainenance && !adminConnecte && !proprioConnecte && !resetGestion && !pagesOuvertesEnMaintenance.includes(mode)) return (
+    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"32px 24px" }}>
+      <div style={{ textAlign:"center", maxWidth:360 }}>
+        <div style={{ fontSize:64, marginBottom:16 }}>🔧</div>
+        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:24, fontWeight:700, color:"#07a0f2", marginBottom:12 }}>
+          Maintenance en cours
+        </div>
+        <div style={{ fontSize:15, color:"#6b7f8c", lineHeight:1.7, marginBottom:28, background:"#fff", borderRadius:14, padding:"16px 20px", boxShadow:"0 4px 20px rgba(0,0,0,.05)" }}>
+          {messageMainenance}
+        </div>
+        <div style={{ fontSize:13, color:"#aaa" }}>
+          Merci de votre patience 🙏
+        </div>
+        {/* Plus de lien visible pour le propriétaire : l'accès se fait par
+            l'URL secrète (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui
+            fonctionne aussi pendant la maintenance. */}
+        <PiedDePageLegal origine="accueil" />
+      </div>
+    </div>
+  );
+
   // ── PAGE ANNONCE PUBLIQUE ────────────────────────────────────────────────
   if (mode === "annonce") return (
     <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
@@ -5025,7 +5052,7 @@ export default function App() {
       <div style={{ background:"#07a0f2", paddingBottom:0 }}>
         <div style={{ padding:"28px 16px 8px", textAlign:"center" }}>
           <div style={{ fontSize:32 }}>🔑</div>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:22, fontWeight:700, color:"#fff", marginTop:4 }}>Espace propriétaire</div>
+          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:22, fontWeight:700, color:"#fff", marginTop:4 }}>Espace administrateur</div>
           <div style={{ color:"#b8e8f0", fontSize:12, marginTop:2 }}>Accès réservé</div>
         </div>
         <Waves/>
@@ -5125,27 +5152,6 @@ export default function App() {
         <button style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}
           onClick={()=>setMode("accueil")}>← Accueil</button>
         <PiedDePageLegal origine="accueil" />
-      </div>
-    </div>
-  );
-
-  // ── PAGE MAINTENANCE (vue locataires) ─────────────────────────────────────
-  if (modeMainenance && !adminConnecte && !proprioConnecte && mode !== "loginAdmin" && mode !== "loginProprio") return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"32px 24px" }}>
-      <div style={{ textAlign:"center", maxWidth:360 }}>
-        <div style={{ fontSize:64, marginBottom:16 }}>🔧</div>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:24, fontWeight:700, color:"#07a0f2", marginBottom:12 }}>
-          Maintenance en cours
-        </div>
-        <div style={{ fontSize:15, color:"#6b7f8c", lineHeight:1.7, marginBottom:28, background:"#fff", borderRadius:14, padding:"16px 20px", boxShadow:"0 4px 20px rgba(0,0,0,.05)" }}>
-          {messageMainenance}
-        </div>
-        <div style={{ fontSize:13, color:"#aaa" }}>
-          Merci de votre patience 🙏
-        </div>
-        {/* Plus de lien visible pour le propriétaire : l'accès se fait par
-            l'URL secrète (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui
-            fonctionne aussi pendant la maintenance. */}
       </div>
     </div>
   );
