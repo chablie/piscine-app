@@ -1,16 +1,17 @@
 // Fonction serverless Vercel : POST /api/sauvegarder-reservation
 // Point de passage unique pour créer/modifier une réservation, quel que soit
 // qui agit :
-//   - Un visiteur/locataire connecté peut CRÉER sa propre demande (email = le sien),
-//     ou MODIFIER une réservation existante SI elle lui appartient déjà en base
-//     (annulation, état des lieux réalisé par lui-même).
+//   - Un locataire connecté peut CRÉER sa propre demande : le serveur recalcule
+//     lui-même le prix (lib/tarifs.js). Ensuite il ne peut qu'ajouter ses états
+//     des lieux et son avis (lib/reservationClient.js). Tout le reste (prix,
+//     statut, paiement…) est ignoré. L'annulation passe par /api/paiement.
 //   - Le propriétaire/admin peut modifier N'IMPORTE QUELLE réservation
 //     (acceptation, refus, annulation, remboursement...).
 // Sans session valide correspondant à ces règles, la requête est rejetée.
 
 import { sessionDepuisRequete } from '../lib/session.js';
-import { selectUn, upsert, rpc } from '../lib/supabaseAdmin.js';
-import { nomSur } from '../lib/messagerie.js';
+import { selectUn, upsert, insererSiAbsent, consommerCodePromo, rpc } from '../lib/supabaseAdmin.js';
+import { nouvelleDemande, completerParClient } from '../lib/reservationClient.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -18,8 +19,8 @@ export default async function handler(req, res) {
   const SESSION_SECRET = process.env.SESSION_SECRET;
   if (!SESSION_SECRET) return res.status(500).json({ error: 'Configuration serveur manquante' });
 
-  const { reservation } = req.body || {};
-  if (!reservation || !reservation.ref) return res.status(400).json({ error: 'Réservation invalide' });
+  let { reservation } = req.body || {};
+  if (!reservation || typeof reservation.ref !== 'string' || !reservation.ref) return res.status(400).json({ error: 'Réservation invalide' });
 
   const session = sessionDepuisRequete(req, ['proprio', 'admin', 'locataire'], SESSION_SECRET);
   if (!session) return res.status(401).json({ error: 'Non authentifié' });
@@ -30,22 +31,27 @@ export default async function handler(req, res) {
     if (session.role === 'proprio' || session.role === 'admin') {
       // Le propriétaire/admin peut tout modifier
     } else {
-      // Locataire : email de la nouvelle donnée ET de l'existante (s'il y en a une)
-      // doivent correspondre à sa propre session
-      const emailNouveau = (reservation.email || '').trim().toLowerCase();
-      if (emailNouveau !== session.email) {
-        return res.status(403).json({ error: 'Vous ne pouvez enregistrer que vos propres réservations' });
+      if (!existante) {
+        const { erreur, demande, promo } = await nouvelleDemande(reservation, session.email);
+        if (erreur) return res.status(400).json({ error: erreur });
+        if (promo && !(await consommerCodePromo(promo.code, promo.data))) {
+          return res.status(400).json({ error: "Ce code promo vient d'être utilisé. Retirez-le pour continuer." });
+        }
+        let creee = false;
+        try {
+          creee = await insererSiAbsent('reservations', {
+            ref: demande.ref, data: demande, date: demande.date, email: demande.email, statut: demande.statut, updated_at: new Date().toISOString(),
+          });
+        } finally {
+          if (!creee && promo) await upsert('codes_promo', { code: promo.code, data: promo.data }).catch(e => console.error('Code promo non rendu:', e.message));
+        }
+        if (!creee) return res.status(409).json({ error: 'Cette demande existe déjà. Rechargez la page.' });
+        return res.status(200).json({ ok: true, numeroFacture: null, reservation: demande });
       }
-      if (existante && (existante.data.email || '').trim().toLowerCase() !== session.email) {
+      if ((existante.data.email || '').trim().toLowerCase() !== session.email) {
         return res.status(403).json({ error: 'Cette réservation ne vous appartient pas' });
       }
-      // Ces champs sont repris dans les emails et SMS du site : on refuse tout
-      // ce qui permettrait d'y glisser un lien ou un faux message.
-      if (!/^RES-[A-Z0-9]{1,20}$/.test(reservation.ref) || !/^\d{4}-\d{2}-\d{2}$/.test(reservation.date || '')) {
-        return res.status(400).json({ error: 'Réservation invalide' });
-      }
-      reservation.prenom = nomSur(reservation.prenom);
-      reservation.nom = nomSur(reservation.nom);
+      reservation = completerParClient(existante.data, reservation);
     }
 
     // ── Filet de secours : numéro de facture ──

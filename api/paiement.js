@@ -1,12 +1,17 @@
 // Fonction serverless Vercel : POST /api/paiement
-// Deux points d'entrée :
-//   - creer-lien-paiement : lien de paiement Stripe envoyé après acceptation.
+// Trois points d'entrée :
+//   - creer-lien-paiement : lien de paiement Stripe envoyé après acceptation
+//     (propriétaire/admin uniquement).
+//   - annuler : un client annule SA réservation. Le barème est appliqué ici et
+//     le remboursement part aussitôt si elle était payée.
 //   - rembourser : remboursement (total ou partiel) d'une réservation déjà
-//     payée, déclenché automatiquement lors d'une annulation. Protégé par
+//     payée, à l'initiative de la propriétaire. Protégé par
 //     session (propriétaire/admin uniquement) car c'est un mouvement d'argent réel.
 
 import { selectUn, upsert } from '../lib/supabaseAdmin.js';
 import { sessionDepuisRequete, signerSession } from '../lib/session.js';
+import { calculerPenalite } from '../lib/tarifs.js';
+import { alerterRemboursementEchoue } from '../lib/messagerie.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
 
@@ -23,6 +28,31 @@ async function ecrireReservation(ref, data) {
   });
 }
 
+// Rembourse sur Stripe. `cle` empêche un double remboursement si la même demande
+// part deux fois (double clic, coupure réseau).
+async function rembourserStripe(paymentIntentId, montant, cle, headers) {
+  const rep = await fetch('https://api.stripe.com/v1/refunds', {
+    method: 'POST', headers: { ...headers, 'Idempotency-Key': cle },
+    body: new URLSearchParams({ payment_intent: paymentIntentId, amount: String(Math.round(montant * 100)) }),
+  });
+  const d = await rep.json();
+  if (!rep.ok) { console.error('Erreur Stripe (refund):', d); throw new Error(d.error?.message || 'Erreur Stripe (remboursement)'); }
+  return d.id;
+}
+
+// Note le remboursement en repartant de la réservation À JOUR : elle a pu
+// changer pendant l'appel à Stripe.
+async function noterRemboursement(ref, secours, montant, refundId) {
+  const r = (await lireReservation(ref)) || secours;
+  const data = {
+    ...r,
+    paiement: { ...r.paiement, rembourse: true, montantRembourseStripe: montant, dateRemboursement: new Date().toISOString(), refundId },
+  };
+  delete data.paiement.remboursementEchoue;
+  await ecrireReservation(ref, data);
+  return data;
+}
+
 function montantAregler(r) {
   const total = Number(r.totalGeneral ?? r.prix ?? 0);
   return r.modePaiement === 'especes' ? Number(r.acompte ?? +(total * 0.20).toFixed(2)) : total;
@@ -36,14 +66,21 @@ export default async function handler(req, res) {
 
   const stripeHeaders = { Authorization: `Bearer ${STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' };
   const { action, ref } = req.body || {};
-  if (!ref) return res.status(400).json({ error: 'Paramètre manquant (ref requis)' });
+  if (typeof ref !== 'string' || !ref) return res.status(400).json({ error: 'Paramètre manquant (ref requis)' });
 
   try {
+    const SESSION_SECRET = process.env.SESSION_SECRET;
+    if (!SESSION_SECRET) return res.status(500).json({ error: 'Configuration serveur manquante' });
+    const roles = action === 'annuler' ? ['locataire'] : ['proprio', 'admin'];
+    const session = sessionDepuisRequete(req, roles, SESSION_SECRET);
+    if (!session) return res.status(401).json({ error: 'Non authentifié' });
+
     const r = await lireReservation(ref);
     if (!r) return res.status(404).json({ error: 'Réservation introuvable' });
 
     // ── creer-lien-paiement : lien de paiement envoyé après acceptation ──
     if (action === 'creer-lien-paiement') {
+      if (r.paiement?.statut === 'paye') return res.status(409).json({ error: 'Cette réservation est déjà payée.' });
       const montant = montantAregler(r);
       if (!montant || montant <= 0) return res.status(400).json({ error: 'Montant invalide' });
       const centimes = Math.round(montant * 100);
@@ -59,7 +96,6 @@ export default async function handler(req, res) {
       // vie (30 min, largement suffisant pour aller-retour Stripe) et ne fait que
       // rétablir SA propre session — même niveau de sécurité qu'un lien de
       // réinitialisation de mot de passe.
-      const SESSION_SECRET = process.env.SESSION_SECRET;
       let urlJeton = "";
       if (SESSION_SECRET && r.email) {
         const jeton = signerSession({ role: "paiement-retour", email: r.email, ref, exp: Date.now() + 30 * 60 * 1000 }, SESSION_SECRET);
@@ -77,13 +113,47 @@ export default async function handler(req, res) {
       return res.status(200).json({ url: lien.url, montant, lienId: lien.id });
     }
 
+    // ── annuler : par le client, avec remboursement selon le barème ──
+    if (action === 'annuler') {
+      if ((r.email || '').trim().toLowerCase() !== session.email) return res.status(404).json({ error: 'Réservation introuvable' });
+      if (!['en_attente', 'acceptee'].includes(r.statut)) return res.status(409).json({ error: "Cette réservation ne peut plus être annulée." });
+      const pen = calculerPenalite(r);
+      if (pen.impossible) return res.status(409).json({ error: pen.label });
+      const motif = typeof req.body.motif === 'string' ? req.body.motif.trim().slice(0, 500) : '';
+
+      // Le lien de paiement est coupé d'abord : personne ne doit pouvoir régler
+      // une réservation annulée.
+      if (!pen.paye && r.paiement?.lienId) {
+        const rep = await fetch(`https://api.stripe.com/v1/payment_links/${encodeURIComponent(r.paiement.lienId)}`, {
+          method: 'POST', headers: stripeHeaders, body: new URLSearchParams({ active: 'false' }),
+        });
+        if (!rep.ok) console.error('Désactivation du lien échouée:', ref, rep.status);
+      }
+
+      let data = {
+        ...r, statut: 'annulee', motifAnnulation: motif || 'Annulation à la demande du locataire', annulationParLocataire: true,
+        ...(pen.paye ? { penaliteTaux: pen.taux, montantRetenu: pen.retenu, montantRembourse: pen.rembourse } : {}),
+      };
+      await ecrireReservation(ref, data);
+
+      if (pen.rembourse > 0 && !r.paiement.rembourse) {
+        try {
+          if (!r.paiement.paymentIntentId) throw new Error('identifiant de paiement introuvable');
+          const refundId = await rembourserStripe(r.paiement.paymentIntentId, pen.rembourse, `annulation-${ref}`, stripeHeaders);
+          data = await noterRemboursement(ref, data, pen.rembourse, refundId);
+        } catch (e) {
+          // L'annulation reste acquise au client : la propriétaire est prévenue
+          console.error('Remboursement automatique échoué:', ref, e.message);
+          data = { ...data, paiement: { ...data.paiement, remboursementEchoue: true } };
+          await ecrireReservation(ref, data).catch(err => console.error('Échec non noté:', ref, err.message));
+          await alerterRemboursementEchoue(data).catch(err => console.error('Alerte non envoyée:', ref, err.message));
+        }
+      }
+      return res.status(200).json({ ok: true, reservation: data });
+    }
+
     // ── rembourser : remboursement total ou partiel d'une réservation payée ──
     if (action === 'rembourser') {
-      const SESSION_SECRET = process.env.SESSION_SECRET;
-      if (!SESSION_SECRET) return res.status(500).json({ error: 'Configuration serveur manquante' });
-      const session = sessionDepuisRequete(req, ['proprio', 'admin'], SESSION_SECRET);
-      if (!session) return res.status(401).json({ error: 'Non authentifié' });
-
       if (r.paiement?.statut !== 'paye') return res.status(400).json({ error: "Cette réservation n'a pas été payée, rien à rembourser." });
       const paymentIntentId = r.paiement?.paymentIntentId;
       if (!paymentIntentId) return res.status(400).json({ error: "Identifiant de paiement introuvable — remboursement à faire manuellement depuis Stripe." });
@@ -94,25 +164,9 @@ export default async function handler(req, res) {
       if (!montantDemande || montantDemande <= 0 || montantDemande > montantPaye + 0.01) {
         return res.status(400).json({ error: `Montant de remboursement invalide (entre 0,01 € et ${montantPaye} €).` });
       }
-      const centimes = Math.round(montantDemande * 100);
-
-      const remboursBody = new URLSearchParams({ payment_intent: paymentIntentId, amount: String(centimes) });
-      const remboursRep = await fetch('https://api.stripe.com/v1/refunds', { method: 'POST', headers: stripeHeaders, body: remboursBody });
-      const rembours = await remboursRep.json();
-      if (!remboursRep.ok) { console.error('Erreur Stripe (refund):', rembours); return res.status(502).json({ error: rembours.error?.message || 'Erreur Stripe (remboursement)' }); }
-
-      const data = {
-        ...r,
-        paiement: {
-          ...r.paiement,
-          rembourse: true,
-          montantRembourseStripe: montantDemande,
-          dateRemboursement: new Date().toISOString(),
-          refundId: rembours.id,
-        },
-      };
-      await ecrireReservation(ref, data);
-      return res.status(200).json({ ok: true, montantRembourse: montantDemande, refundId: rembours.id });
+      const refundId = await rembourserStripe(paymentIntentId, montantDemande, `remboursement-${ref}-${Math.round(montantDemande * 100)}`, stripeHeaders);
+      await noterRemboursement(ref, r, montantDemande, refundId);
+      return res.status(200).json({ ok: true, montantRembourse: montantDemande, refundId });
     }
 
     return res.status(400).json({ error: 'Action inconnue' });
