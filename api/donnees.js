@@ -6,11 +6,17 @@
 //     sont ajoutés avec la date et les heures seulement.
 //   - code-promo : vérifie UN code saisi par le client.
 //   - compte-existe : indique si un email a déjà un compte (à l'inscription).
+//   - prevenir : un visiteur laisse son email pour être prévenu de l'ouverture.
+//   - alertes / alerte-retirer / alertes-envoyer : liste de ces emails, réservée à
+//     la gestion. Un seul message est envoyé, puis l'adresse est effacée.
 
 import { sessionActive } from '../lib/session.js';
-import { selectUn, selectTous } from '../lib/supabaseAdmin.js';
+import { selectUn, selectTous, insererSiAbsent, supprimerUn } from '../lib/supabaseAdmin.js';
 import { lireCodePromo } from '../lib/reservationClient.js';
-import { prendreEssai, adresseIp } from '../lib/messagerie.js';
+import { prendreEssai, adresseIp, envoyerEmailResend, emailOuverture } from '../lib/messagerie.js';
+
+// Envois par appel : la page rappelle la fonction tant qu'il reste des adresses
+const ALERTES_PAR_APPEL = 10;
 
 const parCle = (lignes, cle) => Object.fromEntries(lignes.map(l => [l[cle], l.data]));
 
@@ -72,6 +78,37 @@ export default async function handler(req, res) {
       if (!(await prendreEssai('compte-existe', adresseIp(req), 30))) return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans une heure.' });
       const email = String(req.body.email || '').trim().toLowerCase();
       return res.status(200).json({ existe: !!(await selectUn('comptes', 'email', email, 'email')) });
+    }
+
+    if (action === 'prevenir') {
+      const email = String(req.body.email || '').trim().toLowerCase();
+      if (email.length > 120 || !/^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[a-z]{2,}$/.test(email)) return res.status(400).json({ error: 'Cette adresse email semble incorrecte. Vérifiez-la.' });
+      if (!(await prendreEssai('prevenir', adresseIp(req), 5))) return res.status(429).json({ error: 'Trop de demandes. Réessayez dans une heure.' });
+      // Même réponse si l'adresse est déjà inscrite : rien n'est révélé
+      await insererSiAbsent('alertes_ouverture', { email });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (['alertes', 'alerte-retirer', 'alertes-envoyer'].includes(action)) {
+      if (!(await sessionActive(req, ['admin', 'proprio'], SESSION_SECRET))) return res.status(401).json({ error: 'Connexion requise' });
+      const lister = () => selectTous('alertes_ouverture', 'email,cree_le', '&order=cree_le.asc');
+      let erreur;
+      if (action === 'alerte-retirer') await supprimerUn('alertes_ouverture', 'email', String(req.body.email || ''));
+      if (action === 'alertes-envoyer') {
+        const [config, annonce] = await Promise.all([selectUn('config', 'id', 1, 'mode_maintenance'), selectUn('annonce', 'id', 1, 'ouvert:data->ouvert')]);
+        if (config?.mode_maintenance || annonce?.ouvert !== true) return res.status(409).json({ error: "Ouvrez d'abord le site et l'annonce." });
+        for (const { email } of (await lister()).slice(0, ALERTES_PAR_APPEL)) {
+          try {
+            await envoyerEmailResend(email, 'La piscine est ouverte aux réservations', emailOuverture());
+          } catch (e) {
+            console.error('alertes-envoyer :', e.message);
+            erreur = "L'envoi s'est arrêté (limite quotidienne d'emails ou adresse refusée). Les adresses restantes sont conservées : réessayez demain, ou retirez la première de la liste.";
+            break;
+          }
+          await supprimerUn('alertes_ouverture', 'email', email);
+        }
+      }
+      return res.status(200).json({ alertes: await lister(), erreur });
     }
 
     return res.status(400).json({ error: 'Action inconnue' });
