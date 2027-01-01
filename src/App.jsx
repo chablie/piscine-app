@@ -46,7 +46,7 @@ const REGLEMENT = `RÈGLEMENT INTÉRIEUR – PISCINE PRIVÉE
 9. Le propriétaire décline toute responsabilité en cas d'accident lié au non-respect du règlement.
 10. En cas de problème, contacter immédiatement le propriétaire.`;
 
-const MOBILIER = ["Transat 1","Transat 2","Transat 3","Transat 4","Table basse","Parasol","Douche extérieure","Portail d'accès","Local technique","Escalier piscine"];
+const MOBILIER = ["Transat 1","Transat 2","Transat 3","Table basse","Parasol","Douche extérieure","Portail d'accès","Local technique","Escalier piscine"];
 
 
 
@@ -553,7 +553,7 @@ const ANNONCE_DEFAUT = {
 🏊 Piscine chauffée à 28°C, couverte, entretenue, de 11 m x 5 m, avec une profondeur de 1,10 m à 1,80 m : parfaite pour les longueurs sportives, les cours de natation, les jeux en famille ou simplement en solo-perso pour se relaxer.
 
 🪑 Inclus gratuitement :
-• 4 bains de soleil pour bronzer ou se reposer
+• 3 bains de soleil pour bronzer ou se reposer
 • Fauteuils, table et chaises en extérieur
 • Une tonnelle aménagée pour se détendre à l'ombre ou se changer en toute tranquillité
 • 1 ballon de piscine pour s'amuser petits et grands
@@ -1364,7 +1364,7 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
         <div style={{ flex: "1 1 300px" }}>
           <h2 style={h2}>Tout est prêt à votre arrivée</h2>
           <ul style={{ margin: "24px 0 0", padding: 0, listStyle: "none", borderBottom: filet }}>
-            {["4 bains de soleil, table et fauteuils", "Douche et toilettes", "Jardin et jeux d'extérieur", "Parking privé"].map(t => <li key={t} style={{ padding: "13px 0", borderTop: filet }}>{t}</li>)}
+            {["3 bains de soleil, table et fauteuils", "Douche et toilettes", "Jardin et jeux d'extérieur", "Parking privé"].map(t => <li key={t} style={{ padding: "13px 0", borderTop: filet }}>{t}</li>)}
           </ul>
         </div>
         {photo("repos") && <img src={photo("repos")} alt="Bains de soleil rouges et bleus au bord du bassin" style={image} />}
