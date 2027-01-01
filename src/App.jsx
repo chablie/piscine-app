@@ -595,7 +595,7 @@ L'espace piscine est partiellement ouvert sur le jardin, mais reste discret (vis
     { id:"p4", emoji:"💍", texte:"Bijoux interdits dans l'eau." },
     { id:"p5", emoji:"👙", texte:"Tenue de bain obligatoire. Seuls les maillots de bain adaptés sont autorisés." },
     { id:"p6", emoji:"☀️", texte:"Crème solaire : ne pas appliquer avant la baignade." },
-    { id:"p7", emoji:"🤿", texte:"Plongeons autorisés uniquement dans la zone la plus profonde (1,80 m)." },
+    { id:"p7", emoji:"🚫", texte:"Interdiction de plonger (fond peu profond)." },
     { id:"p8", emoji:"🏃", texte:"Comportements à éviter : courir autour de la piscine, manger dans la piscine, fumer dans l'espace piscine." },
     { id:"p9", emoji:"🐶", texte:"Animaux acceptés hors de l'espace piscine, à l'extérieur uniquement." },
     { id:"p10", emoji:"🧘", texte:"Naturisme autorisé dans l'espace réservé et privatisé." },
