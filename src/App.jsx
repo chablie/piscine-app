@@ -1162,7 +1162,7 @@ function BandeauConnexion({ titre, sousTitre }) {
 
 // Photos de l'annonce utilisées sur la page d'accueil (rang dans la galerie).
 // Si l'ordre des photos change dans l'espace propriétaire, adapter ces rangs.
-const PHOTOS_ACCUEIL = { jour: 0, repos: 1, transat: 4, table: 6, tonnelle: 7, soir: 8, nuit: 9 };
+const PHOTOS_ACCUEIL = { jour: 0, repos: 1, tonnelle: 7, soir: 8, nuit: 9 };
 
 // Retire les emojis des textes saisis dans l'annonce, pour l'affichage public
 const sansEmoji = t => String(t || "").replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s?/gu, "").trim();
@@ -1191,8 +1191,9 @@ function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
   const photos = annonce.photos;
   // La photo mise en avant d'abord, puis une vue de chaque espace
   const apercu = [...new Set([annonce.photoUne || 0, PHOTOS_ACCUEIL.repos, PHOTOS_ACCUEIL.tonnelle, PHOTOS_ACCUEIL.nuit, 4, ...photos.keys()])].filter(i => photos[i]).slice(0, 5);
+  const filet = "1px solid #d5dde3";
   const rubrique = (titre, contenu) => (
-    <section style={{ padding: "0 0 48px" }}>
+    <section style={{ borderTop: filet, padding: "36px 0" }}>
       <h2 style={{ margin: "0 0 18px", fontFamily: TITRE, fontWeight: 400, fontSize: 28, lineHeight: 1.2 }}>{titre}</h2>
       {contenu}
     </section>
@@ -1216,11 +1217,11 @@ function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
     <main style={{ background: "#fff", color: "#0d1a24", fontSize: 17, lineHeight: 1.6 }}>
       <style>{`.pa{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
 .pa-photos{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);grid-template-rows:230px 64px}.pa-photos>:first-child{grid-column:1/-1}
-.pa-corps{display:flex;flex-direction:column-reverse;gap:44px}
+.pa-corps{display:flex;flex-direction:column-reverse}
 @media(min-width:860px){.pa-photos{grid-template-columns:2fr 1fr 1fr;grid-template-rows:170px 170px}.pa-photos>:first-child{grid-column:auto;grid-row:1/3}
-.pa-corps{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:64px;align-items:start}.pa-prix{position:sticky;top:24px}}`}</style>
+.pa-corps{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:64px;align-items:start}.pa-prix{position:sticky;top:24px;margin-top:36px}}`}</style>
       <div className="pa">
-        <button type="button" onClick={retour} style={{ padding: "8px 0", border: 0, background: "none", textDecoration: "underline", textUnderlineOffset: 4, color: BORDEAUX, fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Retour à l'accueil</button>
+        <button type="button" onClick={retour} style={{ padding: "8px 0", border: 0, background: "none", color: "#1f5f93", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>← Retour à l'accueil</button>
         <h1 style={{ margin: "14px 0 0", maxWidth: "24em", fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.18, textWrap: "balance" }}>{sansEmoji(annonce.titre)}</h1>
         <p style={{ margin: "14px 0 26px", color: "#4c5b66" }}>
           {[annonce.ville, "11 × 5 m", "chauffée à 28 °C", `${annonce.capaciteMax} personnes maximum`, annonce.visAVis === "aucun" ? "aucun vis-à-vis" : annonce.visAVis === "leger" ? "vis-à-vis léger" : "vis-à-vis complet", `traitement au ${annonce.produitEntretien}`].join(", ")}
@@ -1229,7 +1230,7 @@ function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
           <>
             <div className="pa-photos">{apercu.map(i => vignette(i))}</div>
             {photos.length > apercu.length && (
-              <button type="button" aria-expanded={toutes} onClick={() => setToutes(t => !t)} style={{ marginTop: 14, minHeight: 46, padding: "0 22px", border: `1px solid ${BORDEAUX}`, borderRadius: 2, background: "#fff", color: BORDEAUX, fontSize: 16, fontWeight: 600, cursor: "pointer" }}>
+              <button type="button" aria-expanded={toutes} onClick={() => setToutes(t => !t)} style={{ marginTop: 14, minHeight: 46, padding: "0 22px", border: "1px solid #0d1a24", borderRadius: 2, background: "#fff", color: "#0d1a24", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>
                 {toutes ? "Masquer les photos" : `Voir les ${photos.length} photos`}
               </button>
             )}
@@ -1244,12 +1245,12 @@ function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
             {annonce.precisions?.length > 0 && rubrique("Les règles à connaître", <ul style={{ margin: 0, paddingLeft: 20, maxWidth: "65ch" }}>{annonce.precisions.map(p => <li key={p.id} style={{ marginBottom: 10 }}>{p.texte}</li>)}</ul>)}
             {securite.length > 0 && rubrique("Sécurité du bassin", <p style={{ margin: 0 }}>{securite.map(([, l], i) => i ? l.toLowerCase() : l).join(", ")} (loi du 3 janvier 2003).</p>)}
           </div>
-          <aside className="pa-prix" style={{ background: "#fbf5ea", border: `6px solid ${BORDEAUX}`, borderRadius: "50% 50% 0 0/92px 92px 0 0", padding: "54px 26px 26px" }}>
-            <div style={{ fontFamily: TITRE, fontSize: 46, lineHeight: 1, textAlign: "center" }}>{TARIF_BASE} €</div>
-            <div style={{ margin: "8px 0 22px", textAlign: "center", color: "#4c5b66" }}>par adulte et par heure</div>
+          <aside className="pa-prix" style={{ background: "#fbf5ea", borderTop: "3px solid #f2c879", padding: 28 }}>
+            <div style={{ fontFamily: TITRE, fontSize: 42, lineHeight: 1 }}>{TARIF_BASE} €</div>
+            <div style={{ margin: "8px 0 18px", color: "#4c5b66" }}>par adulte et par heure</div>
             {tarifs.map(([a, b]) => <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "10px 0", borderTop: "1px solid #e9dfc9", fontSize: 15 }}><span>{a}</span><span style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{b.replace(",00", "")}</span></div>)}
             {annonce.ouvert
-              ? <button type="button" onClick={reserver} style={{ width: "100%", minHeight: 52, marginTop: 18, border: 0, borderRadius: 2, background: BORDEAUX, color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Choisir mon créneau</button>
+              ? <button type="button" onClick={reserver} style={{ width: "100%", minHeight: 52, marginTop: 18, border: 0, borderRadius: 2, background: "#0d1a24", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Choisir mon créneau</button>
               : <div style={{ marginTop: 18, fontWeight: 600 }}>Les réservations sont fermées pour le moment.</div>}
           </aside>
         </div>
@@ -1271,7 +1272,7 @@ function FenetrePhoto({ photos, index, changer }) {
             <span aria-live="polite" style={{ minWidth: 58, textAlign: "center" }}>{index + 1} / {photos.length}</span>
             <button type="button" aria-label="Photo suivante" onClick={() => changer((index + 1) % photos.length)} style={rond}>›</button>
           </div>
-          <button type="button" autoFocus onClick={() => changer(null)} style={{ minHeight: 44, padding: "0 18px", border: 0, borderRadius: 2, background: BORDEAUX, color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Fermer</button>
+          <button type="button" autoFocus onClick={() => changer(null)} style={{ minHeight: 44, padding: "0 18px", border: "1px solid #0d1a24", borderRadius: 2, background: "#fff", color: "#0d1a24", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Fermer</button>
         </div>
       </div>
     </div>
@@ -1289,9 +1290,10 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
   const montants = calculerMontants({
     adultes, enfants12: enfants, creneaux: Array.from({ length: heures * 2 }, (_, i) => 10 + i * PAS), extras: [], extrasChoisis: {},
   });
-  const h2 = { margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(28px,3.1vw,44px)", lineHeight: 1.14, textWrap: "balance" };
-  const section = { padding: `clamp(52px,6vw,88px) ${COTE}` };
-  const image = { display: "block", width: "100%", height: "clamp(210px,23vw,310px)", objectFit: "cover" };
+  const h2 = { margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(30px,3.6vw,52px)", lineHeight: 1.14, textWrap: "balance" };
+  const section = { padding: `clamp(56px,8vw,112px) ${COTE}` };
+  const duo = { ...section, display: "flex", flexWrap: "wrap", gap: "clamp(28px,4vw,64px)", alignItems: "center" };
+  const image = { flex: "1 1 320px", minWidth: 0, width: "100%", height: "clamp(230px,27vw,380px)", objectFit: "cover" };
   const bouton = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 52, padding: "0 30px", border: "none", borderRadius: 2, fontSize: 16, fontWeight: 600, cursor: "pointer" };
   const filet = "1px solid #d5dde3";
   const rond = { width: 48, height: 48, borderRadius: "50%", border: "1px solid #9fb0bd", background: "#fff", color: "#0d1a24", fontSize: 22, lineHeight: 1, cursor: "pointer" };
@@ -1308,88 +1310,73 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
   return (
     <main style={{ background: "#fff", color: "#0d1a24", fontSize: 17, lineHeight: 1.6, overflow: "hidden" }}>
       {bandeaux}
-      <style>{`.ac-haut{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 64px}
-.ac-fenetres{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px}
-.ac-fenetres img{box-sizing:border-box;display:block;width:100%;height:210px;object-fit:cover;border:6px solid ${BORDEAUX};border-radius:999px 999px 0 0}
-.ac-fenetres .large{grid-column:1/-1;order:-1;height:250px;border-radius:50% 50% 0 0/26% 26% 0 0}
-.ac-journee{display:grid;grid-template-columns:1.5fr 1fr;gap:0 6px;max-width:1000px;margin-top:36px}
-.ac-journee img{display:block;width:100%;height:clamp(210px,26vw,340px);object-fit:cover}
-.ac-journee .barre{height:10px;margin-bottom:6px}
-.ac-coupe text{font-size:30px}
-@media(min-width:760px){.ac-coupe text{font-size:19px}.ac-fenetres{grid-template-columns:1fr 2.5fr 1fr;gap:28px;align-items:end;margin-top:44px}
-.ac-fenetres img{height:clamp(230px,25vw,330px);border-width:8px}.ac-fenetres .large{grid-column:auto;order:0;height:clamp(270px,29vw,390px)}
-.ac-journee{grid-template-columns:13fr 4fr}}`}</style>
-      <section style={{ background: "#fbf5ea", padding: `clamp(36px,4vw,56px) ${COTE} clamp(48px,5vw,72px)` }}>
-        <div className="ac-haut">
-          <div style={{ flex: "1 1 300px", maxWidth: 780 }}>
-            <h1 style={{ margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(38px,4.6vw,62px)", lineHeight: 1.06, textWrap: "balance" }}>La piscine, rien que pour vous.</h1>
-            <p style={{ margin: "16px 0 0", fontSize: 19, maxWidth: "34em" }}>Un bassin de 11 mètres, couvert et chauffé à 28 °C, à réserver à l'heure. À&nbsp;Écouflant, à côté d'Angers.</p>
+      <section style={{ position: "relative", minHeight: "min(500px, 66vh)", display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#0d1a24", color: "#fff" }}>
+        {photo("nuit") && <img src={photo("nuit")} alt="La piscine couverte éclairée le soir" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "55% 0%" }} />}
+        {/* Léger voile en bas, pour la lisibilité du titre : la photo n'est pas modifiée */}
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(13,26,36,0) 34%, rgba(13,26,36,.34) 58%, rgba(13,26,36,.76) 100%)" }} />
+        <div style={{ position: "relative", padding: `96px ${COTE} clamp(32px,4vw,48px)`, display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "32px 64px" }}>
+          <div style={{ flex: "1 1 300px", maxWidth: 820 }}>
+            <h1 style={{ margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(40px,5vw,68px)", lineHeight: 1.04, textWrap: "balance" }}>La piscine, rien que pour vous.</h1>
+            <p style={{ margin: "20px 0 0", fontSize: "clamp(18px,1.5vw,21px)", maxWidth: "34em" }}>Un bassin de 11 mètres, couvert et chauffé à 28 °C, à réserver à l'heure. À&nbsp;Écouflant, à côté d'Angers.</p>
           </div>
           {annonce.ouvert
-            ? <button type="button" onClick={reserver} style={{ ...bouton, background: BORDEAUX, color: "#fff" }}>Choisir mon créneau</button>
+            ? <button type="button" onClick={reserver} style={{ ...bouton, background: "#f2c879", color: "#0d1a24" }}>Choisir mon créneau</button>
             : <div style={{ fontWeight: 600 }}>Les réservations sont fermées pour le moment.</div>}
         </div>
-        {/* Trois fenêtres en arche, cadre bordeaux : celles du mur de la piscine */}
-        {annonce.photos.length > 0 && (
-          <div className="ac-fenetres">
-            <img src={photo("transat")} alt="Un bain de soleil bleu devant la baie vitrée" style={{ objectPosition: "50% 70%" }} />
-            <img className="large" src={photo("nuit")} alt="La piscine couverte éclairée le soir" style={{ objectPosition: "50% 30%" }} />
-            <img src={photo("tonnelle")} alt="La tonnelle et ses voilages" style={{ objectPosition: "52% 50%" }} />
-          </div>
-        )}
       </section>
 
-      <section id="lieu" style={{ ...section, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "36px clamp(40px,6vw,96px)" }}>
-        <div style={{ flex: "1 1 280px" }}>
-          <h2 style={h2}>Onze mètres pour nager ou ne rien faire</h2>
-          <p style={{ margin: "18px 0 0", maxWidth: "44ch" }}>Le bassin mesure 5 mètres de large. L'eau reste à 28 °C, même quand il pleut dehors. Vous êtes {max} au maximum, entre vous.</p>
-        </div>
-        {/* Coupe du bassin : longueur et profondeurs à la même échelle */}
-        <svg className="ac-coupe" viewBox="0 0 640 184" role="img" aria-label="Coupe du bassin : 11 mètres de long, de 1,10 à 1,80 mètre de profondeur" style={{ flex: "1.7 1 320px", minWidth: 0, width: "100%", fontFamily: "Figtree,sans-serif" }}>
-          <path d="M20 42H620V140L20 102Z" fill="#2270ab" />
-          <path d="M20 42H620V49H20Z" fill="#8fc3e6" />
-          <path d="M0 34H20V102L620 140V34H640" fill="none" stroke="#6d1f2f" strokeWidth="5" />
-          <g fill="#0d1a24"><text x="320" y="24" textAnchor="middle">11 m</text><text x="20" y="137">1,10 m</text><text x="620" y="175" textAnchor="end">1,80 m</text></g>
-        </svg>
-      </section>
-
-      <section style={{ ...section, paddingTop: 0 }}>
-        <h2 style={h2}>Ouvert de 7 h à minuit</h2>
-        {/* La largeur des photos suit les heures : 13 h de journée, 4 h de soirée */}
-        <div className="ac-journee">
-          {[["jour", "7 h", "#8fc3e6", "Le bassin en journée", "En journée", "La lumière entre par les baies et les pavés de verre."],
-            ["soir", "20 h", "#173f63", "Le bassin le soir, éclairé de l'intérieur", "Le soir", "Le bassin s'éclaire de l'intérieur."]].map(([cle, heure, couleur, alt, titre, texte]) => (
-            <div key={cle} style={{ minWidth: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontWeight: 600 }}><span>{heure}</span>{cle === "soir" && <span>minuit</span>}</div>
-              <div className="barre" style={{ background: couleur }} />
-              {photo(cle) && <img src={photo(cle)} alt={alt} style={{ objectPosition: "50% 45%" }} />}
-              <h3 style={{ margin: "16px 0 4px", fontFamily: TITRE, fontWeight: 400, fontSize: 24 }}>{titre}</h3>
-              <p style={{ margin: 0 }}>{texte}</p>
-              <p style={{ margin: "4px 0 0", fontWeight: 600 }}>{cle === "jour" ? TARIF_BASE : TARIF_BASE + TARIF_SOIREE} € par adulte et par heure</p>
-            </div>
-          ))}
-        </div>
-        <button type="button" onClick={voirAnnonce} style={{ ...bouton, marginTop: 32, background: "transparent", color: BORDEAUX, border: `1px solid ${BORDEAUX}` }}>Toutes les photos et les détails</button>
-      </section>
-
-      <section style={{ ...section, paddingTop: 0, display: "flex", flexWrap: "wrap", gap: "44px clamp(28px,4vw,64px)" }}>
-        {[["table", "La table sous la tonnelle", "La tonnelle, pour prolonger la baignade", "Une grande table à l'ombre des voilages, pour un goûter, un anniversaire ou un dîner. Le barbecue et les autres options s'ajoutent à la réservation."],
-          ["repos", "Bains de soleil rouges et bleus au bord du bassin", "Tout est prêt à votre arrivée", "4 bains de soleil, table et fauteuils, douche et toilettes, jardin et jeux d'extérieur, parking privé."]].map(([cle, alt, titre, texte]) => (
-          <div key={cle} style={{ flex: "1 1 320px", minWidth: 0 }}>
-            {photo(cle) && <img src={photo(cle)} alt={alt} style={image} />}
-            <h2 style={{ ...h2, marginTop: 22, fontSize: "clamp(24px,2.3vw,32px)" }}>{titre}</h2>
-            <p style={{ margin: "10px 0 0", maxWidth: "52ch" }}>{texte}</p>
+      <section aria-label="Le bassin en chiffres" style={{ padding: `clamp(48px,6vw,88px) ${COTE} 0`, display: "flex", flexWrap: "wrap", gap: "0 32px" }}>
+        {[["11 × 5 m", "Le bassin"], ["28 °C", "Température de l'eau"], ["1,10 à 1,80 m", "Profondeur"], [`${max} pers.`, "Au maximum, votre groupe seul"]].map(([a, b]) => (
+          <div key={b} style={{ flex: "1 1 150px", padding: "26px 0", borderTop: "1px solid #f2c879" }}>
+            <div style={{ fontFamily: TITRE, fontSize: "clamp(27px,3.4vw,48px)", lineHeight: 1.1, whiteSpace: "nowrap" }}>{a}</div>
+            <div style={{ marginTop: 8, color: "#4c5b66" }}>{b}</div>
           </div>
         ))}
       </section>
 
-      <section style={{ background: BORDEAUX, color: "#fff", padding: `clamp(44px,5vw,72px) ${COTE}`, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "32px 64px" }}>
+      <section id="lieu" style={section}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "24px 48px", marginBottom: 36 }}>
+          <h2 style={{ ...h2, flex: "1 1 300px" }}>Deux ambiances, de 7 h à minuit</h2>
+          <button type="button" onClick={voirAnnonce} style={{ ...bouton, background: "transparent", color: "#0d1a24", border: "1px solid #0d1a24" }}>Toutes les photos et les détails</button>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "36px 24px" }}>
+          {[["jour", "En journée", "Le bassin en journée", "La lumière entre par les baies et les pavés de verre. L'eau reste à 28 °C, même quand il pleut dehors."],
+            ["soir", "Le soir", "Le bassin le soir, éclairé de l'intérieur", "Le bassin s'éclaire de l'intérieur et les appliques se reflètent dans l'eau."]].map(([cle, titre, alt, texte]) => (
+            <div key={cle} style={{ flex: "1 1 300px", minWidth: 0 }}>
+              {photo(cle) && <img src={photo(cle)} alt={alt} style={{ ...image, display: "block", objectPosition: "50% 40%" }} />}
+              <h3 style={{ margin: "18px 0 6px", fontFamily: TITRE, fontWeight: 400, fontSize: 24 }}>{titre}</h3>
+              <p style={{ margin: 0, maxWidth: "52ch" }}>{texte}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ ...duo, background: "#fbf5ea" }}>
+        {photo("tonnelle") && <img src={photo("tonnelle")} alt="La tonnelle et sa grande table en bois" style={image} />}
+        <div style={{ flex: "1 1 300px" }}>
+          <h2 style={h2}>La tonnelle, pour prolonger la baignade</h2>
+          <p style={{ margin: "20px 0 0" }}>Une grande table à l'ombre des voilages, pour un goûter, un anniversaire ou un dîner après la baignade.</p>
+          <p style={{ margin: "14px 0 0" }}>Le barbecue et les autres options s'ajoutent à la réservation.</p>
+        </div>
+      </section>
+
+      <section style={{ ...duo, flexWrap: "wrap-reverse" }}>
+        <div style={{ flex: "1 1 300px" }}>
+          <h2 style={h2}>Tout est prêt à votre arrivée</h2>
+          <ul style={{ margin: "24px 0 0", padding: 0, listStyle: "none", borderBottom: filet }}>
+            {["4 bains de soleil, table et fauteuils", "Douche et toilettes", "Jardin et jeux d'extérieur", "Parking privé"].map(t => <li key={t} style={{ padding: "13px 0", borderTop: filet }}>{t}</li>)}
+          </ul>
+        </div>
+        {photo("repos") && <img src={photo("repos")} alt="Bains de soleil rouges et bleus au bord du bassin" style={image} />}
+      </section>
+
+      <section style={{ background: "#2270ab", color: "#fff", padding: `clamp(56px,7vw,104px) ${COTE}`, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "32px 64px" }}>
         <div style={{ flex: "1 1 300px", maxWidth: 760 }}>
           <h2 style={h2}>Zéro vis-à-vis, si vous le souhaitez</h2>
           <p style={{ margin: "20px 0 0", fontSize: 19, maxWidth: "54ch" }}>Rideaux fermés, jardin et terrasse réservés : aucun regard extérieur, du début à la fin de votre créneau.</p>
         </div>
         <div style={{ flex: "0 1 300px" }}>
-          <div style={{ fontFamily: TITRE, fontSize: "clamp(40px,4vw,56px)", lineHeight: 1, color: "#ffe0a3" }}>Offert</div>
+          <div style={{ fontFamily: TITRE, fontSize: "clamp(44px,5vw,68px)", lineHeight: 1, color: "#ffe0a3" }}>Offert</div>
           <p style={{ margin: "12px 0 0" }}>dès 30&nbsp;€ de réservation, sinon 15&nbsp;€</p>
         </div>
       </section>
@@ -1416,7 +1403,7 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
               <div style={{ fontFamily: TITRE, fontSize: 48, lineHeight: 1, whiteSpace: "nowrap" }}>{formatEur(montants.prix)}</div>
               <div style={{ marginTop: 8, color: "#41525e", minHeight: "1.6em" }}>{montants.formuleGroupe ? "Forfait groupe de 3 heures appliqué" : montants.remiseFidelite ? `Remise de ${montants.remiseFidelite} % déjà déduite` : montants.prix >= 30 ? "Zéro vis-à-vis offert" : "Hors options"}</div>
             </div>
-            {annonce.ouvert && <button type="button" onClick={reserver} style={{ ...bouton, background: BORDEAUX, color: "#fff" }}>Voir les créneaux</button>}
+            {annonce.ouvert && <button type="button" onClick={reserver} style={{ ...bouton, background: "#0d1a24", color: "#fff" }}>Voir les créneaux</button>}
           </div>
         </div>
       </section>
@@ -1425,7 +1412,7 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
         <h2 style={h2}>Bon à savoir avant de venir</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "36px 40px", marginTop: 40 }}>
           {[["Avec des enfants", "Ils restent sous la responsabilité de leurs accompagnateurs. Brassards ou bouée obligatoires pour qui ne sait pas nager."], ["Avant la baignade", "Douche obligatoire, cheveux longs attachés, sans bijoux ni crème solaire."], ["Anniversaires et événements", "Écrivez-nous à l'avance : nous préparons votre venue avec vous."]].map(([a, b]) => (
-            <div key={a} style={{ flex: "1 1 260px" }}>
+            <div key={a} style={{ flex: "1 1 260px", borderTop: "1px solid #f2c879", paddingTop: 20 }}>
               <h3 style={{ margin: "0 0 8px", fontFamily: TITRE, fontWeight: 400, fontSize: 22 }}>{a}</h3>
               <p style={{ margin: 0, color: "#41505b" }}>{b}</p>
             </div>
@@ -1737,8 +1724,7 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const card = { background: "#fff", border: "1px solid #e6e1d6", borderRadius: 3, padding: "clamp(20px,4vw,32px)", marginBottom: 18 };
-const BORDEAUX = "#6d1f2f"; // couleur des volets et des fenêtres du lieu
-const btnP = { background: BORDEAUX, color: "#fff", border: "none", borderRadius: 3, padding: "15px 24px", fontSize: 16, fontWeight: 600, cursor: "pointer", width: "100%", marginTop: 8 };
+const btnP = { background: "#0d1a24", color: "#fff", border: "none", borderRadius: 3, padding: "15px 24px", fontSize: 16, fontWeight: 600, cursor: "pointer", width: "100%", marginTop: 8 };
 const btnS = { background: "transparent", color: "#0d1a24", border: "1px solid #0d1a24", borderRadius: 3, padding: "14px 24px", fontSize: 16, fontWeight: 600, cursor: "pointer", width: "100%", marginTop: 10 };
 const lbl = { fontSize: 15, fontWeight: 600, color: "#0d1a24", marginBottom: 5, display: "block" };
 const inp = { width: "100%", padding: "12px 13px", borderRadius: 3, fontSize: 16, border: "1px solid #9fb0bd", background: "#fff", boxSizing: "border-box", fontFamily: "Figtree,sans-serif" };
