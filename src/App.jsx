@@ -4083,11 +4083,15 @@ export default function App() {
     </div>
   );
 
+  // Annonce fermée : la gestion connectée garde les boutons de réservation, pour
+  // voir le parcours d'un client. Les visiteurs, eux, ne les voient pas.
+  const annonceVue = adminConnecte || proprioConnecte ? { ...annonce, ouvert: true } : annonce;
+
   // ── PAGE ANNONCE PUBLIQUE ────────────────────────────────────────────────
   if (mode === "annonce") return (
     <div style={{ fontFamily:"Figtree,sans-serif", background:"#fff", minHeight:"100vh" }}>
       <Header showSteps={false}/>
-      <PageAnnonce annonce={annonce} reserver={() => { setMode("locataire"); setStep(1); }} retour={() => setMode("accueil")} ouvrirPhoto={setPhotoPleinEcran} />
+      <PageAnnonce annonce={annonceVue} reserver={() => { setMode("locataire"); setStep(1); }} retour={() => setMode("accueil")} ouvrirPhoto={setPhotoPleinEcran} />
       {photoPleinEcran !== null && annonce.photos[photoPleinEcran] && <FenetrePhoto photos={annonce.photos} index={photoPleinEcran} changer={setPhotoPleinEcran} />}
       <div style={{ padding:"0 20px 40px" }}><PiedDePageLegal origine="annonce" /></div>
     </div>
@@ -4177,7 +4181,7 @@ export default function App() {
     if (!compteConnecte) return (
       <div style={{ fontFamily: "Figtree,sans-serif", background: "#fbf5ea", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <AccueilVisiteur annonce={annonce} reserver={() => { setMode("locataire"); setStep(1); }} voirAnnonce={() => setMode("annonce")}
+        <AccueilVisiteur annonce={annonceVue} reserver={() => { setMode("locataire"); setStep(1); }} voirAnnonce={() => setMode("annonce")}
           bandeaux={(verifEmailResultat || retourPaiement) && <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px 20px 6px" }}>{bandeaux}</div>} />
         <div style={{ padding: "0 20px 40px" }}>
           <div style={{ maxWidth: 520, margin: "0 auto" }}><BanniereInstallation /></div>
