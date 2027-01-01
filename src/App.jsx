@@ -1292,7 +1292,7 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 20, paddingTop: 28 }}>
             <div aria-live="polite">
               <div style={{ fontFamily: TITRE, fontSize: 48, lineHeight: 1, whiteSpace: "nowrap" }}>{formatEur(montants.prix)}</div>
-              <div style={{ marginTop: 8, color: "#41525e", minHeight: "1.6em" }}>{montants.remiseFidelite ? `Remise de ${montants.remiseFidelite} % déjà déduite` : montants.prix >= 30 ? "Zéro vis-à-vis offert" : "Hors options"}</div>
+              <div style={{ marginTop: 8, color: "#41525e", minHeight: "1.6em" }}>{montants.formuleGroupe ? "Forfait groupe de 3 heures appliqué" : montants.remiseFidelite ? `Remise de ${montants.remiseFidelite} % déjà déduite` : montants.prix >= 30 ? "Zéro vis-à-vis offert" : "Hors options"}</div>
             </div>
             {annonce.ouvert && <button type="button" onClick={reserver} style={{ ...bouton, background: "#0d1a24", color: "#fff" }}>Voir les créneaux</button>}
           </div>
@@ -6229,11 +6229,11 @@ export default function App() {
         <div style={card}>
           <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", marginBottom: 4, fontWeight: 400 }}>Formule groupe (optionnel)</div>
           <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 12, lineHeight: 1.5 }}>
-            Tarif forfaitaire pour une session de 3h. Non cumulable avec les remises fidélité, mais l'extra "Zéro vis-à-vis" reste offert.
+            Tarif forfaitaire pour une session de 3h, appliqué automatiquement dès qu'il est plus avantageux. Non cumulable avec les remises fidélité, mais l'extra "Zéro vis-à-vis" reste offert.
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div onClick={() => setF("formuleGroupe", form.formuleGroupe === "groupe10" ? null : "groupe10")}
-              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: form.formuleGroupe === "groupe10" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: form.formuleGroupe === "groupe10" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: montants.formuleGroupe === "groupe10" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: montants.formuleGroupe === "groupe10" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15, color: "#0d1a24" }}>Groupe 10 personnes max</div>
                 <div style={{ fontSize: 13, color: "#4c5b66" }}>3h · soit 5€/pers/h</div>
@@ -6241,7 +6241,7 @@ export default function App() {
               <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, fontWeight: 400, color: "#0d1a24" }}>150 €</div>
             </div>
             <div onClick={() => setF("formuleGroupe", form.formuleGroupe === "groupe5" ? null : "groupe5")}
-              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: form.formuleGroupe === "groupe5" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: form.formuleGroupe === "groupe5" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: montants.formuleGroupe === "groupe5" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: montants.formuleGroupe === "groupe5" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15, color: "#0d1a24" }}>Groupe 5 adultes max</div>
                 <div style={{ fontSize: 13, color: "#4c5b66" }}>3h · soit 5€/pers/h</div>
@@ -6260,12 +6260,12 @@ export default function App() {
           <div style={{ background: "#2270ab", borderRadius: 3, padding: "13px 16px", marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <div style={{ color: "#dceaf4", fontSize: 14 }}>{padH(heureDebut)} → {padH(heureFin)} ({formatDuree(nbSlots)})</div>
-              {form.formuleGroupe ? (
-                <div style={{ color: "#dceaf4", fontSize: 13 }}>{FORMULES_GROUPE[form.formuleGroupe].label}</div>
+              {montants.formuleGroupe ? (
+                <div style={{ color: "#dceaf4", fontSize: 13 }}>{FORMULES_GROUPE[montants.formuleGroupe].label}</div>
               ) : (
                 <div style={{ color: "#dceaf4", fontSize: 13 }}>{form.adultes} adulte{form.adultes > 1 ? "s" : ""}{form.enfants12 > 0 ? ` + ${form.enfants12} enfant` : ""}</div>
               )}
-              {!form.formuleGroupe && form.creneaux.some(h => h >= 20) && <div style={{ color: "#ffe0a3", fontSize: 13 }}>Majoration soirée incluse (+1€/pers/h après 20h)</div>}
+              {!montants.formuleGroupe && form.creneaux.some(h => h >= 20) && <div style={{ color: "#ffe0a3", fontSize: 13 }}>Majoration soirée incluse (+1€/pers/h après 20h)</div>}
               {remiseTranches > 0 && <div style={{ color: "#ffe0a3", fontSize: 13, fontWeight: 700 }}>Remise fidélité -{remiseTranches}% offerte !</div>}
               {remise > 0 && <div style={{ color: "#ffe0a3", fontSize: 13, fontWeight: 700 }}>Code promo -{remise}% ✓</div>}
             </div>
