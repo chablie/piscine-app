@@ -24,19 +24,18 @@ async function creerEtEnvoyerVerification(emailNorm, prenom) {
   await upsert('verification_email', { token, email: emailNorm, expire_le: expire, cree_le: new Date().toISOString() });
   const lien = `${SITE_URL}/?verifier=${encodeURIComponent(token)}`;
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #f8f9fa; padding: 24px;">
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #faf7f1; padding: 24px;">
       <div style="text-align:center; margin-bottom:20px;">
-        <div style="font-size:32px;">🏊</div>
-        <div style="font-size:20px; font-weight:700; color:#07a0f2;">My Piscine Privée</div>
+        <div style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; color:#0d1a24;">My Piscine Privée</div>
       </div>
-      <div style="background:#fff; border-radius:14px; padding:24px;">
-        <h2 style="color:#07a0f2; margin-top:0;">Bienvenue ${nomSur(prenom)} !</h2>
-        <p style="color:#2C3E50; font-size:14px;">Merci d'avoir créé votre compte. Il ne reste qu'une étape : confirmez votre adresse email en cliquant sur le bouton ci-dessous.</p>
+      <div style="background:#fff; border-radius:3px; padding:24px;">
+        <h2 style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; line-height:1.25; color:#0d1a24; margin-top:0;">Bienvenue ${nomSur(prenom)} !</h2>
+        <p style="color:#0d1a24; font-size:15px;">Merci d'avoir créé votre compte. Il ne reste qu'une étape : confirmez votre adresse email en cliquant sur le bouton ci-dessous.</p>
         <div style="text-align:center; margin:24px 0;">
-          <a href="${lien}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; padding:13px 28px; border-radius:50px; font-weight:700;">Confirmer mon email</a>
+          <a href="${lien}" style="display:inline-block; background:#0d1a24; color:#fff; text-decoration:none; padding:13px 28px; border-radius:3px; font-weight:700;">Confirmer mon email</a>
         </div>
-        <p style="color:#888; font-size:12px;">Ce lien est valable 48 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement cet email.</p>
-        <p style="color:#888; font-size:11px; word-break:break-all;">Ou copiez ce lien : ${lien}</p>
+        <p style="color:#5f6b75; font-size:13px;">Ce lien est valable 48 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement cet email.</p>
+        <p style="color:#5f6b75; font-size:13px; word-break:break-all;">Ou copiez ce lien : ${lien}</p>
       </div>
     </div>`;
   await envoyerEmailResend(emailNorm, 'Confirmez votre email — My Piscine Privée', html);
@@ -110,7 +109,7 @@ function empreinteCode(email, code, secret) {
 }
 
 async function envoyerCodeMdp(email, code) {
-  await envoyerEmailResend(email, '🔐 Votre code de réinitialisation — My Piscine Privée',
+  await envoyerEmailResend(email, 'Votre code de réinitialisation — My Piscine Privée',
     emailCode('Réinitialisation de mot de passe', 'Voici votre code de vérification pour réinitialiser votre mot de passe :', code, 15));
 }
 
@@ -193,10 +192,10 @@ export default async function handler(req, res) {
       if (!autorise) return res.status(429).json({ error: 'Trop de codes demandés. Réessayez dans une heure.' });
       const code = String(crypto.randomInt(100000, 1000000));
       if (canal === 'email') {
-        await envoyerEmailResend(contact, '🔐 Votre code de vérification — My Piscine Privée',
+        await envoyerEmailResend(contact, 'Votre code de vérification — My Piscine Privée',
           emailCode('Votre code de vérification', "Saisissez ce code dans l'application pour confirmer votre réservation :", code, 10));
       } else {
-        await envoyerSmsTwilio(contact, `🏊 My Piscine Privée : votre code de vérification est ${code} (valable 10 minutes).`);
+        await envoyerSmsTwilio(contact, `My Piscine Privée : votre code de vérification est ${code} (valable 10 minutes).`);
       }
       const demande = signerSession({
         role: 'code-contact', contact, empreinte: empreinteContact(contact, code, SESSION_SECRET), exp: Date.now() + DUREE_CODE_CONTACT_MS,

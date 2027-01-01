@@ -71,7 +71,7 @@ function normaliserTelephoneFR(tel) {
 const TEXTE_ACCES = [
   "Il faudra prendre la 2eme entrée sur la GAUCHE après le radar, si vous allez en Direction de Briollay-Tierce.",
   "Le GPS va vous emmener à proximité du chemin « Bois SENE », il faut entrer et vous arriverez devant un portail rouge. Si vous ne voyez pas de portail rouge, c'est que vous n'êtes pas au bon endroit !",
-  "Il y a un toilette extérieur. La chasse d'eau se trouve au sol. Il faut l'actionner avec le pied 🦶 pour pomper. Merci de le faire délicatement pour ne pas abîmer la pompe.",
+  "Il y a un toilette extérieur. La chasse d'eau se trouve au sol. Il faut l'actionner avec le pied pour pomper. Merci de le faire délicatement pour ne pas abîmer la pompe.",
   "Merci également de faire l'état des lieux d'entrée et de sortie. Vous avez les instructions depuis votre téléphone.",
 ];
 const LIEN_PLAN = "https://maps.app.goo.gl/qFNt1Ns2zswQzspc8?g_st=ic";
@@ -80,26 +80,25 @@ const LIEN_ESPACE_LOCATAIRE = "https://mypiscineprivee.com/";
 
 async function envoyerEmailAcces(r) {
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #f8f9fa; padding: 24px;">
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #faf7f1; padding: 24px;">
       <div style="text-align:center; margin-bottom:18px;">
-        <div style="font-size:30px;">🏊</div>
-        <div style="font-size:20px; font-weight:700; color:#07a0f2;">My Piscine Privée</div>
+        <div style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; color:#0d1a24;">My Piscine Privée</div>
       </div>
-      <div style="background:#fff; border-radius:14px; padding:22px;">
-        <h2 style="color:#07a0f2; margin-top:0;">📍 Comment venir à la piscine</h2>
-        <p style="color:#2C3E50; font-size:14px;">Bonjour ${r.prenom || ""}, votre réservation <strong>${r.ref}</strong> du <strong>${r.date}</strong> de ${formatHeure(r.heureDebut)} à ${formatHeure(r.heureFin)} est confirmée. Voici tout ce qu'il faut savoir pour nous rejoindre.</p>
+      <div style="background:#fff; border-radius:3px; padding:22px;">
+        <h2 style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; line-height:1.25; color:#0d1a24; margin-top:0;">Comment venir à la piscine</h2>
+        <p style="color:#0d1a24; font-size:15px;">Bonjour ${r.prenom || ""}, votre réservation <strong>${r.ref}</strong> du <strong>${r.date}</strong> de ${formatHeure(r.heureDebut)} à ${formatHeure(r.heureFin)} est confirmée. Voici tout ce qu'il faut savoir pour nous rejoindre.</p>
         <div style="text-align:center; margin:20px 0;">
-          <a href="${LIEN_PLAN}" style="display:inline-block; background:#07a0f2; color:#fff; text-decoration:none; padding:12px 24px; border-radius:50px; font-weight:700;">Ouvrir l'itinéraire</a>
+          <a href="${LIEN_PLAN}" style="display:inline-block; background:#0d1a24; color:#fff; text-decoration:none; padding:12px 24px; border-radius:3px; font-weight:700;">Ouvrir l'itinéraire</a>
         </div>
-        ${TEXTE_ACCES.map(p => `<p style="color:#2C3E50; font-size:14px; line-height:1.6;">${p}</p>`).join("")}
+        ${TEXTE_ACCES.map(p => `<p style="color:#0d1a24; font-size:15px; line-height:1.6;">${p}</p>`).join("")}
         <div style="text-align:center; margin:22px 0 6px; padding-top:16px; border-top:1px solid #eef4f7;">
-          <p style="color:#2C3E50; font-size:14px; margin:0 0 12px;">Retrouvez votre réservation, vos états des lieux et votre facture dans votre espace :</p>
-          <a href="${LIEN_ESPACE_LOCATAIRE}" style="display:inline-block; background:#fff; color:#07a0f2; border:1.5px solid #07a0f2; text-decoration:none; padding:11px 24px; border-radius:50px; font-weight:700;">Accéder à mon espace</a>
+          <p style="color:#0d1a24; font-size:15px; margin:0 0 12px;">Retrouvez votre réservation, vos états des lieux et votre facture dans votre espace :</p>
+          <a href="${LIEN_ESPACE_LOCATAIRE}" style="display:inline-block; background:#fff; color:#1f5f93; border:1.5px solid #1f5f93; text-decoration:none; padding:11px 24px; border-radius:3px; font-weight:700;">Accéder à mon espace</a>
         </div>
-        <p style="color:#2C3E50; font-size:14px; margin-top:18px;">Bien cordialement,<br>Aurélie</p>
+        <p style="color:#0d1a24; font-size:15px; margin-top:18px;">Bien cordialement,<br>Aurélie</p>
       </div>
     </div>`;
-  return envoyerEmailDirect(r.email, `📍 Votre accès à la piscine — ${r.ref}`, html);
+  return envoyerEmailDirect(r.email, `Votre accès à la piscine — ${r.ref}`, html);
 }
 
 // SMS de bienvenue : itinéraire et consignes pratiques, envoyé au client dès
@@ -126,7 +125,7 @@ L'adresse :
 https://maps.app.goo.gl/qFNt1Ns2zswQzspc8?g_st=ic
 Il faudra prendre la 2eme entrée sur la GAUCHE après le radar, si vous allez en Direction de Briollay-Tierce.
 Le GPS va vous emmener à proximité du chemin « Bois SENE », il faut entrer et vous arriverez devant un portail rouge. Si vous ne voyez pas de portail rouge, c'est que vous n'êtes pas au bon endroit !
-Il y a un toilette extérieur. La chasse d'eau se trouve au sol. Il faut l'actionner avec le pied 🦶 pour pomper. Merci de le faire délicatement pour ne pas abîmer la pompe.
+Il y a un toilette extérieur. La chasse d'eau se trouve au sol. Il faut l'actionner avec le pied pour pomper. Merci de le faire délicatement pour ne pas abîmer la pompe.
 Merci également de faire l'état des lieux d'entrée et de sortie. Vous avez les instructions depuis votre téléphone.
 Bien cordialement
 Aurélie`;
@@ -152,20 +151,19 @@ Aurélie`;
 
 function emailCreneauPerdu(r) {
   return `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #f8f9fa; padding: 24px;">
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #faf7f1; padding: 24px;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <div style="font-size: 32px;">🏊</div>
-        <div style="font-size: 20px; font-weight: 700; color: #07a0f2; margin-top: 4px;">My Piscine Privée</div>
+        <div style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; color:#0d1a24; margin-top: 4px;">My Piscine Privée</div>
       </div>
-      <div style="background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(11,110,138,.08);">
-        <h2 style="color: #FF6B6B; margin-top: 0;">⏱️ Créneau attribué à un autre client</h2>
-        <p style="color: #2C3E50; font-size: 14px;">Bonjour ${r.prenom || ''}, votre demande avait bien été acceptée, mais un autre client a réglé ce créneau avant vous :</p>
+      <div style="background: #fff; border-radius:3px; padding: 24px; border-top:3px solid #f2c879;">
+        <h2 style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; line-height:1.25; color: #a8322a; margin-top: 0;">Créneau attribué à un autre client</h2>
+        <p style="color: #0d1a24; font-size:15px;">Bonjour ${r.prenom || ''}, votre demande avait bien été acceptée, mais un autre client a réglé ce créneau avant vous :</p>
         <table style="width: 100%; margin: 16px 0;">
-          <tr><td style="padding:4px 0;color:#5a8a96;font-size:13px;">Référence</td><td style="padding:4px 0;color:#2C3E50;font-size:13px;font-weight:600;text-align:right;">${r.ref}</td></tr>
-          <tr><td style="padding:4px 0;color:#5a8a96;font-size:13px;">Date</td><td style="padding:4px 0;color:#2C3E50;font-size:13px;font-weight:600;text-align:right;">${r.date}</td></tr>
-          <tr><td style="padding:4px 0;color:#5a8a96;font-size:13px;">Créneau</td><td style="padding:4px 0;color:#2C3E50;font-size:13px;font-weight:600;text-align:right;">${formatHeure(r.heureDebut)} → ${formatHeure(r.heureFin)}</td></tr>
+          <tr><td style="padding:4px 0;color:#4c5b66;font-size:15px;">Référence</td><td style="padding:4px 0;color:#0d1a24;font-size:15px;font-weight:600;text-align:right;">${r.ref}</td></tr>
+          <tr><td style="padding:4px 0;color:#4c5b66;font-size:15px;">Date</td><td style="padding:4px 0;color:#0d1a24;font-size:15px;font-weight:600;text-align:right;">${r.date}</td></tr>
+          <tr><td style="padding:4px 0;color:#4c5b66;font-size:15px;">Créneau</td><td style="padding:4px 0;color:#0d1a24;font-size:15px;font-weight:600;text-align:right;">${formatHeure(r.heureDebut)} → ${formatHeure(r.heureFin)}</td></tr>
         </table>
-        <p style="color: #2C3E50; font-size: 14px;">Aucune somme ne vous a été prélevée. N'hésitez pas à choisir un autre créneau — n'attendez pas trop longtemps pour régler la prochaine fois afin de garantir votre place !</p>
+        <p style="color: #0d1a24; font-size:15px;">Aucune somme ne vous a été prélevée. N'hésitez pas à choisir un autre créneau — n'attendez pas trop longtemps pour régler la prochaine fois afin de garantir votre place !</p>
       </div>
     </div>`;
 }

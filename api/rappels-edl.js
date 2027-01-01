@@ -134,7 +134,7 @@ export default async function handler(req, res) {
       const destinataire = normaliserTelephoneFR(r.telephone);
       if (!destinataire) { ignorees.push(`${ligne.ref}: pas de téléphone`); continue; }
 
-      const message = `🏊 My Piscine Privée : votre session se termine à ${formatHeure(fin)}. Merci de réaliser l'état des lieux de sortie avant de partir : ${SITE_URL} (rubrique Mes réservations). Réf ${r.ref}`;
+      const message = `My Piscine Privée : votre session se termine à ${formatHeure(fin)}. Merci de réaliser l'état des lieux de sortie avant de partir : ${SITE_URL} (rubrique Mes réservations). Réf ${r.ref}`;
       const ok = await envoyerSms(destinataire, message);
 
       if (ok) {
@@ -193,8 +193,8 @@ export default async function handler(req, res) {
       // Email d'information au locataire
       try {
         await envoyerEmailDirect(r.email,
-          `⏱️ Réservation annulée — ${ligne.ref}`,
-          `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#f8f9fa;padding:24px;"><div style="text-align:center;margin-bottom:18px;"><div style="font-size:30px;">🏊</div><div style="font-size:20px;font-weight:700;color:#07a0f2;">My Piscine Privée</div></div><div style="background:#fff;border-radius:14px;padding:22px;"><h2 style="color:#FF6B6B;margin-top:0;">⏱️ Réservation annulée</h2><p style="color:#2C3E50;font-size:14px;">Bonjour ${r.prenom || ''},</p><p style="color:#2C3E50;font-size:14px;">Votre réservation <strong>${ligne.ref}</strong> du <strong>${r.date}</strong> de ${formatHeure(r.heureDebut)} à ${formatHeure(r.heureFin)} a été annulée automatiquement car le paiement n'a pas été reçu dans le délai de ${DELAI_PAIEMENT_MINUTES} minutes après acceptation.</p><p style="color:#2C3E50;font-size:14px;">Ce créneau est à nouveau disponible. N'hésitez pas à refaire une demande si vous le souhaitez.</p><div style="text-align:center;margin:18px 0;"><a href="${SITE_URL}" style="display:inline-block;background:#07a0f2;color:#fff;text-decoration:none;padding:11px 24px;border-radius:50px;font-weight:700;">Réserver un créneau</a></div></div></div>`
+          `Réservation annulée — ${ligne.ref}`,
+          `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#faf7f1;padding:24px;"><div style="text-align:center;margin-bottom:18px;"><div style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; color:#0d1a24;">My Piscine Privée</div></div><div style="background:#fff;border-radius:3px;padding:22px;"><h2 style="font-family:'Tenor Sans','Gill Sans','Trebuchet MS',Arial,sans-serif; font-weight:400; font-size:24px; line-height:1.25; color:#a8322a;margin-top:0;">Réservation annulée</h2><p style="color:#0d1a24;font-size:15px;">Bonjour ${r.prenom || ''},</p><p style="color:#0d1a24;font-size:15px;">Votre réservation <strong>${ligne.ref}</strong> du <strong>${r.date}</strong> de ${formatHeure(r.heureDebut)} à ${formatHeure(r.heureFin)} a été annulée automatiquement car le paiement n'a pas été reçu dans le délai de ${DELAI_PAIEMENT_MINUTES} minutes après acceptation.</p><p style="color:#0d1a24;font-size:15px;">Ce créneau est à nouveau disponible. N'hésitez pas à refaire une demande si vous le souhaitez.</p><div style="text-align:center;margin:18px 0;"><a href="${SITE_URL}" style="display:inline-block;background:#0d1a24;color:#fff;text-decoration:none;padding:11px 24px;border-radius:3px;font-weight:700;">Réserver un créneau</a></div></div></div>`
         );
       } catch (emailErr) {
         console.error(`Email annulation auto échoué pour ${ligne.ref}:`, emailErr);
