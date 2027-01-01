@@ -1167,9 +1167,120 @@ const PHOTOS_ACCUEIL = { jour: 0, repos: 1, tonnelle: 7, soir: 8, nuit: 9 };
 // Retire les emojis des textes saisis dans l'annonce, pour l'affichage public
 const sansEmoji = t => String(t || "").replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s?/gu, "").trim();
 
+// ─── Page « photos et détails » ──────────────────────────────────────────────
+// La description saisie par la propriétaire est du texte libre : un bloc par
+// paragraphe, une première ligne finissant par « : » devient un intertitre.
+function TexteAnnonce({ texte }) {
+  return sansEmoji(texte).split(/\n\s*\n/).map((bloc, i) => {
+    const lignes = bloc.split("\n").map(l => l.trim()).filter(Boolean);
+    const titre = lignes.length > 1 && /:$/.test(lignes[0]) ? lignes.shift().replace(/\s*:$/, "") : null;
+    const puces = lignes.filter(l => l.startsWith("•"));
+    const phrases = lignes.filter(l => !l.startsWith("•"));
+    return (
+      <div key={i} style={{ marginTop: i ? 24 : 0 }}>
+        {titre && <h3 style={{ margin: "0 0 8px", fontSize: 17, fontWeight: 600 }}>{titre}</h3>}
+        {phrases.map(l => <p key={l} style={{ margin: "0 0 6px", fontSize: i ? 17 : 20, lineHeight: i ? 1.7 : 1.55 }}>{l}</p>)}
+        {puces.length > 0 && <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>{puces.map(l => <li key={l}>{l.replace(/^•\s*/, "")}</li>)}</ul>}
+      </div>
+    );
+  });
+}
+
+function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
+  const [toutes, setToutes] = useState(false);
+  const photos = annonce.photos;
+  // La photo mise en avant d'abord, puis une vue de chaque espace
+  const apercu = [...new Set([annonce.photoUne || 0, PHOTOS_ACCUEIL.repos, PHOTOS_ACCUEIL.tonnelle, PHOTOS_ACCUEIL.nuit, 4, ...photos.keys()])].filter(i => photos[i]).slice(0, 5);
+  const filet = "1px solid #d5dde3";
+  const rubrique = (titre, contenu) => (
+    <section style={{ borderTop: filet, padding: "36px 0" }}>
+      <h2 style={{ margin: "0 0 18px", fontFamily: TITRE, fontWeight: 400, fontSize: 28, lineHeight: 1.2 }}>{titre}</h2>
+      {contenu}
+    </section>
+  );
+  const colonnes = { margin: 0, padding: 0, listStyle: "none", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(230px,100%),1fr))", columnGap: 40 };
+  const ligne = { display: "flex", justifyContent: "space-between", gap: 16, padding: "11px 0", borderBottom: "1px solid #e8edf0" };
+  const vignette = (i, style) => (
+    <button key={i} type="button" onClick={() => ouvrirPhoto(i)} aria-label={`Agrandir la photo ${i + 1}`}
+      style={{ padding: 0, border: 0, background: "#e9f1f7", borderRadius: 2, overflow: "hidden", cursor: "pointer", minWidth: 0, minHeight: 0, ...style }}>
+      <img src={photos[i]} alt={`Photo ${i + 1} de la piscine`} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
+    </button>
+  );
+  const equipements = [
+    ...Object.entries(annonce.equipements).filter(([, v]) => v).map(([k]) => (EQUIPEMENTS_LABELS[k] || ["", k])[1]),
+    ...(annonce.equipementsPerso || []).filter(e => e.actif).map(e => e.label),
+  ];
+  const regles = [["enfants", "Enfants de 0 à 12 ans"], ["naturisme", "Naturisme"], ["burkini", "Burkini"], ["evenements", "Événements"], ["alcool", "Alcool"], ["fumeur", "Fumeurs"], ["animaux", "Animaux"], ["musique", "Musique"]];
+  const securite = [["barriere", "Barrière de protection"], ["bache", "Bâche de sécurité"], ["abri", "Abri de piscine"], ["alarme", "Alarme de sécurité"]].filter(([k]) => annonce.dispositifs[k]);
+  const tarifs = [["Enfant de 3 à 11 ans, par heure", formatEur(TARIF_BASE * .5)], ["Après 20 h, par adulte et par heure", "+ " + formatEur(TARIF_SOIREE)], ["5 adultes, 3 heures", formatEur(FORMULES_GROUPE.groupe5.prix)], ["10 personnes, 3 heures", formatEur(FORMULES_GROUPE.groupe10.prix)]];
+  return (
+    <main style={{ background: "#fff", color: "#0d1a24", fontSize: 17, lineHeight: 1.6 }}>
+      <style>{`.pa{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+.pa-photos{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);grid-template-rows:230px 64px}.pa-photos>:first-child{grid-column:1/-1}
+.pa-corps{display:flex;flex-direction:column-reverse}
+@media(min-width:860px){.pa-photos{grid-template-columns:2fr 1fr 1fr;grid-template-rows:170px 170px}.pa-photos>:first-child{grid-column:auto;grid-row:1/3}
+.pa-corps{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:64px;align-items:start}.pa-prix{position:sticky;top:24px;margin-top:36px}}`}</style>
+      <div className="pa">
+        <button type="button" onClick={retour} style={{ padding: "8px 0", border: 0, background: "none", color: "#1f5f93", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>← Retour à l'accueil</button>
+        <h1 style={{ margin: "14px 0 0", maxWidth: "24em", fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.18, textWrap: "balance" }}>{sansEmoji(annonce.titre)}</h1>
+        <p style={{ margin: "14px 0 26px", color: "#4c5b66" }}>
+          {[annonce.ville, "11 × 5 m", "chauffée à 28 °C", `${annonce.capaciteMax} personnes maximum`, annonce.visAVis === "aucun" ? "aucun vis-à-vis" : annonce.visAVis === "leger" ? "vis-à-vis léger" : "vis-à-vis complet", `traitement au ${annonce.produitEntretien}`].join(", ")}
+        </p>
+        {photos.length > 0 && (
+          <>
+            <div className="pa-photos">{apercu.map(i => vignette(i))}</div>
+            {photos.length > apercu.length && (
+              <button type="button" aria-expanded={toutes} onClick={() => setToutes(t => !t)} style={{ marginTop: 14, minHeight: 46, padding: "0 22px", border: "1px solid #0d1a24", borderRadius: 2, background: "#fff", color: "#0d1a24", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>
+                {toutes ? "Masquer les photos" : `Voir les ${photos.length} photos`}
+              </button>
+            )}
+            {toutes && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 8, marginTop: 16 }}>{photos.map((_, i) => vignette(i, { aspectRatio: "4 / 3" }))}</div>}
+          </>
+        )}
+        <div className="pa-corps" style={{ marginTop: 36 }}>
+          <div>
+            {rubrique("Le lieu", <TexteAnnonce texte={annonce.description} />)}
+            {rubrique("Équipements", <ul style={colonnes}>{equipements.map(e => <li key={e} style={ligne}>{e}</li>)}</ul>)}
+            {rubrique("Ce qui est autorisé", <ul style={colonnes}>{regles.map(([k, l]) => <li key={k} style={ligne}><span>{l}</span><span style={{ fontWeight: 600, color: annonce.reglement[k] ? "#2f7d56" : "#a8322a" }}>{annonce.reglement[k] ? "Oui" : "Non"}</span></li>)}</ul>)}
+            {annonce.precisions?.length > 0 && rubrique("Les règles à connaître", <ul style={{ margin: 0, paddingLeft: 20, maxWidth: "65ch" }}>{annonce.precisions.map(p => <li key={p.id} style={{ marginBottom: 10 }}>{p.texte}</li>)}</ul>)}
+            {securite.length > 0 && rubrique("Sécurité du bassin", <p style={{ margin: 0 }}>{securite.map(([, l], i) => i ? l.toLowerCase() : l).join(", ")} (loi du 3 janvier 2003).</p>)}
+          </div>
+          <aside className="pa-prix" style={{ background: "#fbf5ea", borderTop: "3px solid #f2c879", padding: 28 }}>
+            <div style={{ fontFamily: TITRE, fontSize: 42, lineHeight: 1 }}>{TARIF_BASE} €</div>
+            <div style={{ margin: "8px 0 18px", color: "#4c5b66" }}>par adulte et par heure</div>
+            {tarifs.map(([a, b]) => <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "10px 0", borderTop: "1px solid #e9dfc9", fontSize: 15 }}><span>{a}</span><span style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{b.replace(",00", "")}</span></div>)}
+            {annonce.ouvert
+              ? <button type="button" onClick={reserver} style={{ width: "100%", minHeight: 52, marginTop: 18, border: 0, borderRadius: 2, background: "#0d1a24", color: "#fff", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Choisir mon créneau</button>
+              : <div style={{ marginTop: 18, fontWeight: 600 }}>Les réservations sont fermées pour le moment.</div>}
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+// Une photo entière dans une fenêtre de taille modérée, la page reste visible
+function FenetrePhoto({ photos, index, changer }) {
+  const rond = { width: 44, height: 44, borderRadius: "50%", border: "1px solid #9fb0bd", background: "#fff", color: "#0d1a24", fontSize: 22, lineHeight: 1, cursor: "pointer" };
+  return (
+    <div onClick={() => changer(null)} style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(13,26,36,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div role="dialog" aria-modal="true" aria-label="Photo de la piscine" onClick={e => e.stopPropagation()} style={{ background: "#fff", borderRadius: 3, padding: 12, maxWidth: "min(760px,100%)", boxSizing: "border-box" }}>
+        <img src={photos[index]} alt={`Photo ${index + 1} de la piscine`} style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", margin: "0 auto" }} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12, minWidth: "min(300px,76vw)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <button type="button" aria-label="Photo précédente" onClick={() => changer((index - 1 + photos.length) % photos.length)} style={rond}>‹</button>
+            <span aria-live="polite" style={{ minWidth: 58, textAlign: "center" }}>{index + 1} / {photos.length}</span>
+            <button type="button" aria-label="Photo suivante" onClick={() => changer((index + 1) % photos.length)} style={rond}>›</button>
+          </div>
+          <button type="button" autoFocus onClick={() => changer(null)} style={{ minHeight: 44, padding: "0 18px", border: "1px solid #0d1a24", borderRadius: 2, background: "#fff", color: "#0d1a24", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>Fermer</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Page d'accueil publique ─────────────────────────────────────────────────
 function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
-  const [soir, setSoir] = useState(false);
   const [adultes, setAdultes] = useState(2);
   const [enfants, setEnfants] = useState(2);
   const [heures, setHeures] = useState(2);
@@ -1182,10 +1293,9 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
   const h2 = { margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(30px,3.6vw,52px)", lineHeight: 1.14, textWrap: "balance" };
   const section = { padding: `clamp(56px,8vw,112px) ${COTE}` };
   const duo = { ...section, display: "flex", flexWrap: "wrap", gap: "clamp(28px,4vw,64px)", alignItems: "center" };
-  const image = { flex: "1.5 1 440px", minWidth: 0, width: "100%", height: "clamp(300px,42vw,580px)", objectFit: "cover" };
+  const image = { flex: "1 1 320px", minWidth: 0, width: "100%", height: "clamp(230px,27vw,380px)", objectFit: "cover" };
   const bouton = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 52, padding: "0 30px", border: "none", borderRadius: 2, fontSize: 16, fontWeight: 600, cursor: "pointer" };
   const filet = "1px solid #d5dde3";
-  const ambiance = actif => ({ minHeight: 48, padding: "0 26px", border: 0, fontSize: 16, fontWeight: 600, cursor: "pointer", background: actif ? "#0d1a24" : "#fff", color: actif ? "#fff" : "#0d1a24" });
   const rond = { width: 48, height: 48, borderRadius: "50%", border: "1px solid #9fb0bd", background: "#fff", color: "#0d1a24", fontSize: 22, lineHeight: 1, cursor: "pointer" };
   const compteur = (titre, detail, valeur, moins, plus) => (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px 0", borderBottom: filet }}>
@@ -1200,13 +1310,13 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
   return (
     <main style={{ background: "#fff", color: "#0d1a24", fontSize: 17, lineHeight: 1.6, overflow: "hidden" }}>
       {bandeaux}
-      <section style={{ position: "relative", minHeight: "min(680px, 82vh)", display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#0d1a24", color: "#fff" }}>
+      <section style={{ position: "relative", minHeight: "min(500px, 66vh)", display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#0d1a24", color: "#fff" }}>
         {photo("nuit") && <img src={photo("nuit")} alt="La piscine couverte éclairée le soir" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "55% 0%" }} />}
         {/* Léger voile en bas, pour la lisibilité du titre : la photo n'est pas modifiée */}
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(13,26,36,0) 34%, rgba(13,26,36,.34) 58%, rgba(13,26,36,.76) 100%)" }} />
-        <div style={{ position: "relative", padding: `120px ${COTE} clamp(36px,5vw,64px)`, display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "32px 64px" }}>
+        <div style={{ position: "relative", padding: `96px ${COTE} clamp(32px,4vw,48px)`, display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "32px 64px" }}>
           <div style={{ flex: "1 1 300px", maxWidth: 820 }}>
-            <h1 style={{ margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(42px,6.2vw,88px)", lineHeight: 1.04, textWrap: "balance" }}>La piscine, rien que pour vous.</h1>
+            <h1 style={{ margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(40px,5vw,68px)", lineHeight: 1.04, textWrap: "balance" }}>La piscine, rien que pour vous.</h1>
             <p style={{ margin: "20px 0 0", fontSize: "clamp(18px,1.5vw,21px)", maxWidth: "34em" }}>Un bassin de 11 mètres, couvert et chauffé à 28 °C, à réserver à l'heure. À&nbsp;Écouflant, à côté d'Angers.</p>
           </div>
           {annonce.ouvert
@@ -1227,18 +1337,17 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
       <section id="lieu" style={section}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "24px 48px", marginBottom: 36 }}>
           <h2 style={{ ...h2, flex: "1 1 300px" }}>Deux ambiances, de 7 h à minuit</h2>
-          <div role="group" aria-label="Choisir l'ambiance" style={{ display: "flex", border: "1px solid #0d1a24", borderRadius: 2 }}>
-            <button type="button" aria-pressed={!soir} onClick={() => setSoir(false)} style={ambiance(!soir)}>En journée</button>
-            <button type="button" aria-pressed={soir} onClick={() => setSoir(true)} style={ambiance(soir)}>Le soir</button>
-          </div>
-        </div>
-        <div style={{ position: "relative", height: "clamp(300px,50vw,680px)", overflow: "hidden", background: "#0d1a24" }}>
-          {photo("jour") && <img src={photo("jour")} alt="Le bassin en journée" aria-hidden={soir} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 40%" }} />}
-          {photo("soir") && <img src={photo("soir")} alt="Le bassin le soir, éclairé de l'intérieur" aria-hidden={!soir} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%", transition: "opacity .6s ease", opacity: soir ? 1 : 0 }} />}
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "16px 48px", marginTop: 22 }}>
-          <p style={{ margin: 0, maxWidth: "58ch", minHeight: "3.2em", flex: "1 1 300px" }}>{soir ? "Le soir, le bassin s'éclaire de l'intérieur et les appliques se reflètent dans l'eau." : "En journée, la lumière entre par les baies et les pavés de verre. L'eau reste à 28 °C, même quand il pleut dehors."}</p>
           <button type="button" onClick={voirAnnonce} style={{ ...bouton, background: "transparent", color: "#0d1a24", border: "1px solid #0d1a24" }}>Toutes les photos et les détails</button>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "36px 24px" }}>
+          {[["jour", "En journée", "Le bassin en journée", "La lumière entre par les baies et les pavés de verre. L'eau reste à 28 °C, même quand il pleut dehors."],
+            ["soir", "Le soir", "Le bassin le soir, éclairé de l'intérieur", "Le bassin s'éclaire de l'intérieur et les appliques se reflètent dans l'eau."]].map(([cle, titre, alt, texte]) => (
+            <div key={cle} style={{ flex: "1 1 300px", minWidth: 0 }}>
+              {photo(cle) && <img src={photo(cle)} alt={alt} style={{ ...image, display: "block", objectPosition: "50% 40%" }} />}
+              <h3 style={{ margin: "18px 0 6px", fontFamily: TITRE, fontWeight: 400, fontSize: 24 }}>{titre}</h3>
+              <p style={{ margin: 0, maxWidth: "52ch" }}>{texte}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -2506,8 +2615,6 @@ export default function App() {
   const [showMdp, setShowMdp] = useState({ mdp: false, mdp2: false, login: false, loginInline: false, reset1: false, reset2: false, admin: false, proprio: false });
   const [chargementInitial, setChargementInitial] = useState(true);
   const [erreurChargement, setErreurChargement] = useState(false);
-  const [photoAffichee, setPhotoAffichee] = useState(0);
-  const [galerieOuverte, setGalerieOuverte] = useState(false);
   const [photoPleinEcran, setPhotoPleinEcran] = useState(null); // index de la photo affichée en grand, null = fermé
   const [step, setStep] = useState(1);
 
@@ -2744,14 +2851,12 @@ export default function App() {
   // Navigation au clavier dans la visionneuse : flèches pour changer de photo,
   // Échap pour fermer. Indispensable pour l'accessibilité et confortable sur ordinateur.
   useEffect(() => {
-    if (photoPleinEcran === null && !galerieOuverte) return;
+    if (photoPleinEcran === null) return;
     function auClavier(e) {
       if (e.key === "Escape") {
-        if (photoPleinEcran !== null) setPhotoPleinEcran(null);
-        else setGalerieOuverte(false);
+        setPhotoPleinEcran(null);
         return;
       }
-      if (photoPleinEcran === null) return;
       const total = annonce.photos.length;
       if (!total) return;
       if (e.key === "ArrowRight") setPhotoPleinEcran(i => (i + 1) % total);
@@ -2759,7 +2864,7 @@ export default function App() {
     }
     window.addEventListener("keydown", auClavier);
     return () => window.removeEventListener("keydown", auClavier);
-  }, [photoPleinEcran, galerieOuverte, annonce.photos.length]);
+  }, [photoPleinEcran, annonce.photos.length]);
 
   // ── Sauvegarde automatique vers Supabase à chaque changement (après le chargement initial) ──
   // On compare avec le dernier état confirmé enregistré pour n'écrire que les
@@ -3098,11 +3203,6 @@ export default function App() {
     setConsentementCookies(accepte);
     try { localStorage.setItem("consentement_cookies", String(accepte)); } catch (e) {}
   }
-
-  // Quand on arrive sur la page annonce, démarrer le carrousel sur la photo mise en avant
-  useEffect(() => {
-    if (mode === "annonce") setPhotoAffichee(annonce.photoUne || 0);
-  }, [mode]);
 
   // Surveillance horaire pour déclencher les états des lieux
   useEffect(() => {
@@ -3985,203 +4085,11 @@ export default function App() {
 
   // ── PAGE ANNONCE PUBLIQUE ────────────────────────────────────────────────
   if (mode === "annonce") return (
-    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#fff", minHeight:"100vh" }}>
       <Header showSteps={false}/>
-      <div style={{ padding:"0 0 32px" }}>
-        {/* Galerie photos */}
-        {annonce.photos.length > 0 ? (
-          <div style={{ position:"relative", height:"clamp(260px,46vw,560px)", overflow:"hidden", background:"#0d1a24" }}>
-            {/* Un clic sur la photo l'ouvre en grand, comme sur Swimmy */}
-            <img src={annonce.photos[photoAffichee] || annonce.photos[0]} alt="Vue de la piscine"
-              onClick={() => setPhotoPleinEcran(photoAffichee)}
-              style={{ width:"100%", height:"100%", objectFit:"cover", cursor:"zoom-in" }}/>
-            {annonce.photos.length > 1 && (
-              <>
-                {/* Flèche gauche */}
-                <button aria-label="Photo précédente" onClick={() => setPhotoAffichee(i => (i - 1 + annonce.photos.length) % annonce.photos.length)}
-                  style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:22, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>‹</button>
-                {/* Flèche droite */}
-                <button aria-label="Photo suivante" onClick={() => setPhotoAffichee(i => (i + 1) % annonce.photos.length)}
-                  style={{ position:"absolute", right:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:22, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>›</button>
-                {/* Points de pagination */}
-                <div style={{ position:"absolute", bottom:12, left:0, right:0, display:"flex", justifyContent:"center", gap:6 }}>
-                  {annonce.photos.map((_, i) => (
-                    <div key={i} onClick={() => setPhotoAffichee(i)}
-                      style={{ width:7, height:7, borderRadius:"50%", background: i===photoAffichee ? "#fff" : "rgba(255,255,255,.4)", cursor:"pointer" }}/>
-                  ))}
-                </div>
-              </>
-            )}
-            {/* Bouton d'accès à la grille complète, façon « Voir les images » de Swimmy */}
-            <button onClick={() => setGalerieOuverte(true)}
-              style={{ position:"absolute", bottom:10, right:10, background:"rgba(255,255,255,.95)", color:"#0d1a24", border:"none", borderRadius:3, padding:"7px 14px", fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:"0 2px 8px rgba(0,0,0,.2)" }}>
-              Voir les {annonce.photos.length} photos
-            </button>
-          </div>
-        ) : (
-          <div style={{ height:180, background:"#2270ab", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column" }}>
-            
-            <div style={{ color:"rgba(255,255,255,.7)", fontSize:15, marginTop:4 }}>Photos à venir</div>
-          </div>
-        )}
-
-        {/* Grille de toutes les photos — miniatures entières, jamais rognées */}
-        {galerieOuverte && (
-          <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.94)", zIndex:1000, display:"flex", flexDirection:"column", padding:"14px" }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12, flexShrink:0 }}>
-              <span style={{ color:"#fff", fontWeight:700, fontSize:15 }}>{annonce.photos.length} photos</span>
-              <button aria-label="Fermer la galerie" onClick={() => setGalerieOuverte(false)} style={{ background:"rgba(255,255,255,.15)", color:"#fff", border:"none", borderRadius:"50%", width:34, height:34, fontSize:22, cursor:"pointer" }}>×</button>
-            </div>
-            <div style={{ flex:1, overflowY:"auto", display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))", gap:10, alignContent:"start", paddingBottom:10 }}>
-              {annonce.photos.map((url, i) => (
-                <button key={i} onClick={() => setPhotoPleinEcran(i)} aria-label={`Agrandir la photo ${i+1}`}
-                  style={{ padding:0, border:"none", background:"#141414", borderRadius:3, cursor:"zoom-in", overflow:"hidden", aspectRatio:"4 / 3" }}>
-                  {/* objectFit contain : la photo entière reste visible dans la miniature */}
-                  <img src={url} alt={`Photo ${i+1} de la piscine`} style={{ width:"100%", height:"100%", objectFit:"contain", display:"block" }}/>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Visionneuse plein écran : une seule photo, entière, avec navigation */}
-        {photoPleinEcran !== null && annonce.photos[photoPleinEcran] && (
-          <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.97)", zIndex:1100, display:"flex", flexDirection:"column" }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 16px", flexShrink:0 }}>
-              <span style={{ color:"#fff", fontSize:16, fontWeight:700 }}>{photoPleinEcran + 1} / {annonce.photos.length}</span>
-              <button aria-label="Fermer la photo" onClick={() => setPhotoPleinEcran(null)}
-                style={{ background:"rgba(255,255,255,.15)", color:"#fff", border:"none", borderRadius:"50%", width:38, height:38, fontSize:20, cursor:"pointer" }}>×</button>
-            </div>
-            <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", position:"relative", minHeight:0, padding:"0 8px 16px" }}>
-              {annonce.photos.length > 1 && (
-                <button aria-label="Photo précédente" onClick={() => setPhotoPleinEcran(i => (i - 1 + annonce.photos.length) % annonce.photos.length)}
-                  style={{ position:"absolute", left:10, background:"rgba(255,255,255,.18)", color:"#fff", border:"none", borderRadius:"50%", width:44, height:44, fontSize:24, cursor:"pointer", zIndex:2 }}>‹</button>
-              )}
-              {/* objectFit contain : la photo est affichée en entier, jamais coupée */}
-              <img src={annonce.photos[photoPleinEcran]} alt={`Photo ${photoPleinEcran+1} de la piscine en grand format`}
-                style={{ maxWidth:"100%", maxHeight:"100%", objectFit:"contain", borderRadius:3 }}/>
-              {annonce.photos.length > 1 && (
-                <button aria-label="Photo suivante" onClick={() => setPhotoPleinEcran(i => (i + 1) % annonce.photos.length)}
-                  style={{ position:"absolute", right:10, background:"rgba(255,255,255,.18)", color:"#fff", border:"none", borderRadius:"50%", width:44, height:44, fontSize:24, cursor:"pointer", zIndex:2 }}>›</button>
-              )}
-            </div>
-          </div>
-        )}
-
-
-        <div style={{ padding:"32px 20px 0", maxWidth:760, margin:"0 auto" }}>
-          {/* Titre + statut */}
-          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
-            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:"clamp(26px,4vw,36px)", fontWeight:400, color:"#0d1a24", lineHeight:1.2, flex:1 }}>
-              {sansEmoji(annonce.titre)}
-            </div>
-            {!annonce.ouvert && (
-              <div style={{ background:"#f3dcd8", color:"#a8322a", borderRadius:3, padding:"3px 10px", fontSize:13, fontWeight:700, flexShrink:0, marginLeft:8 }}>
-                ✗ Fermée
-              </div>
-            )}
-          </div>
-
-          {/* Infos rapides */}
-          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
-            {[["", `${annonce.ville}`],["","11m × 5m"],["","Chauffée 28°C"],["",`Max ${annonce.capaciteMax} pers.`],
-              ["👁️", annonce.visAVis==="aucun"?"Aucun vis-à-vis":annonce.visAVis==="leger"?"Vis-à-vis léger":"Vis-à-vis complet"],
-              ["", annonce.produitEntretien.charAt(0).toUpperCase()+annonce.produitEntretien.slice(1)],
-            ].map(([icon,text])=>(
-              <div key={text} style={{ display:"flex", alignItems:"center", gap:4, background:"#fff", borderRadius:3, padding:"4px 10px", fontSize:14, fontWeight:600, color:"#0d1a24", border:"1px solid #dfe4e8" }}>
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Tarif */}
-          <div style={{ background:"#2270ab", borderRadius:3, padding:"12px 16px", marginBottom:14, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <div>
-              <div style={{ color:"#dceaf4", fontSize:14 }}>À partir de</div>
-              <div style={{ color:"#fff", fontWeight:400, fontSize:22, fontFamily:"'Tenor Sans','Gill Sans',sans-serif" }}>{TARIF_BASE} €<span style={{ fontSize:15, fontWeight:400 }}>/pers/h</span></div>
-            </div>
-            <div style={{ textAlign:"right" }}>
-              <div style={{ color:"#ffe0a3", fontSize:14 }}>Soirée (après 20h)</div>
-              <div style={{ color:"#fff", fontWeight:600, fontSize:16 }}>{TARIF_BASE+TARIF_SOIREE} €/pers/h</div>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:10 }}>À propos</div>
-            <div style={{ fontSize:15, color:"#0d1a24", lineHeight:1.8, whiteSpace:"pre-line" }}>{sansEmoji(annonce.description)}</div>
-          </div>
-
-          {/* Équipements */}
-          <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>Équipements</div>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-              {Object.entries(annonce.equipements).filter(([,v])=>v).map(([k])=>{
-                const [,label] = EQUIPEMENTS_LABELS[k]||["✓",k];
-                return (
-                  <div key={k} style={{ display:"flex", alignItems:"center", gap:5, background:"#e9f1f7", borderRadius:3, padding:"5px 12px", fontSize:14, fontWeight:600, color:"#1f5f93" }}>
-                    {label}
-                  </div>
-                );
-              })}
-              {/* Équipements personnalisés (ex : parking) visibles au même titre que les autres */}
-              {(annonce.equipementsPerso||[]).filter(eq=>eq.actif).map(eq=>(
-                <div key={eq.id} style={{ display:"flex", alignItems:"center", gap:5, background:"#e9f1f7", borderRadius:3, padding:"5px 12px", fontSize:14, fontWeight:600, color:"#1f5f93" }}>
-                  {eq.label}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Règlement */}
-          <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>Règlement</div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-              {[["enfants","","Enfants 0-12 ans"],["naturisme","","Naturisme"],["burkini","","Burkini"],
-                ["evenements","","Événements"],["alcool","","Alcool"],["fumeur","","Fumeur"],
-                ["animaux","","Animaux"],["musique","","Musique"]].map(([k,emoji,label])=>(
-                <div key={k} style={{ display:"flex", alignItems:"center", gap:6, fontSize:14 }}>
-                  <span style={{ color:"#0d1a24", fontWeight:600 }}>{label}</span>
-                  <span style={{ marginLeft:"auto", color:annonce.reglement[k]?"#2f7fb8":"#b5382c", fontWeight:700, fontSize:16 }}>
-                    {annonce.reglement[k]?"✓":"✗"}
-                  </span>
-                </div>
-              ))}
-            </div>
-            {annonce.precisions && annonce.precisions.length > 0 && (
-              <div style={{ marginTop:12, background:"#f4f8fb", borderRadius:3, padding:"12px", border:"1px solid #d5dde3", maxHeight:240, overflowY:"auto" }}>
-                {annonce.precisions.map(p => (
-                  <div key={p.id} style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8, fontSize:14, color:"#0d1a24", lineHeight:1.5 }}>
-                    <span>{p.texte}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Dispositifs sécurité */}
-          <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:10 }}>Dispositifs de sécurité</div>
-            <div style={{ fontSize:14, color:"#4c5b66", marginBottom:8 }}>Conformité loi du 03/01/2003 :</div>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-              {[["barriere","","Barrière de protection"],["bache","","Bâche de sécurité"],
-                ["abri","","Abri de piscine"],["alarme","","Alarme de sécurité"]].map(([k,emoji,label])=>(
-                <div key={k} style={{ display:"flex", alignItems:"center", gap:5, padding:"5px 12px", borderRadius:3, fontSize:14, fontWeight:600, background:annonce.dispositifs[k]?"#e9f1f7":"#f5f5f5", color:annonce.dispositifs[k]?"#1f5f93":"#7f8b94", border:`1px solid ${annonce.dispositifs[k]?"#2f7fb8":"#dfe4e8"}` }}>
-                  {label} {annonce.dispositifs[k]&&"✓"}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {annonce.ouvert && (
-            <button style={btnP} onClick={() => { setMode("locataire"); setStep(1); }}>
-              Réserver maintenant
-            </button>
-          )}
-          <button style={btnS} onClick={() => setMode("accueil")}>← Retour</button>
-          <PiedDePageLegal origine="annonce" />
-        </div>
-      </div>
+      <PageAnnonce annonce={annonce} reserver={() => { setMode("locataire"); setStep(1); }} retour={() => setMode("accueil")} ouvrirPhoto={setPhotoPleinEcran} />
+      {photoPleinEcran !== null && annonce.photos[photoPleinEcran] && <FenetrePhoto photos={annonce.photos} index={photoPleinEcran} changer={setPhotoPleinEcran} />}
+      <div style={{ padding:"0 20px 40px" }}><PiedDePageLegal origine="annonce" /></div>
     </div>
   );
 
