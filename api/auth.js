@@ -10,7 +10,7 @@
 
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { signerSession, verifierSession, cookieSession, cookieEffacer, sessionDepuisRequete } from '../lib/session.js';
+import { signerSession, verifierSession, cookieSession, cookieEffacer, sessionActive, DUREE_LOCATAIRE } from '../lib/session.js';
 import { selectUn, upsert, supprimerUn } from '../lib/supabaseAdmin.js';
 import { envoyerEmailResend, envoyerSmsTwilio, prendreEssai, adresseIp, emailCode, nomSur } from '../lib/messagerie.js';
 
@@ -19,7 +19,7 @@ const SITE_URL = "https://mypiscineprivee.com";
 // Génère un jeton de vérification unique (48h) et envoie au client l'email
 // contenant le lien de validation. Utilise Resend (lib/messagerie.js).
 async function creerEtEnvoyerVerification(emailNorm, prenom) {
-  const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  const token = crypto.randomBytes(32).toString('hex');
   const expire = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
   await upsert('verification_email', { token, email: emailNorm, expire_le: expire, cree_le: new Date().toISOString() });
   const lien = `${SITE_URL}/?verifier=${encodeURIComponent(token)}`;
@@ -45,7 +45,7 @@ async function creerEtEnvoyerVerification(emailNorm, prenom) {
 const ADMIN_EMAIL = "admin@mapiscine.fr";
 const PROPRIO_EMAIL = "aurelie.briand@yahoo.fr";
 const SESSION_COURTE = 60 * 60 * 8;       // 8h (admin/proprio)
-const SESSION_LONGUE = 60 * 60 * 24 * 30; // 30 jours (locataire)
+const SESSION_LONGUE = DUREE_LOCATAIRE;   // 30 jours (locataire)
 
 // ─── Anti-bruteforce côté serveur ──────────────────────────────────────────
 // Persisté en base (table tentatives_connexion) : contrairement à un compteur
@@ -53,12 +53,23 @@ const SESSION_LONGUE = 60 * 60 * 24 * 30; // 30 jours (locataire)
 const MAX_TENTATIVES = 5;
 const DUREE_BLOCAGE_MS = 30 * 60 * 1000; // 30 minutes
 
+// Plafond horaire compté de façon atomique : des essais envoyés tous en même
+// temps ne peuvent pas passer entre les mailles du blocage ci-dessous.
+const MAX_CONNEXIONS_PAR_HEURE = 20;
+
+// Compare deux mots de passe en temps constant
+function memeTexte(a, b) {
+  const h = v => crypto.createHash('sha256').update(String(v)).digest();
+  return crypto.timingSafeEqual(h(a), h(b));
+}
+
 // Vérifie si l'identifiant est actuellement bloqué. Renvoie le nombre de
 // minutes restantes si bloqué, ou null si l'accès est autorisé.
 // Fail-open : si la table est absente ou en erreur, on n'empêche jamais une
 // connexion légitime — l'anti-bruteforce est une protection additionnelle,
 // pas un point de défaillance pour l'authentification elle-même.
 async function verifierBlocage(id) {
+  if (!(await prendreEssai('connexion', id, MAX_CONNEXIONS_PAR_HEURE))) return 60;
   try {
     const row = await selectUn('tentatives_connexion', 'id', id, 'compteur,bloque_jusqua');
     if (!row || !row.bloque_jusqua) return null;
@@ -146,7 +157,7 @@ export default async function handler(req, res) {
       const idTentative = `admin:${email || ''}`;
       const minutesRestantes = await verifierBlocage(idTentative);
       if (minutesRestantes) return res.status(429).json({ error: `Trop de tentatives. Réessayez dans ${minutesRestantes} min.` });
-      const ok = email === ADMIN_EMAIL && typeof motdepasse === 'string' && motdepasse.length === ADMIN_PASSWORD.length && motdepasse === ADMIN_PASSWORD;
+      const ok = email === ADMIN_EMAIL && typeof motdepasse === 'string' && memeTexte(motdepasse, ADMIN_PASSWORD);
       if (!ok) {
         await new Promise(r => setTimeout(r, 400));
         const { bloque } = await enregistrerEchec(idTentative);
@@ -166,7 +177,7 @@ export default async function handler(req, res) {
       const idTentative = `proprio:${email || ''}`;
       const minutesRestantes = await verifierBlocage(idTentative);
       if (minutesRestantes) return res.status(429).json({ error: `Trop de tentatives. Réessayez dans ${minutesRestantes} min.` });
-      const ok = email === PROPRIO_EMAIL && typeof motdepasse === 'string' && motdepasse.length === PROPRIO_PASSWORD.length && motdepasse === PROPRIO_PASSWORD;
+      const ok = email === PROPRIO_EMAIL && typeof motdepasse === 'string' && memeTexte(motdepasse, PROPRIO_PASSWORD);
       if (!ok) {
         await new Promise(r => setTimeout(r, 400));
         const { bloque } = await enregistrerEchec(idTentative);
@@ -365,7 +376,7 @@ export default async function handler(req, res) {
       const { email, data } = req.body;
       const emailNorm = (email || '').trim().toLowerCase();
       if (!emailNorm || !data) return res.status(400).json({ error: 'Champs requis manquants' });
-      const session = sessionDepuisRequete(req, ['locataire', 'proprio', 'admin'], SESSION_SECRET);
+      const session = await sessionActive(req, ['locataire', 'proprio', 'admin'], SESSION_SECRET);
       if (!session) return res.status(401).json({ error: 'Non authentifié' });
       if (session.role === 'locataire' && session.email !== emailNorm) return res.status(403).json({ error: 'Vous ne pouvez modifier que votre propre profil' });
       const { prenom, nom, telephone, adresse, codePostal, ville, reservations } = data;
@@ -377,7 +388,7 @@ export default async function handler(req, res) {
 
     // ── supprimer-mon-compte (RGPD) ──
     if (action === 'supprimer-mon-compte') {
-      const session = sessionDepuisRequete(req, ['locataire'], SESSION_SECRET);
+      const session = await sessionActive(req, ['locataire'], SESSION_SECRET);
       if (!session) return res.status(401).json({ error: 'Non authentifié' });
       await supprimerUn('comptes', 'email', session.email);
       await supprimerUn('comptes_auth', 'email', session.email);
@@ -395,7 +406,7 @@ export default async function handler(req, res) {
 
     // ── verifier-session (restaure l'état de connexion au chargement de l'app) ──
     if (action === 'verifier-session') {
-      const session = sessionDepuisRequete(req, ['admin', 'proprio', 'locataire'], SESSION_SECRET);
+      const session = await sessionActive(req, ['admin', 'proprio', 'locataire'], SESSION_SECRET);
       if (!session) return res.status(200).json({ role: null });
       if (session.role === 'locataire') {
         const profil = await selectUn('comptes', 'email', session.email, 'data');
@@ -407,6 +418,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Action inconnue' });
   } catch (e) {
     console.error(`Erreur auth/${action}:`, e);
-    return res.status(500).json({ error: e.message || 'Erreur serveur' });
+    return res.status(500).json({ error: 'Erreur serveur. Réessayez dans un instant.' });
   }
 }

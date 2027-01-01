@@ -7,7 +7,7 @@
 //   - code-promo : vérifie UN code saisi par le client.
 //   - compte-existe : indique si un email a déjà un compte (à l'inscription).
 
-import { sessionDepuisRequete } from '../lib/session.js';
+import { sessionActive } from '../lib/session.js';
 import { selectUn, selectTous } from '../lib/supabaseAdmin.js';
 import { lireCodePromo } from '../lib/reservationClient.js';
 import { prendreEssai, adresseIp } from '../lib/messagerie.js';
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
 
   try {
     if (action === 'charger') {
-      const session = sessionDepuisRequete(req, ['admin', 'proprio', 'locataire'], SESSION_SECRET);
+      const session = await sessionActive(req, ['admin', 'proprio', 'locataire'], SESSION_SECRET);
 
       if (session && session.role !== 'locataire') {
         const [resas, comptes, codes, notes] = await Promise.all([

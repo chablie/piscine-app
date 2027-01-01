@@ -13,6 +13,7 @@
 // pourrait déclencher des envois de SMS à répétition (et vider le crédit Twilio).
 
 import { selectPlusieurs, upsert } from '../lib/supabaseAdmin.js';
+import { couperLien } from '../lib/stripe.js';
 
 const SITE_URL = 'https://mypiscineprivee.com';
 
@@ -161,10 +162,7 @@ export default async function handler(req, res) {
     const DELAI_PAIEMENT_MINUTES = 30;
     // On cherche TOUTES les réservations acceptées, toutes dates confondues, pour
     // ne pas rater celles qui ont été acceptées un autre jour que la session.
-    // Appel direct car selectPlusieurs requiert un filtre de colonne.
-    const urlRes = `${process.env.SUPABASE_URL}/rest/v1/reservations?statut=eq.acceptee&select=ref,data`;
-    const repRes = await fetch(urlRes, { headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } });
-    const toutesRes = repRes.ok ? await repRes.json() : [];
+    const toutesRes = await selectPlusieurs('reservations', 'statut', 'acceptee', 'ref,data');
     let annulationsAuto = 0;
     for (const ligne of toutesRes) {
       const r = ligne.data;
@@ -178,6 +176,8 @@ export default async function handler(req, res) {
       if (!dateAcceptation) continue;
       const ecouleeMs = Date.now() - new Date(dateAcceptation).getTime();
       if (ecouleeMs < DELAI_PAIEMENT_MINUTES * 60 * 1000) continue;
+      // Vieilles demandes oubliées : pas d'email surprise des semaines plus tard
+      if (ecouleeMs > 7 * 24 * 3600 * 1000) continue;
       // Le délai est dépassé : on annule la réservation.
       const updated = {
         ...r,
@@ -190,6 +190,7 @@ export default async function handler(req, res) {
         ref: ligne.ref, data: updated, date: r.date, email: r.email,
         statut: 'annulee', updated_at: new Date().toISOString(),
       });
+      await couperLien(r.paiement?.lienId);
       // Email d'information au locataire
       try {
         await envoyerEmailDirect(r.email,

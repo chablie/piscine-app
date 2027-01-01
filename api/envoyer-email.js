@@ -4,7 +4,7 @@
 //     réservation en base et rédige lui-même le message (client ou propriétaire).
 //   - { destinataire, sujet, html } : email libre, propriétaire/admin UNIQUEMENT.
 
-import { sessionDepuisRequete } from '../lib/session.js';
+import { sessionDepuisRequete, sessionActive } from '../lib/session.js';
 import { selectUn } from '../lib/supabaseAdmin.js';
 import { envoyerEmailResend, envoyerSmsTwilio, construireNotification, prendreEssai } from '../lib/messagerie.js';
 
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const { type, ref, destinataire, sujet, html } = req.body || {};
   try {
     if (type) {
-      const session = sessionDepuisRequete(req, ['proprio', 'admin', 'locataire'], SESSION_SECRET);
+      const session = await sessionActive(req, ['proprio', 'admin', 'locataire'], SESSION_SECRET);
       if (!session) return res.status(401).json({ error: 'Non authentifié' });
       if (typeof ref !== 'string') return res.status(400).json({ error: 'Référence manquante' });
       const r = (await selectUn('reservations', 'ref', ref, 'data'))?.data;

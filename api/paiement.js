@@ -9,9 +9,10 @@
 //     session (propriétaire/admin uniquement) car c'est un mouvement d'argent réel.
 
 import { selectUn, upsert } from '../lib/supabaseAdmin.js';
-import { sessionDepuisRequete, signerSession } from '../lib/session.js';
+import { sessionActive, signerSession } from '../lib/session.js';
 import { calculerPenalite } from '../lib/tarifs.js';
 import { alerterRemboursementEchoue } from '../lib/messagerie.js';
+import { rembourserStripe, couperLien } from '../lib/stripe.js';
 
 const SITE_URL = "https://mypiscineprivee.com";
 
@@ -26,18 +27,6 @@ async function ecrireReservation(ref, data) {
     date: data.date, email: data.email, statut: data.statut || 'en_attente',
     updated_at: new Date().toISOString(),
   });
-}
-
-// Rembourse sur Stripe. `cle` empêche un double remboursement si la même demande
-// part deux fois (double clic, coupure réseau).
-async function rembourserStripe(paymentIntentId, montant, cle, headers) {
-  const rep = await fetch('https://api.stripe.com/v1/refunds', {
-    method: 'POST', headers: { ...headers, 'Idempotency-Key': cle },
-    body: new URLSearchParams({ payment_intent: paymentIntentId, amount: String(Math.round(montant * 100)) }),
-  });
-  const d = await rep.json();
-  if (!rep.ok) { console.error('Erreur Stripe (refund):', d); throw new Error(d.error?.message || 'Erreur Stripe (remboursement)'); }
-  return d.id;
 }
 
 // Note le remboursement en repartant de la réservation À JOUR : elle a pu
@@ -72,7 +61,7 @@ export default async function handler(req, res) {
     const SESSION_SECRET = process.env.SESSION_SECRET;
     if (!SESSION_SECRET) return res.status(500).json({ error: 'Configuration serveur manquante' });
     const roles = action === 'annuler' ? ['locataire'] : ['proprio', 'admin'];
-    const session = sessionDepuisRequete(req, roles, SESSION_SECRET);
+    const session = await sessionActive(req, roles, SESSION_SECRET);
     if (!session) return res.status(401).json({ error: 'Non authentifié' });
 
     const r = await lireReservation(ref);
@@ -123,12 +112,7 @@ export default async function handler(req, res) {
 
       // Le lien de paiement est coupé d'abord : personne ne doit pouvoir régler
       // une réservation annulée.
-      if (!pen.paye && r.paiement?.lienId) {
-        const rep = await fetch(`https://api.stripe.com/v1/payment_links/${encodeURIComponent(r.paiement.lienId)}`, {
-          method: 'POST', headers: stripeHeaders, body: new URLSearchParams({ active: 'false' }),
-        });
-        if (!rep.ok) console.error('Désactivation du lien échouée:', ref, rep.status);
-      }
+      if (!pen.paye) await couperLien(r.paiement?.lienId);
 
       let data = {
         ...r, statut: 'annulee', motifAnnulation: motif || 'Annulation à la demande du locataire', annulationParLocataire: true,
@@ -139,7 +123,7 @@ export default async function handler(req, res) {
       if (pen.rembourse > 0 && !r.paiement.rembourse) {
         try {
           if (!r.paiement.paymentIntentId) throw new Error('identifiant de paiement introuvable');
-          const refundId = await rembourserStripe(r.paiement.paymentIntentId, pen.rembourse, `annulation-${ref}`, stripeHeaders);
+          const refundId = await rembourserStripe(r.paiement.paymentIntentId, pen.rembourse, `annulation-${ref}`);
           data = await noterRemboursement(ref, data, pen.rembourse, refundId);
         } catch (e) {
           // L'annulation reste acquise au client : la propriétaire est prévenue
@@ -164,7 +148,7 @@ export default async function handler(req, res) {
       if (!montantDemande || montantDemande <= 0 || montantDemande > montantPaye + 0.01) {
         return res.status(400).json({ error: `Montant de remboursement invalide (entre 0,01 € et ${montantPaye} €).` });
       }
-      const refundId = await rembourserStripe(paymentIntentId, montantDemande, `remboursement-${ref}-${Math.round(montantDemande * 100)}`, stripeHeaders);
+      const refundId = await rembourserStripe(paymentIntentId, montantDemande, `remboursement-${ref}-${Math.round(montantDemande * 100)}`);
       await noterRemboursement(ref, r, montantDemande, refundId);
       return res.status(200).json({ ok: true, montantRembourse: montantDemande, refundId });
     }

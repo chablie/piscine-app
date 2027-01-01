@@ -7,6 +7,8 @@
 //   3. annule automatiquement les autres demandes ACCEPTÉES mais non payées
 //      qui chevauchent ce même créneau, et prévient leurs auteurs par email
 //   4. désactive le lien de paiement pour éviter un double règlement
+// Si la réservation n'est plus valable au moment du paiement (annulée, ou créneau
+// déjà réglé par un autre client), la somme est remboursée aussitôt.
 // L'app se met à jour toute seule grâce à l'abonnement temps réel Supabase.
 //
 // Utilise la clé service_role (via lib/supabaseAdmin) : depuis la sécurisation
@@ -15,6 +17,8 @@
 
 import crypto from 'crypto';
 import { selectUn, selectPlusieurs, upsert, rpc } from '../lib/supabaseAdmin.js';
+import { rembourserStripe, couperLien } from '../lib/stripe.js';
+import { alerterRemboursementEchoue, enveloppe, echapper } from '../lib/messagerie.js';
 
 const TAMPON = 0.5; // 30 minutes, doit rester cohérent avec le calcul côté client (src/App.jsx)
 
@@ -168,6 +172,26 @@ function emailCreneauPerdu(r) {
     </div>`;
 }
 
+// Paiement arrivé trop tard : tout est remboursé et le client est prévenu.
+// Renvoie true si le remboursement a abouti.
+async function rembourserPaiement(session, data) {
+  const montant = (session.amount_total || 0) / 100;
+  let refundId = null;
+  try {
+    if (!session.payment_intent) throw new Error('identifiant de paiement introuvable');
+    refundId = await rembourserStripe(session.payment_intent, montant, `rejet-${session.id}`);
+  } catch (e) {
+    console.error('Remboursement du paiement refusé échoué:', data.ref, e.message);
+    await alerterRemboursementEchoue({ ...data, montantRembourse: montant }).catch(err => console.error('Alerte non envoyée:', data.ref, err.message));
+  }
+  const somme = montant.toFixed(2).replace('.', ',') + ' €';
+  await envoyerEmailDirect(data.email, `Paiement remboursé — ${data.ref}`, enveloppe(`
+    <h2 style="font-weight:400; font-size:24px; line-height:1.25; color:#a8322a; margin-top:0;">Votre paiement est remboursé</h2>
+    <p style="color:#0d1a24; font-size:15px;">Bonjour ${echapper(data.prenom)}, nous avons reçu votre paiement de <strong>${somme}</strong> pour la réservation <strong>${echapper(data.ref)}</strong>, mais elle était déjà réglée ou n'était plus disponible.</p>
+    <p style="color:#0d1a24; font-size:15px;">La somme vous est rendue en totalité sur votre moyen de paiement. Le délai dépend de votre banque.</p>`));
+  return refundId;
+}
+
 // Lecture du corps brut (indispensable pour vérifier la signature Stripe)
 async function lireCorpsBrut(req) {
   const chunks = [];
@@ -195,7 +219,6 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
 
   const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
-  const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
   if (!STRIPE_WEBHOOK_SECRET) {
     return res.status(500).json({ error: 'Configuration serveur manquante (secret webhook)' });
   }
@@ -235,7 +258,29 @@ export default async function handler(req, res) {
 
     // Déjà traité (webhook potentiellement reçu plusieurs fois) : rien à refaire
     if (data.paiement?.statut === 'paye') {
+      // Deuxième règlement de la même réservation : il est rendu au client
+      if (data.paiement.sessionId && data.paiement.sessionId !== session.id) await rembourserPaiement(session, data);
       return res.status(200).json({ received: true, deja: true });
+    }
+
+    // Réservation annulée entre-temps, ou créneau déjà réglé par quelqu'un d'autre
+    const memeJour = await selectPlusieurs('reservations', 'date', data.date, 'ref,data');
+    const dejaPris = memeJour.some(a => a.ref !== ref && a.data.paiement?.statut === 'paye'
+      && !['annulee', 'refusee'].includes(a.data.statut) && seChevauchent(data, a.data));
+    if (data.statut !== 'acceptee' || dejaPris) {
+      const montantPaye = (session.amount_total || 0) / 100, maintenant = new Date().toISOString();
+      const refundId = await rembourserPaiement(session, data);
+      const rejetee = {
+        ...data, statut: data.statut === 'refusee' ? 'refusee' : 'annulee',
+        motifAnnulation: data.motifAnnulation || 'Créneau réglé par un autre client avant vous',
+        paiement: {
+          ...data.paiement, statut: 'paye', datePaiement: maintenant, montantPaye, sessionId: session.id, paymentIntentId: session.payment_intent,
+          ...(refundId ? { rembourse: true, montantRembourseStripe: montantPaye, dateRemboursement: maintenant, refundId } : { remboursementEchoue: true }),
+        },
+      };
+      await upsert('reservations', { ref, data: rejetee, date: data.date, email: data.email, statut: rejetee.statut, updated_at: maintenant });
+      await couperLien(session.payment_link);
+      return res.status(200).json({ received: true, rembourse: !!refundId });
     }
 
     data.paiement = {
@@ -274,8 +319,7 @@ export default async function handler(req, res) {
     // 2. Premier arrivé, premier payé : annuler les autres demandes acceptées
     //    mais non payées qui chevauchent ce même créneau, et prévenir leurs auteurs
     try {
-      const autresDuJour = await selectPlusieurs('reservations', 'date', data.date, 'ref,data');
-      for (const autre of autresDuJour) {
+      for (const autre of memeJour) {
         if (autre.ref === ref) continue;
         const ad = autre.data;
         if (ad.statut !== 'acceptee' || ad.paiement?.statut === 'paye') continue;
@@ -288,6 +332,7 @@ export default async function handler(req, res) {
           date: ad.date, email: ad.email, statut: 'annulee',
           updated_at: new Date().toISOString(),
         });
+        await couperLien(ad.paiement?.lienId);
         await envoyerEmailDirect(ad.email, `Créneau attribué à un autre client — ${autre.ref}`, emailCreneauPerdu(ad));
       }
     } catch (e) {
@@ -296,16 +341,7 @@ export default async function handler(req, res) {
     }
 
     // 3. Désactiver le lien de paiement (évite un double paiement)
-    if (session.payment_link && STRIPE_SECRET_KEY) {
-      await fetch(`https://api.stripe.com/v1/payment_links/${session.payment_link}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams({ active: 'false' }),
-      }).catch(e => console.error('Désactivation lien échouée:', e));
-    }
+    await couperLien(session.payment_link);
 
     // 4. Informations d'accès au client : SMS (immédiat) ET email (complet).
     //    Les deux canaux sont indépendants : si l'un échoue, l'autre passe quand même.

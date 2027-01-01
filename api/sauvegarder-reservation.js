@@ -9,7 +9,7 @@
 //     (acceptation, refus, annulation, remboursement...).
 // Sans session valide correspondant à ces règles, la requête est rejetée.
 
-import { sessionDepuisRequete } from '../lib/session.js';
+import { sessionActive } from '../lib/session.js';
 import { selectUn, upsert, insererSiAbsent, consommerCodePromo, rpc } from '../lib/supabaseAdmin.js';
 import { nouvelleDemande, completerParClient } from '../lib/reservationClient.js';
 
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   let { reservation } = req.body || {};
   if (!reservation || typeof reservation.ref !== 'string' || !reservation.ref) return res.status(400).json({ error: 'Réservation invalide' });
 
-  const session = sessionDepuisRequete(req, ['proprio', 'admin', 'locataire'], SESSION_SECRET);
+  const session = await sessionActive(req, ['proprio', 'admin', 'locataire'], SESSION_SECRET);
   if (!session) return res.status(401).json({ error: 'Non authentifié' });
 
   try {
