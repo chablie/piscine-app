@@ -178,7 +178,7 @@ const DELAI_MIN_RESERVATION = 0.75;
 // Les mots de passe ne sont plus ici : ils vivent uniquement dans les variables
 // d'environnement Vercel (ADMIN_PASSWORD / PROPRIO_PASSWORD) et sont vérifiés
 // côté serveur par /api/connexion-admin et /api/connexion-proprio.
-const ADMIN_EMAIL = "aurelie.briand@yahoo.fr";
+const ADMIN_EMAIL = "admin@mapiscine.fr"; // identifiant seulement, aucun email n'y est envoyé
 const PROPRIO_EMAIL = "aurelie.briand@yahoo.fr";
 const JOURS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -3681,7 +3681,7 @@ export default function App() {
               )}
               {modeMainenance && (
                 <span style={{ background:"#FF6B6B", color:"#fff", fontSize:11, borderRadius:20, padding:"3px 10px", fontWeight:700 }}>
-                  🔧 Site fermé : les visiteurs voient seulement le message de fermeture
+                  🔒 Site fermé : les visiteurs voient seulement le message de fermeture
                 </span>
               )}
               {mode !== "proprio" && (
@@ -3816,15 +3816,12 @@ export default function App() {
   if (modeMainenance && !adminConnecte && !proprioConnecte && !resetGestion && !pagesOuvertesEnMaintenance.includes(mode)) return (
     <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"32px 24px" }}>
       <div style={{ textAlign:"center", maxWidth:360 }}>
-        <div style={{ fontSize:64, marginBottom:16 }}>🔧</div>
+        <div style={{ fontSize:64, marginBottom:16 }}>🏊</div>
         <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:24, fontWeight:700, color:"#07a0f2", marginBottom:12 }}>
-          Maintenance en cours
+          My Piscine Privée
         </div>
         <div style={{ fontSize:15, color:"#6b7f8c", lineHeight:1.7, marginBottom:28, background:"#fff", borderRadius:14, padding:"16px 20px", boxShadow:"0 4px 20px rgba(0,0,0,.05)" }}>
           {messageMainenance}
-        </div>
-        <div style={{ fontSize:13, color:"#aaa" }}>
-          Merci de votre patience 🙏
         </div>
         {/* Plus de lien visible pour le propriétaire : l'accès se fait par
             l'URL secrète (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui
@@ -5061,7 +5058,7 @@ export default function App() {
         <div style={{ padding: "16px 16px 32px" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 14 }}>
             <button style={ongletStyle("annonce")} onClick={() => setOngletPropri("annonce")}>📝 Annonce</button>
-            {adminConnecte && <button style={ongletStyle("maintenance")} onClick={() => setOngletPropri("maintenance")}>🔧 Maintenance</button>}
+            {adminConnecte && <button style={ongletStyle("maintenance")} onClick={() => setOngletPropri("maintenance")}>🔒 Fermeture</button>}
             <button style={ongletStyle("dispo")} onClick={() => setOngletPropri("dispo")}>🗓 Dispos</button>
             <button style={ongletStyle("extras")} onClick={() => setOngletPropri("extras")}>🎁 Extras</button>
             <button style={ongletStyle("inventaire")} onClick={() => setOngletPropri("inventaire")}>🛋️ État des lieux</button>
@@ -5073,19 +5070,19 @@ export default function App() {
 
           {ongletPropri === "maintenance" && adminConnecte && (
             <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", marginBottom:6, fontWeight:700 }}>🔧 Gestion de la maintenance</div>
+              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", marginBottom:6, fontWeight:700 }}>🔒 Fermeture du site</div>
               <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:18, lineHeight:1.5 }}>
-                Activez le mode maintenance pour afficher un message aux locataires pendant une intervention. Vous gardez l'accès à l'espace propriétaire.
+                Quand le site est fermé, les visiteurs voient seulement votre message. Vous gardez l'accès à votre espace.
               </div>
 
               {/* Toggle maintenance */}
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background: modeMainenance ? "#fff3f3" : "#e8f6fe", borderRadius:12, padding:"16px", border:`2px solid ${modeMainenance?"#FF6B6B":"#39b8f5"}`, marginBottom:16 }}>
                 <div>
                   <div style={{ fontWeight:700, fontSize:15, color: modeMainenance?"#c0302a":"#07a0f2" }}>
-                    {modeMainenance ? "🔴 Mode maintenance ACTIF" : "🟢 Application opérationnelle"}
+                    {modeMainenance ? "🔴 Site fermé" : "🟢 Site ouvert"}
                   </div>
                   <div style={{ fontSize:12, color:"#6b7f8c", marginTop:3 }}>
-                    {modeMainenance ? "Les locataires voient la page de maintenance" : "Les locataires accèdent normalement à l'appli"}
+                    {modeMainenance ? "Les visiteurs voient seulement le message" : "Les visiteurs accèdent normalement au site"}
                   </div>
                 </div>
                 <div onClick={() => setModeMaintenance(m => !m)}
@@ -5105,10 +5102,9 @@ export default function App() {
               <div style={{ background:"#f8f9fa", borderRadius:12, padding:"16px", border:"1px solid #e0d4c0" }}>
                 <div style={{ fontSize:12, fontWeight:700, color:"#6b7f8c", marginBottom:10, textTransform:"uppercase", letterSpacing:.5 }}>Aperçu — Ce que voient les locataires</div>
                 <div style={{ textAlign:"center", padding:"16px 12px" }}>
-                  <div style={{ fontSize:40, marginBottom:8 }}>🔧</div>
-                  <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Maintenance en cours</div>
+                  <div style={{ fontSize:40, marginBottom:8 }}>🏊</div>
+                  <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>My Piscine Privée</div>
                   <div style={{ fontSize:13, color:"#6b7f8c", lineHeight:1.6, background:"#fff", borderRadius:10, padding:"12px 14px" }}>{messageMainenance}</div>
-                  <div style={{ fontSize:11, color:"#aaa", marginTop:10 }}>Merci de votre patience 🙏</div>
                 </div>
               </div>
 
