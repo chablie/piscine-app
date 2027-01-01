@@ -2380,8 +2380,13 @@ export default function App() {
   useEffect(() => {
     const gererHashSecret = () => {
       const h = window.location.hash;
-      if (h === HASH_ACCES_PROPRIO) setMode(proprioConnecte || adminConnecte ? "proprio" : "loginProprio");
-      else if (h === HASH_ACCES_ADMIN) setMode(adminConnecte ? "proprio" : "loginAdmin");
+      if (h !== HASH_ACCES_PROPRIO && h !== HASH_ACCES_ADMIN) return;
+      if (adminConnecte || (proprioConnecte && h === HASH_ACCES_PROPRIO)) {
+        setMode("proprio");
+        // Une fois entré, on retire le hash : sinon « Accueil », la déconnexion
+        // et l'actualisation ramèneraient toujours à l'espace de gestion.
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } else setMode(h === HASH_ACCES_ADMIN ? "loginAdmin" : "loginProprio");
     };
     gererHashSecret();
     window.addEventListener("hashchange", gererHashSecret);
@@ -2554,14 +2559,17 @@ export default function App() {
         });
         if (repSession.ok && !annule) {
           const s = await repSession.json();
+          // L'espace de gestion se rouvre après une actualisation (F5), mais pas
+          // quand on tape l'adresse du site : on arrive alors sur le site général.
+          const adresseTapee = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
           const modeSauve = sessionStorage.getItem('sp_mode');
           const ongletSauve = sessionStorage.getItem('sp_onglet_proprio');
           if (s.role === 'admin') {
             setAdminConnecte(true);
-            if (modeSauve === 'proprio') { setMode('proprio'); if (ongletSauve) setOngletPropri(ongletSauve); }
+            if (modeSauve === 'proprio' && !adresseTapee) { setMode('proprio'); if (ongletSauve) setOngletPropri(ongletSauve); }
           } else if (s.role === 'proprio') {
             setProprioConnecte(true);
-            if (modeSauve === 'proprio') { setMode('proprio'); if (ongletSauve) setOngletPropri(ongletSauve); }
+            if (modeSauve === 'proprio' && !adresseTapee) { setMode('proprio'); if (ongletSauve) setOngletPropri(ongletSauve); }
           } else if (s.role === 'locataire' && s.email) {
             setComptes(prev => ({ ...prev, [s.email]: s.compte }));
             setCompteConnecte(s.email);
@@ -3673,8 +3681,13 @@ export default function App() {
               )}
               {modeMainenance && (
                 <span style={{ background:"#FF6B6B", color:"#fff", fontSize:11, borderRadius:20, padding:"3px 10px", fontWeight:700 }}>
-                  🔧 Maintenance ON
+                  🔧 Site fermé : les visiteurs voient seulement le message de fermeture
                 </span>
+              )}
+              {mode !== "proprio" && (
+                <button onClick={() => setMode("proprio")} style={{ background:"#fff", color:"#07a0f2", border:"none", fontSize:11, borderRadius:20, padding:"4px 12px", fontWeight:700, cursor:"pointer" }}>
+                  ← Retour à mon espace
+                </button>
               )}
             </div>
           )}
