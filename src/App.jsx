@@ -21,7 +21,7 @@ import {
   envoyerSmsInvitationPaiement, notifier,
 } from "./emails.js";
 import {
-  TARIF_BASE, TARIF_SOIREE, PAS, MIN_SLOTS, FORMULES_GROUPE,
+  TARIF_BASE, TARIF_SOIREE, PAS, HEURE, MIN_SLOTS, FORMULES_GROUPE,
   extrasProposes, calculerMontants, calculerPenalite, montantEncaisse,
 } from "../lib/tarifs.js";
 
@@ -1620,11 +1620,12 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
 
 // ─── Sélecteur horaire par cases cliquables ──────────────────────────────────
 // Le client choisit son heure d'arrivée (1 heure est alors retenue d'office),
-// puis allonge ou raccourcit la durée, sans jamais descendre sous 1 heure.
+// puis ajoute des heures entières. Les 30 min de nettoyage entre deux clients
+// (TAMPON) bloquent donc l'heure qui suit : 9h-10h réservé, la suite est à 11h.
 function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onToggle }) {
   const statuts = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
-  // Nombre de demi-heures libres à la suite à partir de h
-  const libresDepuis = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return n; };
+  // Demi-heures libres à la suite à partir de h, arrondies à des heures entières
+  const libresDepuis = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return n - n % HEURE; };
   const choisir = (h, n) => onToggle(Array.from({ length: n }, (_, i) => h + i * PAS));
   const arrivee = creneaux.length ? Math.min(...creneaux) : null;
   const duree = creneaux.length;
@@ -1634,10 +1635,10 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
   return (
     <div>
       <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
-        Choisissez votre heure d'arrivée. La réservation dure <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
+        Choisissez votre heure d'arrivée. Les réservations se font par heure entière, <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
       </div>
       <div role="group" aria-label="Heure d'arrivée" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8 }}>
-        {ALL_SLOTS.slice(0, 1 - MIN_SLOTS).map(h => {
+        {ALL_HOURS.map(h => {
           const possible = libresDepuis(h) >= MIN_SLOTS;
           const sel = h === arrivee;
           return (
@@ -1657,9 +1658,9 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
             <button type="button" onClick={() => onToggle([])} style={{ background: "none", border: "none", padding: "4px 0", color: "#1f5f93", fontSize: 15, fontFamily: "inherit", textDecoration: "underline", cursor: "pointer" }}>Changer d'heure</button>
           </div>
           <div role="group" aria-label="Durée" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button type="button" aria-label="Raccourcir de 30 minutes" disabled={duree <= MIN_SLOTS} onClick={() => choisir(arrivee, duree - 1)} style={rond(duree <= MIN_SLOTS)}>−</button>
+            <button type="button" aria-label="Enlever 1 heure" disabled={duree <= MIN_SLOTS} onClick={() => choisir(arrivee, duree - HEURE)} style={rond(duree <= MIN_SLOTS)}>−</button>
             <span aria-live="polite" style={{ minWidth: 52, textAlign: "center", fontFamily: TITRE, fontSize: 24 }}>{formatDuree(duree)}</span>
-            <button type="button" aria-label="Allonger de 30 minutes" disabled={duree >= dureeMax} onClick={() => choisir(arrivee, duree + 1)} style={rond(duree >= dureeMax)}>+</button>
+            <button type="button" aria-label="Ajouter 1 heure" disabled={duree >= dureeMax} onClick={() => choisir(arrivee, duree + HEURE)} style={rond(duree >= dureeMax)}>+</button>
           </div>
         </div>
       )}
