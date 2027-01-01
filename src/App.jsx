@@ -1619,50 +1619,46 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
 }
 
 // ─── Sélecteur horaire par cases cliquables ──────────────────────────────────
-// Le client choisit son heure d'arrivée (1 heure est alors retenue d'office),
-// puis ajoute des heures entières. Les 30 min de nettoyage entre deux clients
+// Le client choisit une heure de début, puis une heure de fin, par heures
+// entières (1 heure retenue d'office). Les 30 min de nettoyage entre deux clients
 // (TAMPON) bloquent donc l'heure qui suit : 9h-10h réservé, la suite est à 11h.
 function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onToggle }) {
   const statuts = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
-  // Demi-heures libres à la suite à partir de h, arrondies à des heures entières
-  const libresDepuis = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return n - n % HEURE; };
-  const choisir = (h, n) => onToggle(Array.from({ length: n }, (_, i) => h + i * PAS));
-  const arrivee = creneaux.length ? Math.min(...creneaux) : null;
-  const duree = creneaux.length;
-  const dureeMax = arrivee === null ? 0 : libresDepuis(arrivee);
-  const rond = inactif => ({ width: 44, height: 44, borderRadius: "50%", border: "1px solid #1f5f93", background: "#fff", color: "#1f5f93", fontSize: 22, lineHeight: 1, cursor: inactif ? "not-allowed" : "pointer", opacity: inactif ? .35 : 1 });
+  // Heures entières libres à la suite à partir de h
+  const heuresLibres = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return Math.floor(n / HEURE); };
+  const debut = creneaux.length ? Math.min(...creneaux) : null;
+  const fin = debut === null ? null : debut + creneaux.length * PAS;
+  const choisir = (de, a) => onToggle(Array.from({ length: (a - de) * HEURE }, (_, i) => de + i * PAS));
+  const titre = { margin: "18px 0 10px", fontSize: 17, fontWeight: 600 };
+  const grille = { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8 };
+  const bouton = (h, possible, sel, agir) => (
+    <button key={h} type="button" disabled={!possible} aria-pressed={sel} onClick={agir}
+      style={{ minHeight: 46, padding: "6px 2px", borderRadius: 3, fontSize: 16, fontWeight: 600, fontFamily: "inherit", border: possible ? "1px solid #1f5f93" : "1px solid transparent", background: sel ? "#1f5f93" : possible ? "#fff" : "#f0f0f0", color: sel ? "#fff" : possible ? "#1f5f93" : "#6b7780", textDecoration: possible ? "none" : "line-through", cursor: possible ? "pointer" : "not-allowed" }}>
+      {padH(h)}
+    </button>
+  );
 
   return (
     <div>
-      <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
-        Choisissez votre heure d'arrivée. Les réservations se font par heure entière, <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
+      <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.5 }}>
+        Les réservations se font par heure entière, <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
       </div>
-      <div role="group" aria-label="Heure d'arrivée" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8 }}>
-        {ALL_HOURS.map(h => {
-          const possible = libresDepuis(h) >= MIN_SLOTS;
-          const sel = h === arrivee;
-          return (
-            <button key={h} type="button" disabled={!possible} aria-pressed={sel}
-              onClick={() => choisir(h, Math.min(Math.max(duree, MIN_SLOTS), libresDepuis(h)))}
-              style={{ minHeight: 46, padding: "6px 2px", borderRadius: 3, fontSize: 16, fontWeight: 600, fontFamily: "inherit", border: possible ? "1px solid #1f5f93" : "1px solid transparent", background: sel ? "#1f5f93" : possible ? "#fff" : "#f0f0f0", color: sel ? "#fff" : possible ? "#1f5f93" : "#6b7780", textDecoration: possible ? "none" : "line-through", cursor: possible ? "pointer" : "not-allowed" }}>
-              {padH(h)}
-            </button>
-          );
-        })}
+      <h3 style={titre}>Heure de début</h3>
+      <div role="group" aria-label="Heure de début" style={grille}>
+        {ALL_HOURS.map(h => bouton(h, heuresLibres(h) > 0, h === debut, () => choisir(h, h + 1)))}
       </div>
       <div style={{ fontSize: 14, color: "#4c5b66", marginTop: 10 }}>Les heures barrées ne sont pas disponibles. À partir de 20 h, + {TARIF_SOIREE} € par adulte et par heure.</div>
-      {arrivee !== null && (
-        <div style={{ marginTop: 18, background: "#e9f1f7", borderRadius: 3, padding: "14px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px 24px" }}>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 17 }}>De {padH(arrivee)} à {padH(arrivee + duree * PAS)}</div>
-            <button type="button" onClick={() => onToggle([])} style={{ background: "none", border: "none", padding: "4px 0", color: "#1f5f93", fontSize: 15, fontFamily: "inherit", textDecoration: "underline", cursor: "pointer" }}>Changer d'heure</button>
+      {debut !== null && (
+        <>
+          <h3 style={titre}>Heure de fin</h3>
+          <div role="group" aria-label="Heure de fin" style={grille}>
+            {Array.from({ length: heuresLibres(debut) }, (_, i) => debut + i + 1).map(h => bouton(h, true, h === fin, () => choisir(debut, h)))}
           </div>
-          <div role="group" aria-label="Durée" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button type="button" aria-label="Enlever 1 heure" disabled={duree <= MIN_SLOTS} onClick={() => choisir(arrivee, duree - HEURE)} style={rond(duree <= MIN_SLOTS)}>−</button>
-            <span aria-live="polite" style={{ minWidth: 52, textAlign: "center", fontFamily: TITRE, fontSize: 24 }}>{formatDuree(duree)}</span>
-            <button type="button" aria-label="Ajouter 1 heure" disabled={duree >= dureeMax} onClick={() => choisir(arrivee, duree + HEURE)} style={rond(duree >= dureeMax)}>+</button>
+          <div aria-live="polite" style={{ marginTop: 18, background: "#e9f1f7", borderRadius: 3, padding: "12px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "4px 24px" }}>
+            <div style={{ fontWeight: 700, fontSize: 17 }}>De {padH(debut)} à {padH(fin)}, soit {formatDuree(creneaux.length)}</div>
+            <button type="button" onClick={() => onToggle([])} style={{ background: "none", border: "none", padding: "8px 0", color: "#1f5f93", fontSize: 15, fontFamily: "inherit", textDecoration: "underline", cursor: "pointer" }}>Effacer</button>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
