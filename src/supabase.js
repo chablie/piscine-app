@@ -42,27 +42,10 @@ export async function sauvegarderAnnonce(annonceData) {
 // ═══════════════════════════════════════════════════════════════════════
 export async function chargerDisponibilites() {
   const { data, error } = await supabase.from('disponibilites').select('date, plages');
-  if (error) { console.error('chargerDisponibilites', error); return {}; }
+  if (error) { console.error('chargerDisponibilites', error); return null; }
   const result = {};
   (data || []).forEach(row => { result[row.date] = row.plages; });
   return result;
-}
-
-export async function sauvegarderDisponibilites(disponibilitesObj) {
-  // disponibilitesObj : { "2026-06-20": [{debut, fin}], ... }
-  const { data: existantes } = await supabase.from('disponibilites').select('date');
-  const datesEnBase = (existantes || []).map(r => r.date);
-  const datesActuelles = Object.keys(disponibilitesObj);
-  const datesASupprimer = datesEnBase.filter(d => !datesActuelles.includes(d));
-
-  let ok = true;
-  for (const date of datesASupprimer) {
-    ok = (await proprioAction('disponibilites', 'delete', { cle: 'date', cleValeur: date })) && ok;
-  }
-  for (const [date, plages] of Object.entries(disponibilitesObj)) {
-    ok = (await proprioAction('disponibilites', 'upsert', { ligne: { date, plages, updated_at: new Date().toISOString() } })) && ok;
-  }
-  return ok;
 }
 
 export async function supprimerDateDisponibilite(date) {
@@ -179,7 +162,7 @@ export async function sauvegarderCompte(email, compteData) {
 // ═══════════════════════════════════════════════════════════════════════
 export async function chargerInventaire() {
   const { data, error } = await supabase.from('inventaire').select('item, photos');
-  if (error) { console.error('chargerInventaire', error); return {}; }
+  if (error) { console.error('chargerInventaire', error); return null; }
   const result = {};
   (data || []).forEach(row => { result[row.item] = row.photos; });
   return result;
@@ -212,8 +195,7 @@ export async function sauvegarderElementsEdl(liste) {
 export async function chargerExtras() {
   const { data, error } = await supabase.from('extras').select('id, data');
   if (error) { console.error('chargerExtras', error); return null; }
-  if (!data || data.length === 0) return null;
-  return data.map(row => row.data);
+  return (data || []).map(row => row.data);
 }
 
 export async function sauvegarderExtras(extrasArray) {

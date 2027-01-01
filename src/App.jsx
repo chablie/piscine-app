@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
   chargerAnnonce, sauvegarderAnnonce,
-  chargerDisponibilites, sauvegarderDisponibilites, sauvegarderDisponibilitesPartiel, supprimerDateDisponibilite,
+  chargerDisponibilites, sauvegarderDisponibilitesPartiel, supprimerDateDisponibilite,
   chargerDonnees, sauvegarderReservation, verifierCodePromo, compteExiste,
   sauvegarderCompte,
   chargerInventaire, sauvegarderInventaireItem, supprimerInventaireItem,
@@ -2782,33 +2782,25 @@ export default function App() {
         ]);
         if (annule) return;
 
+        // Une lecture ratée ne doit JAMAIS être remplacée par les valeurs d'origine :
+        // elles écraseraient l'annonce et rouvriraient un site fermé.
+        if (!annonceData || !dispoData || !inventaireData || !elementsData || !extrasData || !configData) throw new Error("lecture incomplète");
+
         setBanqueImages(banqueImagesData || []);
-
-        if (annonceData) setAnnonce(annonceData);
-        else { await sauvegarderAnnonce(ANNONCE_DEFAUT); } // première initialisation
-
-        if (dispoData && Object.keys(dispoData).length > 0) setDisponibilites(dispoData);
-        else {
-          // Première fois : on initialise Supabase avec les 90 jours par défaut déjà en mémoire
-          await sauvegarderDisponibilites(disponibilites);
-        }
+        setAnnonce(annonceData);
+        setDisponibilites(dispoData);
 
         appliquerDonnees(donnees);
-        setInventaire(inventaireData || {});
+        setInventaire(inventaireData);
 
-        if (elementsData) setElementsEdl(elementsData);
-        else { await sauvegarderElementsEdl(MOBILIER); }
+        setElementsEdl(elementsData);
 
         // Affichage complété par les extras d'origine manquants (aucune écriture en
         // base ici : ce chargement tourne pour n'importe quel visiteur).
         setExtras(extrasProposes(extrasData));
 
-        if (configData) {
-          setModeMaintenance(configData.mode_maintenance || false);
-          setMessageMaintenance(configData.message_maintenance || messageMainenance);
-        } else {
-          await sauvegarderConfig(false, messageMainenance);
-        }
+        setModeMaintenance(configData.mode_maintenance || false);
+        setMessageMaintenance(configData.message_maintenance || messageMainenance);
       } catch (e) {
         console.error("Erreur de chargement Supabase:", e);
         if (!annule) setErreurChargement(true);
@@ -2904,31 +2896,23 @@ export default function App() {
       });
   }, [disponibilites, chargementInitial, proprioConnecte, adminConnecte]);
 
+  // Rien n'est écrit au chargement de la page ni par un visiteur : seulement ce
+  // que la propriétaire ou l'administrateur vient de modifier.
+  const dejaEnregistre = useRef(null);
   useEffect(() => {
-    if (chargementInitial) return;
-    // On sauvegarde chaque élément d'inventaire individuellement
+    if (chargementInitial || erreurChargement) return;
+    const avant = dejaEnregistre.current;
+    dejaEnregistre.current = { inventaire, elementsEdl, extras, modeMainenance, messageMainenance };
+    if (!avant || (!proprioConnecte && !adminConnecte)) return;
     Object.entries(inventaire).forEach(([item, photos]) => {
-      sauvegarderInventaireItem(item, photos);
+      if (avant.inventaire[item] !== photos) sauvegarderInventaireItem(item, photos);
     });
-  }, [inventaire, chargementInitial]);
-
-  useEffect(() => {
-    if (chargementInitial) return;
-    sauvegarderElementsEdl(elementsEdl);
-  }, [elementsEdl, chargementInitial]);
-
-  useEffect(() => {
-    if (chargementInitial) return;
-    if (!proprioConnecte && !adminConnecte) return; // un visiteur anonyme ne peut/doit jamais tenter cette écriture
-    sauvegarderExtras(extras).then(({ ok, error }) => {
+    if (avant.elementsEdl !== elementsEdl) sauvegarderElementsEdl(elementsEdl);
+    if (avant.extras !== extras) sauvegarderExtras(extras).then(({ ok, error }) => {
       if (!ok) alert(`⚠️ Erreur lors de l'enregistrement des extras : ${error || "cause inconnue"}. Reconnecte-toi si besoin (Se déconnecter, puis reconnexion).`);
     });
-  }, [extras, chargementInitial, proprioConnecte, adminConnecte]);
-
-  useEffect(() => {
-    if (chargementInitial) return;
-    sauvegarderConfig(modeMainenance, messageMainenance);
-  }, [modeMainenance, messageMainenance, chargementInitial]);
+    if (avant.modeMainenance !== modeMainenance || avant.messageMainenance !== messageMainenance) sauvegarderConfig(modeMainenance, messageMainenance);
+  }, [inventaire, elementsEdl, extras, modeMainenance, messageMainenance, chargementInitial, erreurChargement, proprioConnecte, adminConnecte]);
 
   // ── Session locataire ──
   const [compteConnecte, setCompteConnecte] = useState(null); // email
