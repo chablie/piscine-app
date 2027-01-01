@@ -1620,13 +1620,7 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
 
 // ─── Sélecteur horaire par cases cliquables ──────────────────────────────────
 function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onToggle }) {
-  const demi = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
-  // Une case = 1 heure entière : libre seulement si ses deux demi-heures le sont
-  const statuts = useMemo(() => Object.fromEntries(ALL_HOURS.map(h => {
-    const s = [demi[h], demi[h + PAS]];
-    return [h, s.every(x => x === "libre") ? "libre" : ["reserve", "tampon", "passe"].find(x => s.includes(x)) || "ferme"];
-  })), [demi]);
-  const debut = Math.min(...creneaux), derniere = Math.max(...creneaux) + PAS - 1; // première et dernière heures choisies
+  const statuts = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
 
   function toggleHeure(h) {
     const st = statuts[h];
@@ -1634,12 +1628,24 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
     let next;
     if (creneaux.includes(h)) {
       // Désélectionner : on peut uniquement enlever une extrémité
-      if (h !== debut && h !== derniere) return; // impossible de désélectionner au milieu
-      next = creneaux.filter(c => Math.floor(c) !== h);
+      const min = Math.min(...creneaux), max = Math.max(...creneaux);
+      if (h !== min && h !== max) return; // impossible de désélectionner au milieu
+      next = creneaux.filter(c => c !== h);
     } else {
       // Sélectionner : doit être adjacent au bloc existant ou bloc vide
-      if (creneaux.length > 0 && h !== debut - 1 && h !== derniere + 1) return;
-      next = [...creneaux, h, h + PAS].sort((a,b)=>a-b);
+      if (creneaux.length === 0) {
+        next = [h];
+      } else {
+        const min = Math.min(...creneaux), max = Math.max(...creneaux);
+        if (h === min - PAS || h === max + PAS) next = [...creneaux, h].sort((a,b)=>a-b);
+        else return; // non adjacent
+      }
+    }
+    // Vérifier les tampons vis-à-vis des autres réservations
+    if (next.length > 0) {
+      const allStatuts = statutHeures(disponibilites, reservations, date);
+      const newMin = Math.min(...next), newMax = Math.max(...next);
+      if (allStatuts[newMin - PAS] === "reserve" || allStatuts[newMax + PAS] === "reserve") return;
     }
     onToggle(next);
   }
@@ -1650,18 +1656,18 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
   return (
     <div>
       <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 10, lineHeight: 1.5 }}>
-        Chaque bouton représente un bloc de <strong style={{color:"#1f5f93"}}>1 heure</strong> (ex. « 07:00→08:00 »). Sélectionnez-en plusieurs à la suite pour allonger votre session.<br/>
+        Chaque bouton représente un bloc de <strong style={{color:"#1f5f93"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#1f5f93"}}>1 heure</strong> (2 blocs).<br/>
         <span style={{ fontSize: 14 }}>Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 6 }}>
-        {ALL_HOURS.map(h => {
+        {ALL_SLOTS.map(h => {
           const st = statuts[h];
           const sel = creneaux.includes(h);
-          const isMin = sel && h === debut;
-          const isMax = sel && h === derniere;
+          const isMin = sel && h === Math.min(...creneaux);
+          const isMax = sel && h === Math.max(...creneaux);
           const cliquable = st === "libre";
           // Adjacent au bloc = peut être sélectionné
-          const adjacent = creneaux.length > 0 && (h === debut - 1 || h === derniere + 1);
+          const adjacent = creneaux.length > 0 && (h === Math.min(...creneaux) - PAS || h === Math.max(...creneaux) + PAS);
 
           let bg, color, border;
           if (sel) { bg = "#1f5f93"; color = "#fff"; border = "1px solid #1f5f93"; }
@@ -1678,10 +1684,10 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
                 transition: "all .15s",
                 position: "relative",
               }}>
-              {padH(h)}<span style={{ fontWeight: 400, opacity: 1 }}>→{padH(h + 1)}</span>
+              {padH(h)}<span style={{ fontWeight: 400, opacity: 1 }}>→{padH(h + PAS)}</span>
               <br />
               <span style={{ fontSize: 14, fontWeight: 400 }}>
-                {sel ? (isMin && isMax ? "✓ 1 heure" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
+                {sel ? (isMin && isMax ? "✓ 30 min" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
                  st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "passe" ? "Passé" : st === "ferme" ? "Fermé" : "Libre"}
               </span>
               {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 14, color: "#8a5d10", marginTop: 1 }}>+1€/h </div>}
@@ -1696,6 +1702,11 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
           </div>
           <div style={{ fontWeight: 700, fontSize: 15 }}>{formatDuree(creneaux.length)} sélectionnée{creneaux.length > 2 ? "s" : ""}</div>
           <button onClick={() => onToggle([])} style={{ background: "rgba(255,255,255,.25)", border: "none", color: "#fff", borderRadius: 3, padding: "4px 10px", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>Effacer</button>
+        </div>
+      )}
+      {creneaux.length === 1 && (
+        <div style={{ marginTop: 8, background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "8px 12px", fontSize: 14, color: "#77500f", fontWeight: 600 }}>
+          Réservation minimum : 1 heure. Ajoutez au moins un créneau de 30 minutes.
         </div>
       )}
       {/* Légende */}
