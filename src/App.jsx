@@ -379,10 +379,9 @@ function imprimerFactureA4(r, extras) {
     </div>
     <div class="merci">Merci de votre confiance — My Piscine Privée 🏊</div>
     <div class="noprint" style="text-align:center;margin-top:24px">
-      <button onclick="window.print()" style="padding:10px 24px;border:none;border-radius:8px;background:#1f5f93;color:#fff;font-size:14px;font-weight:700;cursor:pointer">🖨️ Imprimer / Enregistrer en PDF</button>
+      <button id="imprimer" style="padding:10px 24px;border:none;border-radius:8px;background:#1f5f93;color:#fff;font-size:14px;font-weight:700;cursor:pointer">🖨️ Imprimer / Enregistrer en PDF</button>
     </div>
   </div>
-  <script>window.addEventListener("load",function(){setTimeout(function(){window.print();},300);});</script>
   </body></html>`;
 
   const w = window.open("", "_blank");
@@ -390,6 +389,8 @@ function imprimerFactureA4(r, extras) {
   w.document.open();
   w.document.write(html);
   w.document.close();
+  w.document.getElementById("imprimer").onclick = () => w.print();
+  setTimeout(() => w.print(), 300);
 }
 
 // L'état des lieux de sortie n'a de sens qu'en toute fin de session : on
@@ -681,13 +682,15 @@ const MEDIATEUR_ADRESSE = "";   // ex : "14 rue Saint Jean, 75017 Paris"
 const MEDIATEUR_SITE = "";      // ex : "https://www.cm2c.net"
 
 // Conservés pour compatibilité avec le reste du code
+// À changer à la main quand l'un des textes ci-dessous est modifié
+const TEXTES_LEGAUX_MAJ = "01/01/2027";
 const RESPONSABLE_TRAITEMENT = SOCIETE_NOM;
 const ADRESSE_RESPONSABLE = SOCIETE_ADRESSE;
 const EMAIL_CONTACT_RGPD = EMAIL_CONTACT;
 
 const MENTIONS_LEGALES = `MENTIONS LÉGALES
 
-Dernière mise à jour : ${new Date().toLocaleDateString("fr-FR")}
+Dernière mise à jour : ${TEXTES_LEGAUX_MAJ}
 
 1. ÉDITEUR DU SITE
 
@@ -726,7 +729,7 @@ Pour toute question, réclamation ou signalement relatif au site : ${EMAIL_CONTA
 
 const POLITIQUE_CONFIDENTIALITE = `POLITIQUE DE CONFIDENTIALITÉ
 
-Dernière mise à jour : ${new Date().toLocaleDateString("fr-FR")}
+Dernière mise à jour : ${TEXTES_LEGAUX_MAJ}
 
 1. RESPONSABLE DU TRAITEMENT
 
@@ -777,12 +780,12 @@ Elles sont accessibles au responsable du traitement, et transmises aux sous-trai
 • Supabase — hébergement de la base de données (Union européenne)
 • Vercel Inc. — hébergement du site (États-Unis, encadré par les clauses contractuelles types de la Commission européenne et le Data Privacy Framework)
 • Stripe Payments Europe Ltd. — traitement des paiements (Irlande)
-• Resend — acheminement des emails transactionnels
+• Resend — acheminement des emails transactionnels (États-Unis, encadré par les clauses contractuelles types)
 • Twilio Inc. — acheminement des SMS transactionnels (États-Unis, encadré par les clauses contractuelles types)
 
 5. TRANSFERTS HORS UNION EUROPÉENNE
 
-Certains sous-traitants (Vercel, Twilio) sont établis aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types adoptées par la Commission européenne et, le cas échéant, par la certification au Data Privacy Framework, garantissant un niveau de protection adéquat.
+Certains sous-traitants (Vercel, Resend, Twilio) sont établis aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types adoptées par la Commission européenne et, le cas échéant, par la certification au Data Privacy Framework, garantissant un niveau de protection adéquat.
 
 6. DURÉE DE CONSERVATION
 
@@ -826,7 +829,7 @@ Ces éléments sont exemptés de consentement préalable au titre de l'article 8
 
 const CGU_TEXTE = `CONDITIONS GÉNÉRALES DE VENTE ET D'UTILISATION
 
-Dernière mise à jour : ${new Date().toLocaleDateString("fr-FR")}
+Dernière mise à jour : ${TEXTES_LEGAUX_MAJ}
 
 1. IDENTIFICATION DU PRESTATAIRE
 
@@ -847,6 +850,8 @@ Toute réservation implique l'acceptation pleine et entière des présentes cond
 
 Le processus est le suivant : le client soumet une demande de réservation sans paiement ; le prestataire l'accepte ou la refuse ; en cas d'acceptation, un lien de paiement sécurisé est envoyé par email. Le créneau n'est définitivement réservé qu'après règlement effectif. En cas de demandes concurrentes sur un même créneau, le premier paiement reçu emporte la réservation, les autres demandes étant automatiquement annulées sans frais et leurs auteurs informés par email.
 
+Le client dispose de 30 minutes après l'acceptation pour régler. Passé ce délai, la demande est annulée automatiquement, sans frais, et le créneau redevient disponible.
+
 4. PRIX ET PAIEMENT
 
 Les prix sont indiqués en euros. ${ASSUJETTI_TVA ? `Ils s'entendent toutes taxes comprises (TVA ${TAUX_TVA} %).` : `${MENTION_TVA} Les tarifs affichés sont nets, aucune TVA n'est facturée.`} Le tarif applicable est celui affiché au moment de la réservation.
@@ -865,7 +870,12 @@ Les conditions d'annulation prévues à l'article 6 s'appliquent en lieu et plac
 
 • Refus de la demande par le prestataire : aucune somme n'est prélevée, ou remboursement intégral si un paiement a déjà été effectué.
 • Annulation à l'initiative du prestataire : remboursement intégral automatique.
-• Annulation à la demande du client : remboursement selon le barème de pénalités affiché au moment de l'annulation, calculé en fonction du délai de prévenance.
+• Annulation à la demande du client, selon le délai avant le début du créneau :
+  – plus de 48 heures : remboursement intégral ;
+  – entre 24 et 48 heures : 20 % du prix total est retenu ;
+  – moins de 24 heures : 50 % du prix total est retenu ;
+  – créneau déjà commencé : annulation impossible.
+  La somme retenue ne dépasse jamais ce qui a été payé en ligne.
 • Réservation confirmée et non honorée sans annulation préalable : la prestation reste due intégralement.
 
 Les remboursements sont effectués automatiquement sur le moyen de paiement d'origine. Le délai de mise à disposition des fonds dépend de l'établissement bancaire du client (généralement 5 à 10 jours ouvrés).
@@ -894,15 +904,13 @@ ${MEDIATEUR_NOM
   ? `Conformément à l'article L612-1 du Code de la consommation, le client peut recourir gratuitement au médiateur de la consommation dont relève le prestataire :\n${MEDIATEUR_NOM}\n${MEDIATEUR_ADRESSE}\n${MEDIATEUR_SITE}`
   : `Conformément à l'article L612-1 du Code de la consommation, le client peut recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable de tout litige. Les coordonnées du médiateur compétent sont communiquées sur demande à ${EMAIL_CONTACT}.`}
 
-La Commission européenne met également à disposition une plateforme de règlement en ligne des litiges : https://ec.europa.eu/consumers/odr
-
 11. DROIT APPLICABLE
 
 Les présentes conditions sont soumises au droit français. À défaut de résolution amiable, tout litige relève de la compétence des juridictions françaises, dans les conditions prévues par le Code de la consommation pour les consommateurs.`;
 
 const DECLARATION_ACCESSIBILITE = `DÉCLARATION D'ACCESSIBILITÉ
 
-Dernière mise à jour : ${new Date().toLocaleDateString("fr-FR")}
+Dernière mise à jour : ${TEXTES_LEGAUX_MAJ}
 
 1. ENGAGEMENT
 
@@ -1072,13 +1080,13 @@ ${photosDegats}
   État des lieux d'entrée signé le ${dateFR(r.edlEntree?.date)} · État des lieux de sortie signé le ${dateFR(r.edlSortie?.date)}<br>
   Document généré le ${new Date().toLocaleString("fr-FR")} depuis mypiscineprivee.com
 </footer>
-<script>window.onload = function () { window.print(); };<\/script>
 </body></html>`;
 
   const fenetre = window.open("", "_blank");
   if (!fenetre) { alert("Le navigateur a bloqué l'ouverture de la fenêtre. Autorisez les fenêtres surgissantes pour ce site, puis réessayez."); return; }
   fenetre.document.write(html);
   fenetre.document.close();
+  setTimeout(() => fenetre.print(), 300); // lancé d'ici : le site interdit les scripts écrits dans une page
 }
 
 // ─── Bannière « Installer l'application » ────────────────────────────────────
@@ -2599,7 +2607,6 @@ export default function App() {
     if (mode === "compte" || mode === "proprio") sessionStorage.setItem('sp_mode', mode);
     else sessionStorage.removeItem('sp_mode');
   }, [mode]);
-  const [consentementCookies, setConsentementCookies] = useState(null); // null = pas encore répondu | true | false
   const [modeOrigineAvantLegal, setModeOrigineAvantLegal] = useState("accueil"); // pour revenir après consultation des pages légales
   const [confirmationSuppression, setConfirmationSuppression] = useState(false);
   const [factureOuverte, setFactureOuverte] = useState(null);
@@ -3189,20 +3196,6 @@ export default function App() {
     setTentativesLocataire(0);
     setResetEtape(4);
     setResetErreur("");
-  }
-
-  // Consentement cookies : lu une seule fois au démarrage
-  useEffect(() => {
-    try {
-      const stocke = localStorage.getItem("consentement_cookies");
-      if (stocke === "true") setConsentementCookies(true);
-      else if (stocke === "false") setConsentementCookies(false);
-    } catch (e) { /* localStorage indisponible, on redemande à chaque fois */ }
-  }, []);
-
-  function repondreConsentement(accepte) {
-    setConsentementCookies(accepte);
-    try { localStorage.setItem("consentement_cookies", String(accepte)); } catch (e) {}
   }
 
   // Surveillance horaire pour déclencher les états des lieux
@@ -3984,22 +3977,6 @@ export default function App() {
               {[1, 2, 3, 4, 5].map(n => <div key={n} style={{ flex: 1, height: 3, background: step >= n ? "#f2c879" : "#e6e1d6" }} />)}
             </div>
             <div style={{ fontSize: 15, color: "#4c5b66", marginTop: 8 }}>Étape {Math.min(step, 5)} sur 5 : {STEP_LABELS[Math.min(step, 7)]}</div>
-          </div>
-        )}
-        {consentementCookies === null && !chargementInitial && (
-          <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:2000, background:"#fff", boxShadow:"0 -4px 20px rgba(0,0,0,.15)", padding:"16px", borderRadius:0 }}>
-            <div style={{ fontSize:15, color:"#0d1a24", lineHeight:1.6, marginBottom:12 }}>
-              Cette application utilise uniquement des cookies techniques nécessaires à son fonctionnement (connexion, préférences de réservation). Aucun cookie publicitaire n'est utilisé.{" "}
-              <span onClick={() => { setModeOrigineAvantLegal(mode); setMode("confidentialite"); }} style={{ color:"#1f5f93", fontWeight:700, cursor:"pointer", textDecoration:"underline" }}>En savoir plus</span>
-            </div>
-            <div style={{ display:"flex", gap:8 }}>
-              <button onClick={() => repondreConsentement(true)} style={{ flex:1, padding:"10px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
-                Accepter
-              </button>
-              <button onClick={() => repondreConsentement(false)} style={{ flex:1, padding:"10px", borderRadius:3, background:"#fff", color:"#1f5f93", border:"1px solid #1f5f93", fontWeight:700, fontSize:15, cursor:"pointer" }}>
-                Refuser
-              </button>
-            </div>
           </div>
         )}
       </header>

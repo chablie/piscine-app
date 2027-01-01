@@ -1,3 +1,9 @@
+// Polices servies par le site : l'adresse IP des visiteurs n'est pas envoyée à Google
+import '@fontsource/figtree/latin-400.css'
+import '@fontsource/figtree/latin-500.css'
+import '@fontsource/figtree/latin-600.css'
+import '@fontsource/figtree/latin-700.css'
+import '@fontsource/tenor-sans/latin-400.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
