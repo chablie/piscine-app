@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f8f9fa",
-  "theme_color": "#07a0f2",
+  "theme_color": "#0d1a24",
   "categories": ["lifestyle", "travel", "sports"],
   "icons": [
     {
