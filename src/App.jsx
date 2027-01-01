@@ -1235,6 +1235,7 @@ function PageAnnonce({ annonce, reserver, retour, ouvrirPhoto }) {
               </button>
             )}
             {toutes && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 8, marginTop: 16 }}>{photos.map((_, i) => vignette(i, { aspectRatio: "4 / 3" }))}</div>}
+            <p style={{ margin: "12px 0 0", color: "#4c5b66", fontSize: 14 }}>Photos non contractuelles.</p>
           </>
         )}
         <div className="pa-corps" style={{ marginTop: 36 }}>
@@ -4034,7 +4035,8 @@ export default function App() {
         {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br />
         {SOCIETE_ADRESSE}<br />
         SIRET {SOCIETE_SIRET} · {SOCIETE_RCS}<br />
-        {MENTION_TVA}
+        {MENTION_TVA}<br />
+        Photos non contractuelles
       </div>
     </footer>
   );
