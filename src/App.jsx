@@ -21,7 +21,7 @@ import {
   envoyerSmsInvitationPaiement, notifier,
 } from "./emails.js";
 import {
-  TARIF_BASE, TARIF_SOIREE, PAS, HEURE, MIN_SLOTS, FORMULES_GROUPE,
+  TARIF_BASE, TARIF_SOIREE, PAS, MIN_SLOTS, FORMULES_GROUPE,
   extrasProposes, calculerMontants, calculerPenalite, montantEncaisse,
 } from "../lib/tarifs.js";
 
@@ -1619,47 +1619,94 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
 }
 
 // ─── Sélecteur horaire par cases cliquables ──────────────────────────────────
-// Le client choisit une heure de début, puis une heure de fin, par heures
-// entières (1 heure retenue d'office). Les 30 min de nettoyage entre deux clients
-// (TAMPON) bloquent donc l'heure qui suit : 9h-10h réservé, la suite est à 11h.
 function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onToggle }) {
-  const statuts = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
-  // Heures entières libres à la suite à partir de h
-  const heuresLibres = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return Math.floor(n / HEURE); };
-  const debut = creneaux.length ? Math.min(...creneaux) : null;
-  const fin = debut === null ? null : debut + creneaux.length * PAS;
-  const choisir = (de, a) => onToggle(Array.from({ length: (a - de) * HEURE }, (_, i) => de + i * PAS));
-  const titre = { margin: "18px 0 10px", fontSize: 17, fontWeight: 600 };
-  const grille = { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8 };
-  const bouton = (h, possible, sel, agir) => (
-    <button key={h} type="button" disabled={!possible} aria-pressed={sel} onClick={agir}
-      style={{ minHeight: 46, padding: "6px 2px", borderRadius: 3, fontSize: 16, fontWeight: 600, fontFamily: "inherit", border: possible ? "1px solid #1f5f93" : "1px solid transparent", background: sel ? "#1f5f93" : possible ? "#fff" : "#f0f0f0", color: sel ? "#fff" : possible ? "#1f5f93" : "#6b7780", textDecoration: possible ? "none" : "line-through", cursor: possible ? "pointer" : "not-allowed" }}>
-      {padH(h)}
-    </button>
-  );
+  const demi = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
+  // Une case = 1 heure entière : libre seulement si ses deux demi-heures le sont
+  const statuts = useMemo(() => Object.fromEntries(ALL_HOURS.map(h => {
+    const s = [demi[h], demi[h + PAS]];
+    return [h, s.every(x => x === "libre") ? "libre" : ["reserve", "tampon", "passe"].find(x => s.includes(x)) || "ferme"];
+  })), [demi]);
+  const debut = Math.min(...creneaux), derniere = Math.max(...creneaux) + PAS - 1; // première et dernière heures choisies
+
+  function toggleHeure(h) {
+    const st = statuts[h];
+    if (st !== "libre") return;
+    let next;
+    if (creneaux.includes(h)) {
+      // Désélectionner : on peut uniquement enlever une extrémité
+      if (h !== debut && h !== derniere) return; // impossible de désélectionner au milieu
+      next = creneaux.filter(c => Math.floor(c) !== h);
+    } else {
+      // Sélectionner : doit être adjacent au bloc existant ou bloc vide
+      if (creneaux.length > 0 && h !== debut - 1 && h !== derniere + 1) return;
+      next = [...creneaux, h, h + PAS].sort((a,b)=>a-b);
+    }
+    onToggle(next);
+  }
+
+  const coulBg = { libre: "#e9f1f7", reserve: "#f3dcd8", tampon: "#f6e6c4", ferme: "#f0f0f0", passe: "#f0f0f0" };
+  const coulText = { libre: "#1f5f93", reserve: "#a8322a", tampon: "#77500f", ferme: "#7f8b94", passe: "#7f8b94" };
 
   return (
     <div>
-      <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.5 }}>
-        Les réservations se font par heure entière, <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
+      <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 10, lineHeight: 1.5 }}>
+        Chaque bouton représente un bloc de <strong style={{color:"#1f5f93"}}>1 heure</strong> (ex. « 07:00→08:00 »). Sélectionnez-en plusieurs à la suite pour allonger votre session.<br/>
+        <span style={{ fontSize: 14 }}>Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
       </div>
-      <h3 style={titre}>Heure de début</h3>
-      <div role="group" aria-label="Heure de début" style={grille}>
-        {ALL_HOURS.map(h => bouton(h, heuresLibres(h) > 0, h === debut, () => choisir(h, h + 1)))}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 6 }}>
+        {ALL_HOURS.map(h => {
+          const st = statuts[h];
+          const sel = creneaux.includes(h);
+          const isMin = sel && h === debut;
+          const isMax = sel && h === derniere;
+          const cliquable = st === "libre";
+          // Adjacent au bloc = peut être sélectionné
+          const adjacent = creneaux.length > 0 && (h === debut - 1 || h === derniere + 1);
+
+          let bg, color, border;
+          if (sel) { bg = "#1f5f93"; color = "#fff"; border = "1px solid #1f5f93"; }
+          else if (cliquable && (creneaux.length === 0 || adjacent)) { bg = "#e9f1f7"; color = "#1f5f93"; border = "1px solid #2f7fb8"; }
+          else { bg = coulBg[st] || "#f0f0f0"; color = coulText[st] || "#7f8b94"; border = "1px solid transparent"; }
+
+          return (
+            <div key={h} onClick={() => toggleHeure(h)}
+              style={{
+                borderRadius: 3, padding: "9px 2px", fontSize: 14, fontWeight: 700,
+                background: bg, color, border,
+                cursor: cliquable ? "pointer" : "not-allowed",
+                textAlign: "center",
+                transition: "all .15s",
+                position: "relative",
+              }}>
+              {padH(h)}<span style={{ fontWeight: 400, opacity: 1 }}>→{padH(h + 1)}</span>
+              <br />
+              <span style={{ fontSize: 14, fontWeight: 400 }}>
+                {sel ? (isMin && isMax ? "✓ 1 heure" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
+                 st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "passe" ? "Passé" : st === "ferme" ? "Fermé" : "Libre"}
+              </span>
+              {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 14, color: "#8a5d10", marginTop: 1 }}>+1€/h </div>}
+            </div>
+          );
+        })}
       </div>
-      <div style={{ fontSize: 14, color: "#4c5b66", marginTop: 10 }}>Les heures barrées ne sont pas disponibles. À partir de 20 h, + {TARIF_SOIREE} € par adulte et par heure.</div>
-      {debut !== null && (
-        <>
-          <h3 style={titre}>Heure de fin</h3>
-          <div role="group" aria-label="Heure de fin" style={grille}>
-            {Array.from({ length: heuresLibres(debut) }, (_, i) => debut + i + 1).map(h => bouton(h, true, h === fin, () => choisir(debut, h)))}
+      {creneaux.length > 0 && (
+        <div style={{ marginTop: 12, background: "#2270ab", borderRadius: 3, padding: "10px 14px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>
+            {padH(Math.min(...creneaux))} → {padH(Math.max(...creneaux) + PAS)}
           </div>
-          <div aria-live="polite" style={{ marginTop: 18, background: "#e9f1f7", borderRadius: 3, padding: "12px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "4px 24px" }}>
-            <div style={{ fontWeight: 700, fontSize: 17 }}>De {padH(debut)} à {padH(fin)}, soit {formatDuree(creneaux.length)}</div>
-            <button type="button" onClick={() => onToggle([])} style={{ background: "none", border: "none", padding: "8px 0", color: "#1f5f93", fontSize: 15, fontFamily: "inherit", textDecoration: "underline", cursor: "pointer" }}>Effacer</button>
-          </div>
-        </>
+          <div style={{ fontWeight: 700, fontSize: 15 }}>{formatDuree(creneaux.length)} sélectionnée{creneaux.length > 2 ? "s" : ""}</div>
+          <button onClick={() => onToggle([])} style={{ background: "rgba(255,255,255,.25)", border: "none", color: "#fff", borderRadius: 3, padding: "4px 10px", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>Effacer</button>
+        </div>
       )}
+      {/* Légende */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+        {[["#1f5f93","#fff","Sélectionné"],["#e9f1f7","#1f5f93","Libre"],["#f3dcd8","#a8322a","Réservé"],["#f6e6c4","#77500f","Indisponible"],["#f0f0f0","#7f8b94","Fermé"],["#f0f0f0","#7f8b94","Passé"]].map(([bg,col,label])=>(
+          <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:14}}>
+            <div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${col}`}}/>
+            <span style={{color:"#4c5b66"}}>{label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
