@@ -42,7 +42,8 @@ async function creerEtEnvoyerVerification(emailNorm, prenom) {
   await envoyerEmailResend(emailNorm, 'Confirmez votre email — My Piscine Privée', html);
 }
 
-const ADMIN_EMAIL = "aurelie.briand@yahoo.fr";
+// Identifiant de connexion seulement : aucun email n'est envoyé à cette adresse
+const ADMIN_EMAIL = "admin@mapiscine.fr";
 const PROPRIO_EMAIL = "aurelie.briand@yahoo.fr";
 const SESSION_COURTE = 60 * 60 * 8;       // 8h (admin/proprio)
 const SESSION_LONGUE = 60 * 60 * 24 * 30; // 30 jours (locataire)
