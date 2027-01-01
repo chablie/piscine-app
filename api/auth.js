@@ -233,7 +233,7 @@ export default async function handler(req, res) {
       const motdepasseHache = bcrypt.hashSync(motdepasse, 10);
       // Le compte naît "email non vérifié" : il faudra cliquer sur le lien reçu
       // par email. Cela détecte immédiatement une adresse mal saisie.
-      const compteData = { prenom, nom, telephone, adresse: adresse || '', codePostal: codePostal || '', ville: ville || '', reservations: [], emailVerifie: false };
+      const compteData = { prenom, nom, telephone, adresse: adresse || '', codePostal: codePostal || '', ville: ville || '', reservations: [], emailVerifie: false, creeLe: new Date().toISOString() };
       await upsert('comptes', { email: emailNorm, data: compteData });
       await upsert('comptes_auth', { email: emailNorm, motdepasse_hache: motdepasseHache, updated_at: new Date().toISOString() });
       // Génération et envoi du lien de vérification (échec non bloquant : le
@@ -369,7 +369,9 @@ export default async function handler(req, res) {
       if (!session) return res.status(401).json({ error: 'Non authentifié' });
       if (session.role === 'locataire' && session.email !== emailNorm) return res.status(403).json({ error: 'Vous ne pouvez modifier que votre propre profil' });
       const { prenom, nom, telephone, adresse, codePostal, ville, reservations } = data;
-      await upsert('comptes', { email: emailNorm, data: { prenom, nom, telephone, adresse, codePostal, ville, reservations } });
+      // On complète le compte existant : l'état de vérification de l'email est conservé
+      const existant = (await selectUn('comptes', 'email', emailNorm, 'data'))?.data || {};
+      await upsert('comptes', { email: emailNorm, data: { ...existant, prenom, nom, telephone, adresse, codePostal, ville, reservations } });
       return res.status(200).json({ ok: true });
     }
 
