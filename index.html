@@ -5,7 +5,7 @@
     <!-- maximum-scale retiré : bloquer le zoom empêche les personnes malvoyantes
          d'agrandir le texte (critère d'accessibilité WCAG 1.4.4) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07a0f2" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Louez à l'heure une piscine privée chauffée et couverte à Écouflant, près d'Angers. Réservation en ligne simple et sécurisée." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -17,18 +17,19 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icone-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet" />
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      /* Identité visuelle inspirée de Swimmy : police ronde et joviale, fond clair épuré */
-      body { font-family: 'Nunito', sans-serif; background: #f8f9fa; }
-      input, select, textarea, button { font-family: 'Nunito', sans-serif; }
+      /* Identité visuelle : Tenor Sans pour les titres, Figtree pour le texte, fond crème clair */
+      body { font-family: Figtree, 'Segoe UI', sans-serif; background: #faf7f1; color: #0d1a24; font-synthesis: none; }
+      html { scroll-behavior: smooth; }
+      input, select, textarea, button { font-family: Figtree, 'Segoe UI', sans-serif; }
 
       /* ── Accessibilité ────────────────────────────────────────────────── */
       /* Indicateur de focus visible : indispensable pour la navigation au clavier.
          :focus-visible ne l'affiche qu'au clavier, pas au clic souris. */
       :focus-visible {
-        outline: 3px solid #0480c4;
+        outline: 3px solid #1f5f93;
         outline-offset: 2px;
         border-radius: 4px;
       }
@@ -38,10 +39,10 @@
         left: -9999px;
         top: 0;
         z-index: 9999;
-        background: #07a0f2;
+        background: #0d1a24;
         color: #fff;
         padding: 12px 20px;
-        border-radius: 0 0 10px 0;
+        border-radius: 0;
         font-weight: 700;
         text-decoration: none;
       }
