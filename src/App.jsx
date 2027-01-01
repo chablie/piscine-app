@@ -85,7 +85,7 @@ function ZoneSignature({ onChange }) {
     if (!dessinEnCours.current) return;
     e.preventDefault();
     const ctx = canvasRef.current.getContext("2d");
-    ctx.strokeStyle = "#2C3E50"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+    ctx.strokeStyle = "#0d1a24"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
     const { x, y } = coords(e);
     ctx.lineTo(x, y); ctx.stroke();
     if (vide) setVide(false);
@@ -106,10 +106,10 @@ function ZoneSignature({ onChange }) {
       <canvas ref={canvasRef} width={600} height={200}
         onMouseDown={debut} onMouseMove={trace} onMouseUp={fin} onMouseLeave={fin}
         onTouchStart={debut} onTouchMove={trace} onTouchEnd={fin}
-        style={{ width: "100%", height: 120, background: "#fff", border: "2px dashed #b8e0f8", borderRadius: 10, touchAction: "none", cursor: "crosshair" }} />
+        style={{ width: "100%", height: 120, background: "#fff", border: "1px dashed #d5dde3", borderRadius: 3, touchAction: "none", cursor: "crosshair" }} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
-        <span style={{ fontSize: 11, color: "#6b7f8c" }}>{vide ? "✍️ Signez ci-dessus (doigt ou souris)" : "✓ Signature enregistrée"}</span>
-        {!vide && <button type="button" onClick={effacer} style={{ background: "none", border: "none", color: "#FF6B6B", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>Effacer</button>}
+        <span style={{ fontSize: 11, color: "#4c5b66" }}>{vide ? "✍️ Signez ci-dessus (doigt ou souris)" : "✓ Signature enregistrée"}</span>
+        {!vide && <button type="button" onClick={effacer} style={{ background: "none", border: "none", color: "#b5382c", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>Effacer</button>}
       </div>
     </div>
   );
@@ -117,10 +117,10 @@ function ZoneSignature({ onChange }) {
 
 function SelecteurEmoji({ onChoisir }) {
   return (
-    <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:10, background:"#f9f9f9", borderRadius:8, padding:10, border:"1px solid #e0e0e0", maxHeight:160, overflowY:"auto" }}>
+    <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:10, background:"#f9f9f9", borderRadius:3, padding:10, border:"1px solid #dfe4e8", maxHeight:160, overflowY:"auto" }}>
       {EMOJI_SUGGESTIONS.map(em => (
         <button key={em} onClick={()=>onChoisir(em)} type="button"
-          style={{ width:34, height:34, borderRadius:7, border:"1.5px solid #e0e0e0", background:"#fff", fontSize:18, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
+          style={{ width:34, height:34, borderRadius:3, border:"1px solid #dfe4e8", background:"#fff", fontSize:18, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
           {em}
         </button>
       ))}
@@ -302,34 +302,34 @@ function imprimerFactureA4(r, extras) {
     * { box-sizing: border-box; }
     body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1f2d3a; margin: 0; font-size: 12px; line-height: 1.5; }
     .sheet { max-width: 182mm; margin: 0 auto; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #07a0f2; padding-bottom: 12px; margin-bottom: 16px; }
-    .em { font-size: 18px; font-weight: 800; color: #07a0f2; }
-    .em-sub { font-size: 11px; color: #6b7f8c; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #1f5f93; padding-bottom: 12px; margin-bottom: 16px; }
+    .em { font-size: 18px; font-weight: 800; color: #1f5f93; }
+    .em-sub { font-size: 11px; color: #4c5b66; }
     .fac-titre { text-align: right; }
     .fac-titre .t { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #1f2d3a; }
-    .fac-titre .n { font-size: 13px; font-weight: 700; color: #07a0f2; }
-    .fac-titre .dt { font-size: 11px; color: #6b7f8c; }
+    .fac-titre .n { font-size: 13px; font-weight: 700; color: #1f5f93; }
+    .fac-titre .dt { font-size: 11px; color: #4c5b66; }
     .parties { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
     .bloc { flex: 1; }
-    .bloc h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7f8c; margin: 0 0 4px; }
+    .bloc h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #4c5b66; margin: 0 0 4px; }
     .bloc p { margin: 0; font-size: 11.5px; }
     .bloc .nom { font-weight: 700; }
     table.items { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-    table.items thead th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7f8c; border-bottom: 1.5px solid #07a0f2; padding: 6px 4px; }
+    table.items thead th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #4c5b66; border-bottom: 1px solid #1f5f93; padding: 6px 4px; }
     table.items thead th:last-child { text-align: right; }
     table.items td { padding: 7px 4px; border-bottom: 1px solid #e6eef3; vertical-align: top; }
     td.desc .d1 { display: block; font-weight: 600; }
-    td.desc .d2 { display: block; font-size: 10.5px; color: #6b7f8c; }
+    td.desc .d2 { display: block; font-size: 10.5px; color: #4c5b66; }
     td.mt { text-align: right; white-space: nowrap; font-weight: 600; }
     table.totaux { width: 46%; margin-left: auto; border-collapse: collapse; }
     table.totaux td { padding: 4px 4px; font-size: 12px; }
     table.totaux td:last-child { text-align: right; white-space: nowrap; }
-    tr.remise td { color: #07a0f2; }
-    tr.tot-line td { color: #6b7f8c; }
-    tr.tot-final td { font-size: 14px; font-weight: 800; color: #07a0f2; border-top: 2px solid #07a0f2; padding-top: 8px; }
+    tr.remise td { color: #1f5f93; }
+    tr.tot-line td { color: #4c5b66; }
+    tr.tot-final td { font-size: 14px; font-weight: 800; color: #1f5f93; border-top: 1px solid #1f5f93; padding-top: 8px; }
     .pay { margin: 14px 0; font-size: 11.5px; }
     .pied { margin-top: 20px; border-top: 1px solid #e6eef3; padding-top: 10px; font-size: 9.5px; color: #8a99a6; line-height: 1.6; }
-    .merci { text-align: center; font-size: 11px; color: #07a0f2; margin-top: 10px; font-weight: 600; }
+    .merci { text-align: center; font-size: 11px; color: #1f5f93; margin-top: 10px; font-weight: 600; }
     @media print { .noprint { display: none; } }
   </style></head>
   <body><div class="sheet">
@@ -379,7 +379,7 @@ function imprimerFactureA4(r, extras) {
     </div>
     <div class="merci">Merci de votre confiance — My Piscine Privée 🏊</div>
     <div class="noprint" style="text-align:center;margin-top:24px">
-      <button onclick="window.print()" style="padding:10px 24px;border:none;border-radius:8px;background:#07a0f2;color:#fff;font-size:14px;font-weight:700;cursor:pointer">🖨️ Imprimer / Enregistrer en PDF</button>
+      <button onclick="window.print()" style="padding:10px 24px;border:none;border-radius:8px;background:#1f5f93;color:#fff;font-size:14px;font-weight:700;cursor:pointer">🖨️ Imprimer / Enregistrer en PDF</button>
     </div>
   </div>
   <script>window.addEventListener("load",function(){setTimeout(function(){window.print();},300);});</script>
@@ -998,31 +998,31 @@ function imprimerEtatDesLieux(r) {
   @page { margin: 12mm; }
   body { font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 11px; line-height: 1.45; }
   .entete { text-align: center; margin-bottom: 14px; }
-  .marque { font-size: 22px; font-weight: bold; color: #07a0f2; }
+  .marque { font-size: 22px; font-weight: bold; color: #1f5f93; }
   .soc { font-size: 9px; color: #666; margin-top: 3px; }
   h1 { font-size: 17px; text-align: center; letter-spacing: 1px; margin: 12px 0; color: #333; }
-  h2 { font-size: 12px; color: #07a0f2; margin: 14px 0 6px; }
+  h2 { font-size: 12px; color: #1f5f93; margin: 14px 0 6px; }
   table { width: 100%; border-collapse: collapse; }
-  .infos td { border: 1px solid #999; padding: 6px 8px; }
+  .infos td { border: 1px solid #6b7780; padding: 6px 8px; }
   .infos .lib { background: #eef6fb; font-weight: bold; width: 34%; }
   .elems { margin-top: 12px; }
-  .elems th { background: #07a0f2; color: #fff; border: 1px solid #999; padding: 6px 4px; font-size: 10px; }
-  .elems td { border: 1px solid #999; padding: 6px 8px; }
+  .elems th { background: #1f5f93; color: #fff; border: 1px solid #6b7780; padding: 6px 4px; font-size: 10px; }
+  .elems td { border: 1px solid #6b7780; padding: 6px 8px; }
   .elems td.equip { width: 34%; }
   .elems td.c { text-align: center; width: 16.5%; }
   .elems td.ko { color: #b02020; }
-  tr.anomalie td.equip { background: #fff4f4; }
-  .commentaires { border: 1px solid #999; border-top: none; padding: 8px; min-height: 34px; }
-  .commentaires .lib { background: #07a0f2; color: #fff; font-weight: bold; padding: 5px 8px; margin: -8px -8px 8px; font-size: 10px; }
+  tr.anomalie td.equip { background: #faeeec; }
+  .commentaires { border: 1px solid #6b7780; border-top: none; padding: 8px; min-height: 34px; }
+  .commentaires .lib { background: #1f5f93; color: #fff; font-weight: bold; padding: 5px 8px; margin: -8px -8px 8px; font-size: 10px; }
   .signatures { margin-top: 12px; }
-  .signatures th { background: #07a0f2; color: #fff; border: 1px solid #999; padding: 5px; font-size: 11px; }
-  .sign { border: 1px solid #999; width: 25%; height: 78px; vertical-align: top; padding: 4px; }
+  .signatures th { background: #1f5f93; color: #fff; border: 1px solid #6b7780; padding: 5px; font-size: 11px; }
+  .sign { border: 1px solid #6b7780; width: 25%; height: 78px; vertical-align: top; padding: 4px; }
   .sign-moment { font-size: 8px; font-style: italic; color: #666; }
   .sign img { max-height: 52px; max-width: 100%; display: block; margin: 2px auto 0; }
   .sign-vide { font-size: 9px; color: #666; text-align: center; padding-top: 18px; }
-  .vide { color: #888; font-style: italic; }
+  .vide { color: #5c6a75; font-style: italic; }
   .photos img { height: 100px; margin: 4px 6px 0 0; border: 1px solid #ccc; }
-  footer { margin-top: 16px; border-top: 1px solid #ddd; padding-top: 6px; font-size: 8px; color: #888; text-align: center; }
+  footer { margin-top: 16px; border-top: 1px solid #ddd; padding-top: 6px; font-size: 8px; color: #5c6a75; text-align: center; }
 </style></head><body>
 
 <div class="entete">
@@ -1127,41 +1127,190 @@ function BanniereInstallation() {
   if (!visible) return null;
 
   return (
-    <div style={{ background:"#e8f6fe", border:"1.5px solid #b8e0f8", borderRadius:14, padding:"12px 14px", marginBottom:14, display:"flex", gap:12, alignItems:"center" }}>
-      <div style={{ fontSize:26, flexShrink:0 }}>📲</div>
+    <div style={{ background:"#e9f1f7", border:"1px solid #d5dde3", borderRadius:3, padding:"12px 14px", marginBottom:14, display:"flex", gap:12, alignItems:"center" }}>
+      
       <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ fontWeight:700, color:"#07a0f2", fontSize:14 }}>Installer l'application</div>
-        <div style={{ fontSize:12, color:"#6b7f8c", lineHeight:1.5 }}>
+        <div style={{ fontWeight:700, color:"#1f5f93", fontSize:16 }}>Installer l'application</div>
+        <div style={{ fontSize:14, color:"#4c5b66", lineHeight:1.5 }}>
           {iOS
-            ? <>Touchez <strong>Partager</strong> <span aria-hidden="true">⬆️</span> en bas de Safari, puis <strong>« Sur l'écran d'accueil »</strong>.</>
+            ? <>Touchez <strong>Partager</strong>  en bas de Safari, puis <strong>« Sur l'écran d'accueil »</strong>.</>
             : "Accédez à vos réservations en un geste, depuis votre écran d'accueil."}
         </div>
         {!iOS && (
-          <button onClick={installer} style={{ marginTop:8, padding:"8px 18px", borderRadius:50, background:"#07a0f2", color:"#fff", border:"none", fontWeight:800, fontSize:13, cursor:"pointer" }}>
+          <button onClick={installer} style={{ marginTop:8, padding:"8px 18px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:800, fontSize:15, cursor:"pointer" }}>
             Installer
           </button>
         )}
       </div>
       <button onClick={masquer} aria-label="Masquer cette proposition"
-        style={{ background:"none", border:"none", color:"#6b7f8c", fontSize:18, cursor:"pointer", padding:4, alignSelf:"flex-start" }}>×</button>
+        style={{ background:"none", border:"none", color:"#4c5b66", fontSize:22, cursor:"pointer", padding:4, alignSelf:"flex-start" }}>×</button>
     </div>
   );
 }
 
 // ─── SVG Vagues ───────────────────────────────────────────────────────────────
-function Waves() {
+// Bandeau des écrans de connexion
+function BandeauConnexion({ titre, sousTitre }) {
   return (
-    <svg viewBox="0 0 1440 80" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 50, marginTop: -2 }}>
-      <path fill="#f8f9fa" d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" />
-    </svg>
+    <header style={{ background: "#fff", borderBottom: "1px solid #e6e1d6", padding: "30px 20px", textAlign: "center" }}>
+      <div style={{ fontSize: 15, color: "#4c5b66" }}>My Piscine Privée</div>
+      <h1 style={{ margin: "6px 0 0", fontFamily: TITRE, fontSize: 30, fontWeight: 400, lineHeight: 1.2 }}>{titre}</h1>
+      <div style={{ marginTop: 6, fontSize: 15, color: "#4c5b66" }}>{sousTitre}</div>
+    </header>
   );
 }
 
-function StepDot({ n, active, done }) {
-  return (
-    <div style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, background: done ? "#39b8f5" : active ? "#07a0f2" : "rgba(255,255,255,.25)", color: done || active ? "#fff" : "rgba(255,255,255,.6)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 12 }}>
-      {done ? "✓" : n}
+// Photos de l'annonce utilisées sur la page d'accueil (rang dans la galerie).
+// Si l'ordre des photos change dans l'espace propriétaire, adapter ces rangs.
+const PHOTOS_ACCUEIL = { jour: 0, repos: 1, tonnelle: 7, soir: 8, nuit: 9 };
+
+// Retire les emojis des textes saisis dans l'annonce, pour l'affichage public
+const sansEmoji = t => String(t || "").replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s?/gu, "").trim();
+
+// ─── Page d'accueil publique ─────────────────────────────────────────────────
+function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
+  const [soir, setSoir] = useState(false);
+  const [adultes, setAdultes] = useState(2);
+  const [enfants, setEnfants] = useState(2);
+  const [heures, setHeures] = useState(2);
+  const photo = nom => annonce.photos[PHOTOS_ACCUEIL[nom]] || annonce.photos[annonce.photoUne || 0] || annonce.photos[0];
+  const max = annonce.capaciteMax || 10;
+  const complet = adultes + enfants >= max;
+  const montants = calculerMontants({
+    adultes, enfants12: enfants, creneaux: Array.from({ length: heures * 2 }, (_, i) => 10 + i * PAS), extras: [], extrasChoisis: {},
+  });
+  const h2 = { margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(30px,3.6vw,52px)", lineHeight: 1.14, textWrap: "balance" };
+  const section = { padding: `clamp(56px,8vw,112px) ${COTE}` };
+  const duo = { ...section, display: "flex", flexWrap: "wrap", gap: "clamp(28px,4vw,64px)", alignItems: "center" };
+  const image = { flex: "1.5 1 440px", minWidth: 0, width: "100%", height: "clamp(300px,42vw,580px)", objectFit: "cover" };
+  const bouton = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 52, padding: "0 30px", border: "none", borderRadius: 2, fontSize: 16, fontWeight: 600, cursor: "pointer" };
+  const filet = "1px solid #d5dde3";
+  const ambiance = actif => ({ minHeight: 48, padding: "0 26px", border: 0, fontSize: 16, fontWeight: 600, cursor: "pointer", background: actif ? "#0d1a24" : "#fff", color: actif ? "#fff" : "#0d1a24" });
+  const rond = { width: 48, height: 48, borderRadius: "50%", border: "1px solid #9fb0bd", background: "#fff", color: "#0d1a24", fontSize: 22, lineHeight: 1, cursor: "pointer" };
+  const compteur = (titre, detail, valeur, moins, plus) => (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px 0", borderBottom: filet }}>
+      <div><div style={{ fontSize: 18, fontWeight: 500 }}>{titre}</div><div style={{ color: "#4c5b66", fontSize: 15 }}>{detail}</div></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+        <button type="button" aria-label={`Moins : ${titre}`} onClick={moins} style={rond}>−</button>
+        <div aria-live="polite" style={{ width: 44, textAlign: "center", fontFamily: TITRE, fontSize: 24 }}>{valeur}</div>
+        <button type="button" aria-label={`Plus : ${titre}`} onClick={plus} style={rond}>+</button>
+      </div>
     </div>
+  );
+  return (
+    <main style={{ background: "#fff", color: "#0d1a24", fontSize: 17, lineHeight: 1.6, overflow: "hidden" }}>
+      {bandeaux}
+      <section style={{ position: "relative", minHeight: "min(680px, 82vh)", display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "#0d1a24", color: "#fff" }}>
+        {photo("nuit") && <img src={photo("nuit")} alt="La piscine couverte éclairée le soir" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "55% 0%" }} />}
+        {/* Léger voile en bas, pour la lisibilité du titre : la photo n'est pas modifiée */}
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(13,26,36,0) 34%, rgba(13,26,36,.34) 58%, rgba(13,26,36,.76) 100%)" }} />
+        <div style={{ position: "relative", padding: `120px ${COTE} clamp(36px,5vw,64px)`, display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "32px 64px" }}>
+          <div style={{ flex: "1 1 300px", maxWidth: 820 }}>
+            <h1 style={{ margin: 0, fontFamily: TITRE, fontWeight: 400, fontSize: "clamp(42px,6.2vw,88px)", lineHeight: 1.04, textWrap: "balance" }}>La piscine, rien que pour vous.</h1>
+            <p style={{ margin: "20px 0 0", fontSize: "clamp(18px,1.5vw,21px)", maxWidth: "34em" }}>Un bassin de 11 mètres, couvert et chauffé à 28 °C, à réserver à l'heure. À&nbsp;Écouflant, à côté d'Angers.</p>
+          </div>
+          {annonce.ouvert
+            ? <button type="button" onClick={reserver} style={{ ...bouton, background: "#f2c879", color: "#0d1a24" }}>Choisir mon créneau</button>
+            : <div style={{ fontWeight: 600 }}>Les réservations sont fermées pour le moment.</div>}
+        </div>
+      </section>
+
+      <section aria-label="Le bassin en chiffres" style={{ padding: `clamp(48px,6vw,88px) ${COTE} 0`, display: "flex", flexWrap: "wrap", gap: "0 32px" }}>
+        {[["11 × 5 m", "Le bassin"], ["28 °C", "Température de l'eau"], ["1,10 à 1,80 m", "Profondeur"], [`${max} pers.`, "Au maximum, votre groupe seul"]].map(([a, b]) => (
+          <div key={b} style={{ flex: "1 1 150px", padding: "26px 0", borderTop: "1px solid #f2c879" }}>
+            <div style={{ fontFamily: TITRE, fontSize: "clamp(27px,3.4vw,48px)", lineHeight: 1.1, whiteSpace: "nowrap" }}>{a}</div>
+            <div style={{ marginTop: 8, color: "#4c5b66" }}>{b}</div>
+          </div>
+        ))}
+      </section>
+
+      <section id="lieu" style={section}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "24px 48px", marginBottom: 36 }}>
+          <h2 style={{ ...h2, flex: "1 1 300px" }}>Deux ambiances, de 7 h à minuit</h2>
+          <div role="group" aria-label="Choisir l'ambiance" style={{ display: "flex", border: "1px solid #0d1a24", borderRadius: 2 }}>
+            <button type="button" aria-pressed={!soir} onClick={() => setSoir(false)} style={ambiance(!soir)}>En journée</button>
+            <button type="button" aria-pressed={soir} onClick={() => setSoir(true)} style={ambiance(soir)}>Le soir</button>
+          </div>
+        </div>
+        <div style={{ position: "relative", height: "clamp(300px,50vw,680px)", overflow: "hidden", background: "#0d1a24" }}>
+          {photo("jour") && <img src={photo("jour")} alt="Le bassin en journée" aria-hidden={soir} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 40%" }} />}
+          {photo("soir") && <img src={photo("soir")} alt="Le bassin le soir, éclairé de l'intérieur" aria-hidden={!soir} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%", transition: "opacity .6s ease", opacity: soir ? 1 : 0 }} />}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "16px 48px", marginTop: 22 }}>
+          <p style={{ margin: 0, maxWidth: "58ch", minHeight: "3.2em", flex: "1 1 300px" }}>{soir ? "Le soir, le bassin s'éclaire de l'intérieur et les appliques se reflètent dans l'eau." : "En journée, la lumière entre par les baies et les pavés de verre. L'eau reste à 28 °C, même quand il pleut dehors."}</p>
+          <button type="button" onClick={voirAnnonce} style={{ ...bouton, background: "transparent", color: "#0d1a24", border: "1px solid #0d1a24" }}>Toutes les photos et les détails</button>
+        </div>
+      </section>
+
+      <section style={{ ...duo, background: "#fbf5ea" }}>
+        {photo("tonnelle") && <img src={photo("tonnelle")} alt="La tonnelle et sa grande table en bois" style={image} />}
+        <div style={{ flex: "1 1 300px" }}>
+          <h2 style={h2}>La tonnelle, pour prolonger la baignade</h2>
+          <p style={{ margin: "20px 0 0" }}>Une grande table à l'ombre des voilages, pour un goûter, un anniversaire ou un dîner après la baignade.</p>
+          <p style={{ margin: "14px 0 0" }}>Le barbecue et les autres options s'ajoutent à la réservation.</p>
+        </div>
+      </section>
+
+      <section style={{ ...duo, flexWrap: "wrap-reverse" }}>
+        <div style={{ flex: "1 1 300px" }}>
+          <h2 style={h2}>Tout est prêt à votre arrivée</h2>
+          <ul style={{ margin: "24px 0 0", padding: 0, listStyle: "none", borderBottom: filet }}>
+            {["4 bains de soleil, table et fauteuils", "Douche et toilettes", "Jardin et jeux d'extérieur", "Parking privé"].map(t => <li key={t} style={{ padding: "13px 0", borderTop: filet }}>{t}</li>)}
+          </ul>
+        </div>
+        {photo("repos") && <img src={photo("repos")} alt="Bains de soleil rouges et bleus au bord du bassin" style={image} />}
+      </section>
+
+      <section style={{ background: "#2270ab", color: "#fff", padding: `clamp(56px,7vw,104px) ${COTE}`, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "32px 64px" }}>
+        <div style={{ flex: "1 1 300px", maxWidth: 760 }}>
+          <h2 style={h2}>Zéro vis-à-vis, si vous le souhaitez</h2>
+          <p style={{ margin: "20px 0 0", fontSize: 19, maxWidth: "54ch" }}>Rideaux fermés, jardin et terrasse réservés : aucun regard extérieur, du début à la fin de votre créneau.</p>
+        </div>
+        <div style={{ flex: "0 1 300px" }}>
+          <div style={{ fontFamily: TITRE, fontSize: "clamp(44px,5vw,68px)", lineHeight: 1, color: "#ffe0a3" }}>Offert</div>
+          <p style={{ margin: "12px 0 0" }}>dès 30&nbsp;€ de réservation, sinon 15&nbsp;€</p>
+        </div>
+      </section>
+
+      <section id="tarifs" style={{ ...section, display: "flex", flexWrap: "wrap", gap: "clamp(40px,6vw,96px)" }}>
+        <div style={{ flex: "1 1 300px" }}>
+          <h2 style={h2}>Des tarifs simples, à l'heure</h2>
+          <div style={{ marginTop: 28, borderTop: filet }}>
+            {[["Adulte", "Par heure", formatEur(TARIF_BASE)], ["Enfant de 3 à 11 ans", "Par heure, gratuit avant 3 ans", formatEur(TARIF_BASE * .5)], ["Après 20 h", "Par adulte et par heure", "+ " + formatEur(TARIF_SOIREE)], ["Groupe de 5 adultes", "Forfait de 3 heures", formatEur(FORMULES_GROUPE.groupe5.prix)], ["Groupe de 10 personnes", "Forfait de 3 heures", formatEur(FORMULES_GROUPE.groupe10.prix)]].map(([a, b, c]) => (
+              <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 20, padding: "18px 0", borderBottom: filet }}>
+                <div><div style={{ fontSize: 18, fontWeight: 500 }}>{a}</div><div style={{ color: "#4c5b66", fontSize: 15 }}>{b}</div></div>
+                <div style={{ fontFamily: TITRE, fontSize: 24, whiteSpace: "nowrap" }}>{c.replace(",00", "")}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ flex: "1 1 300px", background: "#e9f1f7", padding: "clamp(24px,3vw,44px)", boxSizing: "border-box", alignSelf: "flex-start" }}>
+          <h3 style={{ margin: "0 0 10px", fontFamily: TITRE, fontWeight: 400, fontSize: 30, lineHeight: 1.2 }}>Estimer ma réservation</h3>
+          {compteur("Adultes", "12 ans et plus", adultes, () => setAdultes(n => Math.max(1, n - 1)), () => complet || setAdultes(n => n + 1))}
+          {compteur("Enfants", "De 3 à 11 ans", enfants, () => setEnfants(n => Math.max(0, n - 1)), () => complet || setEnfants(n => n + 1))}
+          {compteur("Durée", "En journée, avant 20 h", `${heures} h`, () => setHeures(n => Math.max(1, n - 1)), () => setHeures(n => Math.min(8, n + 1)))}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 20, paddingTop: 28 }}>
+            <div aria-live="polite">
+              <div style={{ fontFamily: TITRE, fontSize: 48, lineHeight: 1, whiteSpace: "nowrap" }}>{formatEur(montants.prix)}</div>
+              <div style={{ marginTop: 8, color: "#41525e", minHeight: "1.6em" }}>{montants.remiseFidelite ? `Remise de ${montants.remiseFidelite} % déjà déduite` : montants.prix >= 30 ? "Zéro vis-à-vis offert" : "Hors options"}</div>
+            </div>
+            {annonce.ouvert && <button type="button" onClick={reserver} style={{ ...bouton, background: "#0d1a24", color: "#fff" }}>Voir les créneaux</button>}
+          </div>
+        </div>
+      </section>
+
+      <section id="infos" style={{ background: "#fbf5ea", padding: `clamp(56px,7vw,104px) ${COTE}` }}>
+        <h2 style={h2}>Bon à savoir avant de venir</h2>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "36px 40px", marginTop: 40 }}>
+          {[["Avec des enfants", "Ils restent sous la responsabilité de leurs accompagnateurs. Brassards ou bouée obligatoires pour qui ne sait pas nager."], ["Avant la baignade", "Douche obligatoire, cheveux longs attachés, sans bijoux ni crème solaire."], ["Anniversaires et événements", "Écrivez-nous à l'avance : nous préparons votre venue avec vous."]].map(([a, b]) => (
+            <div key={a} style={{ flex: "1 1 260px", borderTop: "1px solid #f2c879", paddingTop: 20 }}>
+              <h3 style={{ margin: "0 0 8px", fontFamily: TITRE, fontWeight: 400, fontSize: 22 }}>{a}</h3>
+              <p style={{ margin: 0, color: "#41505b" }}>{b}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -1212,14 +1361,14 @@ function PhotoUploader({ label, photos, onChange, reference = null }) {
 
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 5, color: "#2C3E50" }}>{label}</div>
+      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 5, color: "#0d1a24" }}>{label}</div>
       {reference && reference.length > 0 && (
         <div style={{ marginBottom: 7 }}>
-          <div style={{ fontSize: 11, color: "#6b7f8c", marginBottom: 3, fontWeight: 600 }}>📸 Référence :</div>
+          <div style={{ fontSize: 11, color: "#4c5b66", marginBottom: 3, fontWeight: 600 }}>📸 Référence :</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
             {reference.map((p, i) => (
               <div key={i} style={{ position: "relative" }}>
-                <img src={p.url} alt="" style={{ width: 55, height: 55, objectFit: "cover", borderRadius: 7, border: "2px solid #f0c040" }} />
+                <img src={p.url} alt="" style={{ width: 55, height: 55, objectFit: "cover", borderRadius: 3, border: "1px solid #e2b55c" }} />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,.5)", color: "#fff", fontSize: 8, textAlign: "center", borderRadius: "0 0 5px 5px" }}>REF</div>
               </div>
             ))}
@@ -1228,11 +1377,11 @@ function PhotoUploader({ label, photos, onChange, reference = null }) {
       )}
       {/* Deux boutons distincts : prendre une photo OU choisir dans la galerie */}
       <div style={{ display: "flex", gap: 6 }}>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", background: "#39b8f5", color: "#fff", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", background: "#2f7fb8", color: "#fff", borderRadius: 3, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
           📷 Prendre une photo
           <input type="file" accept="image/*" capture="environment" multiple style={{ display: "none" }} onChange={handleFiles} />
         </label>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", background: "#07a0f2", color: "#fff", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", background: "#2270ab", color: "#fff", borderRadius: 3, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
           🖼️ Choisir un fichier
           <input type="file" accept="image/*" multiple style={{ display: "none" }} onChange={handleFiles} />
         </label>
@@ -1242,10 +1391,10 @@ function PhotoUploader({ label, photos, onChange, reference = null }) {
           {photos.map((p, i) => (
             <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
               <div style={{ position: "relative" }}>
-                <img src={p.url} alt="" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 7, border: "2px solid #39b8f5" }} />
-                <button onClick={() => onChange(photos.filter((_, j) => j !== i))} title="Supprimer" style={{ position: "absolute", top: -5, right: -5, background: "#FF6B6B", color: "#fff", border: "none", borderRadius: "50%", width: 17, height: 17, cursor: "pointer", fontSize: 10, fontWeight: 700 }}>×</button>
+                <img src={p.url} alt="" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 3, border: "1px solid #2f7fb8" }} />
+                <button onClick={() => onChange(photos.filter((_, j) => j !== i))} title="Supprimer" style={{ position: "absolute", top: -5, right: -5, background: "#b5382c", color: "#fff", border: "none", borderRadius: "50%", width: 17, height: 17, cursor: "pointer", fontSize: 10, fontWeight: 700 }}>×</button>
                 {/* Remplacer la photo en place, sans devoir la supprimer puis recommencer */}
-                <label title="Remplacer cette photo" style={{ position: "absolute", bottom: -5, right: -5, background: "#07a0f2", color: "#fff", borderRadius: "50%", width: 17, height: 17, cursor: "pointer", fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <label title="Remplacer cette photo" style={{ position: "absolute", bottom: -5, right: -5, background: "#2270ab", color: "#fff", borderRadius: "50%", width: 17, height: 17, cursor: "pointer", fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   🔄
                   <input type="file" accept="image/*" style={{ display: "none" }} onChange={e => {
                     const f = e.target.files[0];
@@ -1261,12 +1410,12 @@ function PhotoUploader({ label, photos, onChange, reference = null }) {
                 <div style={{ display: "flex", gap: 3 }}>
                   <input autoFocus value={nomTemp} onChange={e => setNomTemp(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && validerRenommage(i)}
-                    style={{ width: 64, fontSize: 10, padding: "2px 4px", borderRadius: 4, border: "1px solid #b8e0f8" }} />
-                  <button onClick={() => validerRenommage(i)} style={{ fontSize: 10, padding: "2px 5px", borderRadius: 4, background: "#07a0f2", color: "#fff", border: "none", cursor: "pointer" }}>✓</button>
+                    style={{ width: 64, fontSize: 10, padding: "2px 4px", borderRadius: 4, border: "1px solid #d5dde3" }} />
+                  <button onClick={() => validerRenommage(i)} style={{ fontSize: 10, padding: "2px 5px", borderRadius: 4, background: "#2270ab", color: "#fff", border: "none", cursor: "pointer" }}>✓</button>
                 </div>
               ) : (
                 <div onClick={() => { setRenommageIdx(i); setNomTemp(p.name || ""); }}
-                  style={{ fontSize: 10, color: "#6b7f8c", cursor: "pointer", maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: "underline dotted" }}
+                  style={{ fontSize: 10, color: "#4c5b66", cursor: "pointer", maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: "underline dotted" }}
                   title="Cliquer pour renommer">
                   ✏️ {p.name || "photo"}
                 </div>
@@ -1306,22 +1455,22 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
     return "dispo";
   }
 
-  const couleurs = { passe: "#e0e0e0", ferme: "#f5d0d0", complet: "#fde8b0", dispo: "#c8f0ea", selected: "#07a0f2" };
-  const textCouleurs = { passe: "#aaa", ferme: "#c0706a", complet: "#a07000", dispo: "#07a0f2", selected: "#fff" };
+  const couleurs = { passe: "#dfe4e8", ferme: "#efe9e4", complet: "#f6e6c4", dispo: "#dcebf5", selected: "#1f5f93" };
+  const textCouleurs = { passe: "#6b7780", ferme: "#8a7f77", complet: "#77500f", dispo: "#1f5f93", selected: "#fff" };
 
   return (
     <div>
       {/* Nav mois */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <button onClick={() => setNav(n => { let m = n.month - 1, y = n.year; if (m < 0) { m = 11; y--; } return { year: y, month: m }; })}
-          style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#07a0f2", padding: "4px 10px" }}>‹</button>
-        <span style={{ fontWeight: 700, fontSize: 15, color: "#07a0f2" }}>{MOIS[month]} {year}</span>
+          style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#1f5f93", padding: "8px 16px" }}>‹</button>
+        <span style={{ fontWeight: 700, fontSize: 18, color: "#0d1a24" }}>{MOIS[month]} {year}</span>
         <button onClick={() => setNav(n => { let m = n.month + 1, y = n.year; if (m > 11) { m = 0; y++; } return { year: y, month: m }; })}
-          style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#07a0f2", padding: "4px 10px" }}>›</button>
+          style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#1f5f93", padding: "8px 16px" }}>›</button>
       </div>
       {/* Jours semaine */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3, marginBottom: 3 }}>
-        {JOURS.map(j => <div key={j} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: "#6b7f8c", padding: "2px 0" }}>{j}</div>)}
+        {JOURS.map(j => <div key={j} style={{ textAlign: "center", fontSize: 14, fontWeight: 700, color: "#4c5b66", padding: "2px 0" }}>{j}</div>)}
       </div>
       {/* Cases */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3 }}>
@@ -1334,12 +1483,12 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
           return (
             <div key={i} onClick={() => cliquable && onSelectDate(iso)}
               style={{
-                borderRadius: 8, padding: "6px 2px", textAlign: "center",
+                borderRadius: 3, padding: "10px 2px", textAlign: "center",
                 background: sel ? couleurs.selected : couleurs[st],
                 color: sel ? textCouleurs.selected : textCouleurs[st],
-                fontWeight: sel ? 700 : 600, fontSize: 13,
+                fontWeight: sel ? 700 : 600, fontSize: 16,
                 cursor: cliquable ? "pointer" : "default",
-                border: sel ? "2px solid #07a0f2" : "2px solid transparent",
+                border: sel ? "1px solid #1f5f93" : "1px solid transparent",
                 transition: "all .15s",
               }}>
               {d}
@@ -1349,10 +1498,10 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
       </div>
       {/* Légende */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        {[["#c8f0ea", "#07a0f2", "Disponible"], ["#fde8b0", "#a07000", "Complet"], ["#f5d0d0", "#c0706a", "Fermé"], ["#e0e0e0", "#aaa", "Passé"]].map(([bg, col, label]) => (
-          <div key={label} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11 }}>
+        {[["#dcebf5", "#1f5f93", "Disponible"], ["#f6e6c4", "#77500f", "Complet"], ["#efe9e4", "#8a7f77", "Fermé"], ["#dfe4e8", "#6b7780", "Passé"]].map(([bg, col, label]) => (
+          <div key={label} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 14 }}>
             <div style={{ width: 12, height: 12, borderRadius: 3, background: bg, border: `1px solid ${col}` }} />
-            <span style={{ color: "#6b7f8c" }}>{label}</span>
+            <span style={{ color: "#4c5b66" }}>{label}</span>
           </div>
         ))}
       </div>
@@ -1392,16 +1541,16 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
     onToggle(next);
   }
 
-  const coulBg = { libre: "#e8f6fe", reserve: "#ffd6d6", tampon: "#ffe8b0", ferme: "#f0f0f0", passe: "#f0f0f0" };
-  const coulText = { libre: "#07a0f2", reserve: "#c0302a", tampon: "#a06000", ferme: "#bbb", passe: "#bbb" };
+  const coulBg = { libre: "#e9f1f7", reserve: "#f3dcd8", tampon: "#f6e6c4", ferme: "#f0f0f0", passe: "#f0f0f0" };
+  const coulText = { libre: "#1f5f93", reserve: "#a8322a", tampon: "#77500f", ferme: "#7f8b94", passe: "#7f8b94" };
 
   return (
     <div>
-      <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 10, lineHeight: 1.5 }}>
-        Chaque bouton représente un bloc de <strong style={{color:"#07a0f2"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#07a0f2"}}>1 heure</strong> (2 blocs).<br/>
-        <span style={{ fontSize: 12 }}>⏳ Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
+      <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 10, lineHeight: 1.5 }}>
+        Chaque bouton représente un bloc de <strong style={{color:"#1f5f93"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#1f5f93"}}>1 heure</strong> (2 blocs).<br/>
+        <span style={{ fontSize: 14 }}>Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 6 }}>
         {ALL_SLOTS.map(h => {
           const st = statuts[h];
           const sel = creneaux.includes(h);
@@ -1412,51 +1561,51 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
           const adjacent = creneaux.length > 0 && (h === Math.min(...creneaux) - PAS || h === Math.max(...creneaux) + PAS);
 
           let bg, color, border;
-          if (sel) { bg = "#07a0f2"; color = "#fff"; border = "2px solid #07a0f2"; }
-          else if (cliquable && (creneaux.length === 0 || adjacent)) { bg = "#e8f6fe"; color = "#07a0f2"; border = "2px dashed #39b8f5"; }
-          else { bg = coulBg[st] || "#f0f0f0"; color = coulText[st] || "#bbb"; border = "2px solid transparent"; }
+          if (sel) { bg = "#1f5f93"; color = "#fff"; border = "1px solid #1f5f93"; }
+          else if (cliquable && (creneaux.length === 0 || adjacent)) { bg = "#e9f1f7"; color = "#1f5f93"; border = "1px solid #2f7fb8"; }
+          else { bg = coulBg[st] || "#f0f0f0"; color = coulText[st] || "#7f8b94"; border = "1px solid transparent"; }
 
           return (
             <div key={h} onClick={() => toggleHeure(h)}
               style={{
-                borderRadius: 10, padding: "8px 3px", fontSize: 10, fontWeight: 700,
+                borderRadius: 3, padding: "9px 2px", fontSize: 14, fontWeight: 700,
                 background: bg, color, border,
                 cursor: cliquable ? "pointer" : "not-allowed",
-                minWidth: 62, textAlign: "center",
+                textAlign: "center",
                 transition: "all .15s",
                 position: "relative",
               }}>
-              {padH(h)}<span style={{ fontWeight: 400, opacity: .75 }}>→{padH(h + PAS)}</span>
+              {padH(h)}<span style={{ fontWeight: 400, opacity: 1 }}>→{padH(h + PAS)}</span>
               <br />
-              <span style={{ fontSize: 9, fontWeight: 400, opacity: .85 }}>
+              <span style={{ fontSize: 14, fontWeight: 400 }}>
                 {sel ? (isMin && isMax ? "✓ 30 min" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
                  st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "passe" ? "Passé" : st === "ferme" ? "Fermé" : "Libre"}
               </span>
-              {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 8, color: "#f0a500", marginTop: 1 }}>+1€/h 🌙</div>}
+              {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 14, color: "#8a5d10", marginTop: 1 }}>+1€/h </div>}
             </div>
           );
         })}
       </div>
       {creneaux.length > 0 && (
-        <div style={{ marginTop: 12, background: "#07a0f2", borderRadius: 10, padding: "10px 14px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 13, fontWeight: 600 }}>
+        <div style={{ marginTop: 12, background: "#2270ab", borderRadius: 3, padding: "10px 14px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>
             {padH(Math.min(...creneaux))} → {padH(Math.max(...creneaux) + PAS)}
           </div>
           <div style={{ fontWeight: 700, fontSize: 15 }}>{formatDuree(creneaux.length)} sélectionnée{creneaux.length > 2 ? "s" : ""}</div>
-          <button onClick={() => onToggle([])} style={{ background: "rgba(255,255,255,.25)", border: "none", color: "#fff", borderRadius: 6, padding: "4px 10px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>Effacer</button>
+          <button onClick={() => onToggle([])} style={{ background: "rgba(255,255,255,.25)", border: "none", color: "#fff", borderRadius: 3, padding: "4px 10px", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>Effacer</button>
         </div>
       )}
       {creneaux.length === 1 && (
-        <div style={{ marginTop: 8, background: "#fff6e0", border: "1.5px solid #f0c040", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "#a06000", fontWeight: 600 }}>
-          ⏱ Réservation minimum : 1 heure. Ajoutez au moins un créneau de 30 minutes.
+        <div style={{ marginTop: 8, background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "8px 12px", fontSize: 14, color: "#77500f", fontWeight: 600 }}>
+          Réservation minimum : 1 heure. Ajoutez au moins un créneau de 30 minutes.
         </div>
       )}
       {/* Légende */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        {[["#07a0f2","#fff","Sélectionné"],["#e8f6fe","#07a0f2","Libre"],["#ffd6d6","#c0302a","Réservé"],["#ffe8b0","#a06000","Indisponible"],["#f0f0f0","#bbb","Fermé"],["#f0f0f0","#bbb","Passé"]].map(([bg,col,label])=>(
-          <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:11}}>
+        {[["#1f5f93","#fff","Sélectionné"],["#e9f1f7","#1f5f93","Libre"],["#f3dcd8","#a8322a","Réservé"],["#f6e6c4","#77500f","Indisponible"],["#f0f0f0","#7f8b94","Fermé"],["#f0f0f0","#7f8b94","Passé"]].map(([bg,col,label])=>(
+          <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:14}}>
             <div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${col}`}}/>
-            <span style={{color:"#6b7f8c"}}>{label}</span>
+            <span style={{color:"#4c5b66"}}>{label}</span>
           </div>
         ))}
       </div>
@@ -1465,16 +1614,18 @@ function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onTogg
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const card = { background: "#fff", borderRadius: 20, boxShadow: "0 4px 24px rgba(0,0,0,.06)", padding: "20px 16px", marginBottom: 14 };
-const btnP = { background: "#07a0f2", color: "#fff", border: "none", borderRadius: 50, padding: "14px 24px", fontSize: 15, fontWeight: 800, cursor: "pointer", width: "100%", marginTop: 8, boxShadow: "0 4px 14px rgba(7,160,242,.30)" };
-const btnS = { background: "#fff", color: "#07a0f2", border: "2px solid #07a0f2", borderRadius: 50, padding: "12px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer", width: "100%", marginTop: 8 };
-const lbl = { fontSize: 13, fontWeight: 600, color: "#07a0f2", marginBottom: 4, display: "block" };
-const inp = { width: "100%", padding: "10px 12px", borderRadius: 8, fontSize: 15, border: "1.5px solid #b8e0f8", outline: "none", background: "#fff", boxSizing: "border-box", fontFamily: "Inter,sans-serif" };
+const card = { background: "#fff", border: "1px solid #e6e1d6", borderRadius: 3, padding: "clamp(20px,4vw,32px)", marginBottom: 18 };
+const btnP = { background: "#0d1a24", color: "#fff", border: "none", borderRadius: 3, padding: "15px 24px", fontSize: 16, fontWeight: 600, cursor: "pointer", width: "100%", marginTop: 8 };
+const btnS = { background: "transparent", color: "#0d1a24", border: "1px solid #0d1a24", borderRadius: 3, padding: "14px 24px", fontSize: 16, fontWeight: 600, cursor: "pointer", width: "100%", marginTop: 10 };
+const lbl = { fontSize: 15, fontWeight: 600, color: "#0d1a24", marginBottom: 5, display: "block" };
+const inp = { width: "100%", padding: "12px 13px", borderRadius: 3, fontSize: 16, border: "1px solid #9fb0bd", background: "#fff", boxSizing: "border-box", fontFamily: "Figtree,sans-serif" };
+const TITRE = "'Tenor Sans','Gill Sans',sans-serif";
+const COTE = "clamp(20px,6vw,96px)";
 
 // ─── Composant Gestion Annonce ───────────────────────────────────────────────
 function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
   const [ongletAnnonce, setOngletAnnonce] = useState("infos");
-  const tabStyle = t => ({ flex:1, padding:"8px 0", borderRadius:7, fontSize:11, fontWeight:600, border:"none", cursor:"pointer", background:ongletAnnonce===t?"#07a0f2":"#e8f4f7", color:ongletAnnonce===t?"#fff":"#07a0f2" });
+  const tabStyle = t => ({ flex:1, padding:"8px 0", borderRadius:3, fontSize:11, fontWeight:600, border:"none", cursor:"pointer", background:ongletAnnonce===t?"#2270ab":"#eef3f7", color:ongletAnnonce===t?"#fff":"#1f5f93" });
 
   // Brouillon local : les modifications ne sont appliquées qu'au clic sur "Enregistrer"
   const [brouillon, setBrouillon] = useState(annonce);
@@ -1520,11 +1671,11 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
   const BoutonSauvegarde = () => (
     <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:14 }}>
       <button onClick={enregistrer} disabled={!modifie || enregistrementEnCours}
-        style={{ flex:1, padding:"12px", borderRadius:10, background: (modifie && !enregistrementEnCours) ? "#07a0f2" : "#e0e0e0", color: (modifie && !enregistrementEnCours) ? "#fff" : "#aaa", border:"none", fontWeight:700, fontSize:14, cursor: (modifie && !enregistrementEnCours) ? "pointer" : "not-allowed", transition:"all .2s" }}>
+        style={{ flex:1, padding:"12px", borderRadius:3, background: (modifie && !enregistrementEnCours) ? "#2270ab" : "#dfe4e8", color: (modifie && !enregistrementEnCours) ? "#fff" : "#6b7780", border:"none", fontWeight:700, fontSize:14, cursor: (modifie && !enregistrementEnCours) ? "pointer" : "not-allowed", transition:"all .2s" }}>
         {enregistrementEnCours ? "⏳ Enregistrement..." : "💾 Enregistrer les modifications"}
       </button>
       {modifie && !enregistrementEnCours && (
-        <button onClick={annulerModifs} style={{ padding:"12px 16px", borderRadius:10, background:"#fff", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:600, fontSize:13, cursor:"pointer" }}>
+        <button onClick={annulerModifs} style={{ padding:"12px 16px", borderRadius:3, background:"#fff", color:"#b5382c", border:"1px solid #b5382c", fontWeight:600, fontSize:13, cursor:"pointer" }}>
           Annuler
         </button>
       )}
@@ -1534,17 +1685,17 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
   const BandeauStatut = () => (
     <>
       {sauvegarde && (
-        <div style={{ background:"#e8f6fe", border:"1.5px solid #39b8f5", borderRadius:10, padding:"10px 14px", marginBottom:12, color:"#07a0f2", fontWeight:600, fontSize:13, display:"flex", alignItems:"center", gap:8 }}>
+        <div style={{ background:"#e9f1f7", border:"1px solid #2f7fb8", borderRadius:3, padding:"10px 14px", marginBottom:12, color:"#1f5f93", fontWeight:600, fontSize:13, display:"flex", alignItems:"center", gap:8 }}>
           ✅ Modifications enregistrées avec succès
         </div>
       )}
       {erreurSauvegarde && (
-        <div style={{ background:"#fff0f0", border:"1.5px solid #FF6B6B", borderRadius:10, padding:"10px 14px", marginBottom:12, color:"#c0302a", fontWeight:600, fontSize:13 }}>
+        <div style={{ background:"#faeeec", border:"1px solid #b5382c", borderRadius:3, padding:"10px 14px", marginBottom:12, color:"#a8322a", fontWeight:600, fontSize:13 }}>
           ❌ Erreur lors de l'enregistrement — vérifiez votre connexion et réessayez
         </div>
       )}
       {modifie && !sauvegarde && !enregistrementEnCours && (
-        <div style={{ background:"#fff8e1", border:"1.5px solid #f0c040", borderRadius:10, padding:"10px 14px", marginBottom:12, color:"#a06000", fontWeight:600, fontSize:13, display:"flex", alignItems:"center", gap:8 }}>
+        <div style={{ background:"#fbf5ea", border:"1px solid #e2b55c", borderRadius:3, padding:"10px 14px", marginBottom:12, color:"#77500f", fontWeight:600, fontSize:13, display:"flex", alignItems:"center", gap:8 }}>
           ⚠️ Modifications non enregistrées — pensez à cliquer sur "Enregistrer"
         </div>
       )}
@@ -1564,98 +1715,98 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 
       {/* Boutons aperçu / statut */}
       <div style={{ display:"flex", gap:8, marginBottom:14 }}>
-        <button onClick={onVoir} style={{ flex:1, padding:"9px", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+        <button onClick={onVoir} style={{ flex:1, padding:"9px", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
           👁 Voir l'annonce
         </button>
         <button onClick={()=>setBrouillon(a=>({...a,ouvert:!a.ouvert}))}
-          style={{ flex:1, padding:"9px", borderRadius:9, background:brouillon.ouvert?"#FF6B6B":"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+          style={{ flex:1, padding:"9px", borderRadius:3, background:brouillon.ouvert?"#b5382c":"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
           {brouillon.ouvert?"✗ Fermer l'annonce":"✓ Ouvrir l'annonce"}
         </button>
       </div>
 
       {/* ── INFOS ── */}
       {ongletAnnonce==="infos" && (
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:12 }}>📝 Informations générales</div>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>📝 Informations générales</div>
           <div style={{ marginBottom:10 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Titre</label>
-            <input style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:14, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.titre} onChange={e=>setBrouillon(a=>({...a,titre:e.target.value}))}/>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Titre</label>
+            <input style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:14, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.titre} onChange={e=>setBrouillon(a=>({...a,titre:e.target.value}))}/>
           </div>
           <div style={{ marginBottom:10 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Description</label>
-            <textarea style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:12, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box", height:180, resize:"vertical", lineHeight:1.6 }} value={brouillon.description} onChange={e=>setBrouillon(a=>({...a,description:e.target.value}))}/>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Description</label>
+            <textarea style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:12, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box", height:180, resize:"vertical", lineHeight:1.6 }} value={brouillon.description} onChange={e=>setBrouillon(a=>({...a,description:e.target.value}))}/>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr", gap:8, marginBottom:10 }}>
-            <div><label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Adresse</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.adresse} onChange={e=>setBrouillon(a=>({...a,adresse:e.target.value}))}/></div>
-            <div><label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>CP</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.codePostal} onChange={e=>setBrouillon(a=>({...a,codePostal:e.target.value}))}/></div>
-            <div><label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Ville</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.ville} onChange={e=>setBrouillon(a=>({...a,ville:e.target.value}))}/></div>
+            <div><label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Adresse</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.adresse} onChange={e=>setBrouillon(a=>({...a,adresse:e.target.value}))}/></div>
+            <div><label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>CP</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.codePostal} onChange={e=>setBrouillon(a=>({...a,codePostal:e.target.value}))}/></div>
+            <div><label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Ville</label><input style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.ville} onChange={e=>setBrouillon(a=>({...a,ville:e.target.value}))}/></div>
           </div>
           <div style={{ marginBottom:12 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:6, display:"block" }}>Capacité maximale</label>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:6, display:"block" }}>Capacité maximale</label>
             <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-              <button onClick={()=>setBrouillon(a=>({...a,capaciteMax:Math.max(1,a.capaciteMax-1)}))} style={{ width:32,height:32,borderRadius:"50%",border:"2px solid #07a0f2",background:"#fff",color:"#07a0f2",fontSize:18,fontWeight:700,cursor:"pointer" }}>−</button>
+              <button onClick={()=>setBrouillon(a=>({...a,capaciteMax:Math.max(1,a.capaciteMax-1)}))} style={{ width:32,height:32,borderRadius:"50%",border:"1px solid #1f5f93",background:"#fff",color:"#1f5f93",fontSize:18,fontWeight:700,cursor:"pointer" }}>−</button>
               <span style={{ fontWeight:700, fontSize:18 }}>{brouillon.capaciteMax} pers.</span>
-              <button onClick={()=>setBrouillon(a=>({...a,capaciteMax:a.capaciteMax+1}))} style={{ width:32,height:32,borderRadius:"50%",border:"none",background:"#07a0f2",color:"#fff",fontSize:18,fontWeight:700,cursor:"pointer" }}>+</button>
+              <button onClick={()=>setBrouillon(a=>({...a,capaciteMax:a.capaciteMax+1}))} style={{ width:32,height:32,borderRadius:"50%",border:"none",background:"#2270ab",color:"#fff",fontSize:18,fontWeight:700,cursor:"pointer" }}>+</button>
             </div>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:12 }}>
             <div>
-              <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Vis-à-vis</label>
-              <select style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.visAVis} onChange={e=>setBrouillon(a=>({...a,visAVis:e.target.value}))}>
+              <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Vis-à-vis</label>
+              <select style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.visAVis} onChange={e=>setBrouillon(a=>({...a,visAVis:e.target.value}))}>
                 <option value="aucun">Aucun</option><option value="leger">Léger</option><option value="complet">Complet</option>
               </select>
             </div>
             <div>
-              <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Présence</label>
-              <select style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.presenceProprietaire} onChange={e=>setBrouillon(a=>({...a,presenceProprietaire:e.target.value}))}>
+              <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Présence</label>
+              <select style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.presenceProprietaire} onChange={e=>setBrouillon(a=>({...a,presenceProprietaire:e.target.value}))}>
                 <option value="oui">Oui</option><option value="non">Non</option><option value="occasionnellement">Occasionnellement</option>
               </select>
             </div>
             <div>
-              <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Entretien</label>
-              <select style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.produitEntretien} onChange={e=>setBrouillon(a=>({...a,produitEntretien:e.target.value}))}>
+              <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Entretien</label>
+              <select style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.produitEntretien} onChange={e=>setBrouillon(a=>({...a,produitEntretien:e.target.value}))}>
                 <option value="chlore">Chlore</option><option value="sel">Sel</option><option value="brome">Brome</option><option value="autres">Autres</option>
               </select>
             </div>
           </div>
           <div style={{ marginBottom:12 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:8, display:"block" }}>Équipements</label>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:8, display:"block" }}>Équipements</label>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6 }}>
               {Object.entries(EQUIPEMENTS_LABELS).map(([k,[emoji,label]])=>(
-                <label key={k} style={{ display:"flex", alignItems:"center", gap:7, cursor:"pointer", padding:"7px 9px", borderRadius:8, background:brouillon.equipements[k]?"#e8f6fe":"#f5f5f5", border:`1px solid ${brouillon.equipements[k]?"#39b8f5":"#e0e0e0"}` }}>
-                  <input type="checkbox" checked={!!brouillon.equipements[k]} onChange={e=>setBrouillon(a=>({...a,equipements:{...a.equipements,[k]:e.target.checked}}))} style={{ accentColor:"#07a0f2" }}/>
-                  <span style={{ fontSize:12, fontWeight:600, color:brouillon.equipements[k]?"#07a0f2":"#888" }}>{emoji} {label}</span>
+                <label key={k} style={{ display:"flex", alignItems:"center", gap:7, cursor:"pointer", padding:"7px 9px", borderRadius:3, background:brouillon.equipements[k]?"#e9f1f7":"#f5f5f5", border:`1px solid ${brouillon.equipements[k]?"#2f7fb8":"#dfe4e8"}` }}>
+                  <input type="checkbox" checked={!!brouillon.equipements[k]} onChange={e=>setBrouillon(a=>({...a,equipements:{...a.equipements,[k]:e.target.checked}}))} style={{ accentColor:"#2270ab" }}/>
+                  <span style={{ fontSize:12, fontWeight:600, color:brouillon.equipements[k]?"#1f5f93":"#5c6a75" }}>{emoji} {label}</span>
                 </label>
               ))}
               {/* Équipements personnalisés ajoutés par la propriétaire (ex : parking) */}
               {(brouillon.equipementsPerso||[]).map((eq,i)=>(
-                <label key={eq.id} style={{ display:"flex", alignItems:"center", gap:7, cursor:"pointer", padding:"7px 9px", borderRadius:8, background:eq.actif?"#e8f6fe":"#f5f5f5", border:`1px solid ${eq.actif?"#39b8f5":"#e0e0e0"}` }}>
-                  <input type="checkbox" checked={!!eq.actif} onChange={e=>setBrouillon(a=>({...a,equipementsPerso:(a.equipementsPerso||[]).map((x,j)=>j===i?{...x,actif:e.target.checked}:x)}))} style={{ accentColor:"#07a0f2" }}/>
-                  <span style={{ fontSize:12, fontWeight:600, color:eq.actif?"#07a0f2":"#888", flex:1 }}>{eq.emoji} {eq.label}</span>
+                <label key={eq.id} style={{ display:"flex", alignItems:"center", gap:7, cursor:"pointer", padding:"7px 9px", borderRadius:3, background:eq.actif?"#e9f1f7":"#f5f5f5", border:`1px solid ${eq.actif?"#2f7fb8":"#dfe4e8"}` }}>
+                  <input type="checkbox" checked={!!eq.actif} onChange={e=>setBrouillon(a=>({...a,equipementsPerso:(a.equipementsPerso||[]).map((x,j)=>j===i?{...x,actif:e.target.checked}:x)}))} style={{ accentColor:"#2270ab" }}/>
+                  <span style={{ fontSize:12, fontWeight:600, color:eq.actif?"#1f5f93":"#5c6a75", flex:1 }}>{eq.emoji} {eq.label}</span>
                   <button type="button" onClick={ev=>{ ev.preventDefault(); if(window.confirm(`Supprimer l'équipement "${eq.label}" ?`)) setBrouillon(a=>({...a,equipementsPerso:(a.equipementsPerso||[]).filter((_,j)=>j!==i)})); }}
-                    style={{ background:"none", border:"none", color:"#FF6B6B", cursor:"pointer", fontSize:13, fontWeight:700, padding:0 }}>×</button>
+                    style={{ background:"none", border:"none", color:"#b5382c", cursor:"pointer", fontSize:13, fontWeight:700, padding:0 }}>×</button>
                 </label>
               ))}
             </div>
             {/* Formulaire d'ajout d'un équipement personnalisé */}
-            <div style={{ background:"#f8f9fa", borderRadius:10, padding:"10px 12px", marginTop:8 }}>
-              <div style={{ fontSize:12, fontWeight:700, color:"#07a0f2", marginBottom:6 }}>➕ Ajouter un équipement (ex : Parking extérieur)</div>
+            <div style={{ background:"#faf7f1", borderRadius:3, padding:"10px 12px", marginTop:8 }}>
+              <div style={{ fontSize:12, fontWeight:700, color:"#1f5f93", marginBottom:6 }}>➕ Ajouter un équipement (ex : Parking extérieur)</div>
               <div style={{ display:"flex", gap:7, alignItems:"center" }}>
-                <button type="button" onClick={()=>setEqEmojiOuvert(v=>!v)} style={{ width:38, height:38, borderRadius:8, border:"1.5px solid #b8e0f8", background:"#fff", fontSize:18, cursor:"pointer" }}>{eqNouvelEmoji}</button>
-                <input value={eqNouveauLabel} onChange={e=>setEqNouveauLabel(e.target.value)} placeholder="Nom de l'équipement" style={{ flex:1, padding:"9px 12px", borderRadius:8, border:"1.5px solid #b8e0f8", fontSize:13 }}/>
+                <button type="button" onClick={()=>setEqEmojiOuvert(v=>!v)} style={{ width:38, height:38, borderRadius:3, border:"1px solid #d5dde3", background:"#fff", fontSize:18, cursor:"pointer" }}>{eqNouvelEmoji}</button>
+                <input value={eqNouveauLabel} onChange={e=>setEqNouveauLabel(e.target.value)} placeholder="Nom de l'équipement" style={{ flex:1, padding:"9px 12px", borderRadius:3, border:"1px solid #d5dde3", fontSize:13 }}/>
                 <button type="button" onClick={()=>{
                   const label = eqNouveauLabel.trim();
                   if (!label) return;
                   setBrouillon(a=>({...a, equipementsPerso:[...(a.equipementsPerso||[]), { id:"eqp_"+Date.now(), emoji:eqNouvelEmoji, label, actif:true }]}));
                   setEqNouveauLabel(""); setEqEmojiOuvert(false);
-                }} style={{ padding:"9px 16px", borderRadius:8, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>Ajouter</button>
+                }} style={{ padding:"9px 16px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>Ajouter</button>
               </div>
               {eqEmojiOuvert && <SelecteurEmoji onChoisir={em=>{ setEqNouvelEmoji(em); setEqEmojiOuvert(false); }}/>}
             </div>
           </div>
           <div>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Délai minimum avant réservation (heures)</label>
-            <input type="number" min={0} max={72} style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:14, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.delaiReservation} onChange={e=>setBrouillon(a=>({...a,delaiReservation:+e.target.value}))}/>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Délai minimum avant réservation (heures)</label>
+            <input type="number" min={0} max={72} style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:14, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.delaiReservation} onChange={e=>setBrouillon(a=>({...a,delaiReservation:+e.target.value}))}/>
           </div>
         </div>
       )}
@@ -1663,10 +1814,10 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 
       {/* ── PHOTOS ── */}
       {ongletAnnonce==="photos" && (
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:6 }}>📷 Photos</div>
-          <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:12 }}>⭐ = photo principale · ▲▼ = réordonner · 🗑 = supprimer</div>
-          <label style={{ display:"inline-block", padding:"10px 18px", background:"#07a0f2", color:"#fff", borderRadius:9, cursor:"pointer", fontSize:14, fontWeight:700, marginBottom:14 }}>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", fontWeight:400, marginBottom:6 }}>📷 Photos</div>
+          <div style={{ fontSize:13, color:"#4c5b66", marginBottom:12 }}>⭐ = photo principale · ▲▼ = réordonner · 🗑 = supprimer</div>
+          <label style={{ display:"inline-block", padding:"10px 18px", background:"#2270ab", color:"#fff", borderRadius:3, cursor:"pointer", fontSize:14, fontWeight:700, marginBottom:14 }}>
             📷 Ajouter des photos
             <input type="file" multiple accept="image/*" style={{ display:"none" }} onChange={e=>{
               const files=Array.from(e.target.files);
@@ -1683,20 +1834,20 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
             }}/>
           </label>
           {brouillon.photos.length===0 ? (
-            <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"20px", border:"2px dashed #b8e0f8", borderRadius:10 }}>
+            <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"20px", border:"1px dashed #d5dde3", borderRadius:3 }}>
               Aucune photo ajoutée
             </div>
           ) : brouillon.photos.map((url,i)=>(
-            <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px", borderRadius:10, background:"#f0f9ff", marginBottom:8, border:`2px solid ${brouillon.photoUne===i?"#f0c040":"#e0e0e0"}` }}>
-              <img src={url} alt="" style={{ width:70,height:60,objectFit:"cover",borderRadius:8,flexShrink:0 }}/>
-              <div style={{ flex:1, fontSize:12, color:"#6b7f8c" }}>
+            <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px", borderRadius:3, background:"#f4f8fb", marginBottom:8, border:`1px solid ${brouillon.photoUne===i?"#e2b55c":"#dfe4e8"}` }}>
+              <img src={url} alt="" style={{ width:70,height:60,objectFit:"cover",borderRadius:3,flexShrink:0 }}/>
+              <div style={{ flex:1, fontSize:12, color:"#4c5b66" }}>
                 Photo {i+1}{brouillon.photoUne===i?" ⭐":""}
               </div>
               <div style={{ display:"flex", gap:4 }}>
-                <button title="Photo principale" onClick={()=>setBrouillon(a=>({...a,photoUne:i}))} style={{ width:30,height:30,borderRadius:7,border:"none",background:brouillon.photoUne===i?"#f0c040":"#e8f4f7",cursor:"pointer",fontSize:14 }}>⭐</button>
-                <button title="Monter" onClick={()=>setBrouillon(a=>{if(i===0)return a;const p=[...a.photos];[p[i-1],p[i]]=[p[i],p[i-1]];return{...a,photos:p,photoUne:a.photoUne===i?i-1:a.photoUne===i-1?i:a.photoUne};})} disabled={i===0} style={{ width:30,height:30,borderRadius:7,border:"none",background:"#e8f4f7",cursor:i===0?"not-allowed":"pointer",fontSize:12,opacity:i===0?.4:1 }}>▲</button>
-                <button title="Descendre" onClick={()=>setBrouillon(a=>{if(i===a.photos.length-1)return a;const p=[...a.photos];[p[i],p[i+1]]=[p[i+1],p[i]];return{...a,photos:p,photoUne:a.photoUne===i?i+1:a.photoUne===i+1?i:a.photoUne};})} disabled={i===brouillon.photos.length-1} style={{ width:30,height:30,borderRadius:7,border:"none",background:"#e8f4f7",cursor:i===brouillon.photos.length-1?"not-allowed":"pointer",fontSize:12,opacity:i===brouillon.photos.length-1?.4:1 }}>▼</button>
-                <button title="Supprimer" onClick={()=>setBrouillon(a=>{const p=a.photos.filter((_,j)=>j!==i);return{...a,photos:p,photoUne:p.length===0?null:a.photoUne===i?0:a.photoUne>i?a.photoUne-1:a.photoUne};})} style={{ width:30,height:30,borderRadius:7,border:"none",background:"#fff0f0",color:"#FF6B6B",cursor:"pointer",fontSize:14 }}aria-label={`Supprimer la photo ${i+1}`}>🗑</button>
+                <button title="Photo principale" onClick={()=>setBrouillon(a=>({...a,photoUne:i}))} style={{ width:30,height:30,borderRadius:3,border:"none",background:brouillon.photoUne===i?"#e2b55c":"#eef3f7",cursor:"pointer",fontSize:14 }}>⭐</button>
+                <button title="Monter" onClick={()=>setBrouillon(a=>{if(i===0)return a;const p=[...a.photos];[p[i-1],p[i]]=[p[i],p[i-1]];return{...a,photos:p,photoUne:a.photoUne===i?i-1:a.photoUne===i-1?i:a.photoUne};})} disabled={i===0} style={{ width:30,height:30,borderRadius:3,border:"none",background:"#eef3f7",cursor:i===0?"not-allowed":"pointer",fontSize:12,opacity:i===0?.4:1 }}>▲</button>
+                <button title="Descendre" onClick={()=>setBrouillon(a=>{if(i===a.photos.length-1)return a;const p=[...a.photos];[p[i],p[i+1]]=[p[i+1],p[i]];return{...a,photos:p,photoUne:a.photoUne===i?i+1:a.photoUne===i+1?i:a.photoUne};})} disabled={i===brouillon.photos.length-1} style={{ width:30,height:30,borderRadius:3,border:"none",background:"#eef3f7",cursor:i===brouillon.photos.length-1?"not-allowed":"pointer",fontSize:12,opacity:i===brouillon.photos.length-1?.4:1 }}>▼</button>
+                <button title="Supprimer" onClick={()=>setBrouillon(a=>{const p=a.photos.filter((_,j)=>j!==i);return{...a,photos:p,photoUne:p.length===0?null:a.photoUne===i?0:a.photoUne>i?a.photoUne-1:a.photoUne};})} style={{ width:30,height:30,borderRadius:3,border:"none",background:"#faeeec",color:"#b5382c",cursor:"pointer",fontSize:14 }}aria-label={`Supprimer la photo ${i+1}`}>🗑</button>
               </div>
             </div>
           ))}
@@ -1706,47 +1857,47 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 
       {/* ── RÈGLEMENT ── */}
       {ongletAnnonce==="reglement" && (
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:12 }}>📋 Règlement & autorisations</div>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>📋 Règlement & autorisations</div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr", gap:8, marginBottom:14 }}>
             {[["enfants","👶","Convient aux enfants (0-12 ans)"],["naturisme","🧘","Naturisme autorisé"],
               ["burkini","👙","Burkini autorisé"],["evenements","🎉","Événements autorisés"],
               ["alcool","🍷","Alcool autorisé"],["fumeur","🚬","Espace fumeur"],
               ["animaux","🐾","Animaux acceptés"],["musique","🎵","Musique autorisée"]].map(([k,emoji,label])=>(
-              <label key={k} style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer", padding:"10px 12px", borderRadius:10, background:brouillon.reglement[k]?"#e8f6fe":"#f5f5f5", border:`1.5px solid ${brouillon.reglement[k]?"#39b8f5":"#e0e0e0"}` }}>
-                <input type="checkbox" checked={!!brouillon.reglement[k]} onChange={e=>setBrouillon(a=>({...a,reglement:{...a.reglement,[k]:e.target.checked}}))} style={{ width:18,height:18,accentColor:"#07a0f2" }}/>
+              <label key={k} style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer", padding:"10px 12px", borderRadius:3, background:brouillon.reglement[k]?"#e9f1f7":"#f5f5f5", border:`1px solid ${brouillon.reglement[k]?"#2f7fb8":"#dfe4e8"}` }}>
+                <input type="checkbox" checked={!!brouillon.reglement[k]} onChange={e=>setBrouillon(a=>({...a,reglement:{...a.reglement,[k]:e.target.checked}}))} style={{ width:18,height:18,accentColor:"#2270ab" }}/>
                 <span style={{ fontSize:16 }}>{emoji}</span>
-                <span style={{ fontSize:13, fontWeight:600, color:brouillon.reglement[k]?"#07a0f2":"#888" }}>{label}</span>
+                <span style={{ fontSize:13, fontWeight:600, color:brouillon.reglement[k]?"#1f5f93":"#5c6a75" }}>{label}</span>
                 <span style={{ marginLeft:"auto", fontSize:16 }}>{brouillon.reglement[k]?"✅":"❌"}</span>
               </label>
             ))}
           </div>
           <div style={{ marginBottom:10 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Délai minimum avant réservation (heures)</label>
-            <input type="number" min={0} max={72} style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:14, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.delaiReservation} onChange={e=>setBrouillon(a=>({...a,delaiReservation:+e.target.value}))}/>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Délai minimum avant réservation (heures)</label>
+            <input type="number" min={0} max={72} style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:14, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }} value={brouillon.delaiReservation} onChange={e=>setBrouillon(a=>({...a,delaiReservation:+e.target.value}))}/>
           </div>
           <div>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:8, display:"block" }}>Précisions supplémentaires (règles de vie sur place)</label>
+            <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:8, display:"block" }}>Précisions supplémentaires (règles de vie sur place)</label>
             {brouillon.precisions.map((p, i) => (
-              <div key={p.id} style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8, background:"#f5f5f5", borderRadius:9, padding:"9px 10px" }}>
+              <div key={p.id} style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8, background:"#f5f5f5", borderRadius:3, padding:"9px 10px" }}>
                 <span style={{ fontSize:18, flexShrink:0 }}>{p.emoji}</span>
                 <textarea value={p.texte} onChange={e=>setBrouillon(a=>({...a, precisions:a.precisions.map((x,j)=>j===i?{...x,texte:e.target.value}:x)}))}
-                  style={{ flex:1, padding:"6px 8px", borderRadius:6, fontSize:12, border:"1px solid #d8d8d8", outline:"none", background:"#fff", boxSizing:"border-box", resize:"vertical", minHeight:36, lineHeight:1.5 }}/>
+                  style={{ flex:1, padding:"6px 8px", borderRadius:3, fontSize:12, border:"1px solid #d8d8d8", outline:"none", background:"#fff", boxSizing:"border-box", resize:"vertical", minHeight:36, lineHeight:1.5 }}/>
                 <button onClick={()=>setBrouillon(a=>({...a, precisions:a.precisions.filter((_,j)=>j!==i)}))}
-                  style={{ width:28, height:28, borderRadius:6, border:"none", background:"#fff0f0", color:"#FF6B6B", cursor:"pointer", fontSize:13, flexShrink:0 }}aria-label={`Supprimer la précision ${i+1}`}>🗑</button>
+                  style={{ width:28, height:28, borderRadius:3, border:"none", background:"#faeeec", color:"#b5382c", cursor:"pointer", fontSize:13, flexShrink:0 }}aria-label={`Supprimer la précision ${i+1}`}>🗑</button>
               </div>
             ))}
             {/* Ajout nouvelle règle */}
-            <div style={{ display:"flex", gap:8, marginTop:10, background:"#f0f9ff", borderRadius:9, padding:"10px", border:"1.5px dashed #39b8f5" }}>
+            <div style={{ display:"flex", gap:8, marginTop:10, background:"#f4f8fb", borderRadius:3, padding:"10px", border:"1px dashed #2f7fb8" }}>
               <input value={nouvellePrecision.emoji} onChange={e=>setNouvellePrecision(p=>({...p,emoji:e.target.value}))} maxLength={2}
-                style={{ width:42, padding:"6px", borderRadius:6, fontSize:16, textAlign:"center", border:"1px solid #b8e0f8", boxSizing:"border-box" }}/>
+                style={{ width:42, padding:"6px", borderRadius:3, fontSize:16, textAlign:"center", border:"1px solid #d5dde3", boxSizing:"border-box" }}/>
               <input value={nouvellePrecision.texte} onChange={e=>setNouvellePrecision(p=>({...p,texte:e.target.value}))}
-                placeholder="Nouvelle règle..." style={{ flex:1, padding:"6px 8px", borderRadius:6, fontSize:12, border:"1px solid #b8e0f8", boxSizing:"border-box" }}/>
+                placeholder="Nouvelle règle..." style={{ flex:1, padding:"6px 8px", borderRadius:3, fontSize:12, border:"1px solid #d5dde3", boxSizing:"border-box" }}/>
               <button onClick={()=>{
                 if(!nouvellePrecision.texte.trim()) return;
                 setBrouillon(a=>({...a, precisions:[...a.precisions, {id:"p"+Date.now(), ...nouvellePrecision}]}));
                 setNouvellePrecision({emoji:"📌", texte:""});
-              }} style={{ padding:"6px 14px", borderRadius:6, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer", flexShrink:0 }}>+ Ajouter</button>
+              }} style={{ padding:"6px 14px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer", flexShrink:0 }}>+ Ajouter</button>
             </div>
           </div>
           <BoutonSauvegarde/>
@@ -1755,18 +1906,18 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 
       {/* ── SÉCURITÉ ── */}
       {ongletAnnonce==="securite" && (
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:6 }}>🛡️ Dispositifs de sécurité</div>
-          <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:14, lineHeight:1.6 }}>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", fontWeight:400, marginBottom:6 }}>🛡️ Dispositifs de sécurité</div>
+          <div style={{ fontSize:12, color:"#4c5b66", marginBottom:14, lineHeight:1.6 }}>
             Conformité <strong>loi du 03/01/2003</strong> — cochez les dispositifs installés :
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr", gap:8 }}>
             {[["barriere","🚧","Barrière de protection"],["bache","🟦","Bâche de sécurité"],
               ["abri","🏠","Abri de piscine"],["alarme","🔔","Alarme de sécurité"]].map(([k,emoji,label])=>(
-              <label key={k} style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer", padding:"12px 14px", borderRadius:10, background:brouillon.dispositifs[k]?"#e8f6fe":"#f5f5f5", border:`1.5px solid ${brouillon.dispositifs[k]?"#39b8f5":"#e0e0e0"}` }}>
-                <input type="checkbox" checked={!!brouillon.dispositifs[k]} onChange={e=>setBrouillon(a=>({...a,dispositifs:{...a.dispositifs,[k]:e.target.checked}}))} style={{ width:18,height:18,accentColor:"#07a0f2" }}/>
+              <label key={k} style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer", padding:"12px 14px", borderRadius:3, background:brouillon.dispositifs[k]?"#e9f1f7":"#f5f5f5", border:`1px solid ${brouillon.dispositifs[k]?"#2f7fb8":"#dfe4e8"}` }}>
+                <input type="checkbox" checked={!!brouillon.dispositifs[k]} onChange={e=>setBrouillon(a=>({...a,dispositifs:{...a.dispositifs,[k]:e.target.checked}}))} style={{ width:18,height:18,accentColor:"#2270ab" }}/>
                 <span style={{ fontSize:20 }}>{emoji}</span>
-                <span style={{ fontSize:13, fontWeight:600, color:brouillon.dispositifs[k]?"#07a0f2":"#888" }}>{label}</span>
+                <span style={{ fontSize:13, fontWeight:600, color:brouillon.dispositifs[k]?"#1f5f93":"#5c6a75" }}>{label}</span>
                 <span style={{ marginLeft:"auto", fontSize:16 }}>{brouillon.dispositifs[k]?"✅":"❌"}</span>
               </label>
             ))}
@@ -1780,7 +1931,6 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
 
 // ─── Composant Stats Avancées ────────────────────────────────────────────────
 function StatsAvancees({ reservations, comptes, extras }) {
-  const card = { background: "#fff", borderRadius: 20, boxShadow: "0 4px 24px rgba(0,0,0,.06)", padding: "20px 16px", marginBottom: 14 };
 
   // ── Géo (refonte : orientée ciblage communication) ──
   // On travaille au niveau des RÉSERVATIONS (pas des comptes) pour rattacher un
@@ -1917,13 +2067,13 @@ function StatsAvancees({ reservations, comptes, extras }) {
     <div>
       {/* KPIs globaux */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", marginBottom:14, fontWeight:700 }}>📊 Tableau de bord</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#0d1a24", marginBottom:14, fontWeight:400 }}>📊 Tableau de bord</div>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:4 }}>
           {[["📅","Réservations",nbRes],["💶","CA total",formatEur(caTotal)],["🛒","Panier moyen",formatEur(panierMoyen)],["⭐","Satisfaction",noteMoyenneLocataire?`${noteMoyenneLocataire}/5`:"—"]].map(([emoji,label,val])=>(
-            <div key={label} style={{ background:"#f0f9ff", borderRadius:10, padding:"12px 10px", border:"1px solid #b8e0f8", textAlign:"center" }}>
+            <div key={label} style={{ background:"#f4f8fb", borderRadius:3, padding:"12px 10px", border:"1px solid #d5dde3", textAlign:"center" }}>
               <div style={{ fontSize:22 }}>{emoji}</div>
-              <div style={{ fontWeight:700, fontSize:16, color:"#07a0f2", marginTop:2 }}>{val}</div>
-              <div style={{ fontSize:10, color:"#6b7f8c", marginTop:1 }}>{label}</div>
+              <div style={{ fontWeight:700, fontSize:16, color:"#1f5f93", marginTop:2 }}>{val}</div>
+              <div style={{ fontSize:10, color:"#4c5b66", marginTop:1 }}>{label}</div>
             </div>
           ))}
         </div>
@@ -1931,31 +2081,31 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Taux d'acceptation / refus / annulation */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>📋 Demandes de réservation</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>📋 Demandes de réservation</div>
         {nbEnAttente > 0 && (
-          <div style={{ background:"#fff8e1", borderRadius:8, padding:"8px 12px", fontSize:12, color:"#a06000", fontWeight:600, marginBottom:12 }}>
+          <div style={{ background:"#fbf5ea", borderRadius:3, padding:"8px 12px", fontSize:12, color:"#77500f", fontWeight:600, marginBottom:12 }}>
             ⏳ {nbEnAttente} demande{nbEnAttente>1?"s":""} actuellement en attente
           </div>
         )}
         {nbTraitees === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune demande traitée pour l'instant.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune demande traitée pour l'instant.</div>
         ) : (
           <>
-            <div style={{ display:"flex", height:28, borderRadius:10, overflow:"hidden", marginBottom:12 }}>
-              {pctAcceptees>0 && <div style={{ width:`${pctAcceptees}%`, background:"#39b8f5", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctAcceptees}%</div>}
-              {pctRefusees>0 && <div style={{ width:`${pctRefusees}%`, background:"#f0c040", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctRefusees}%</div>}
-              {pctAnnulees>0 && <div style={{ width:`${pctAnnulees}%`, background:"#FF6B6B", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctAnnulees}%</div>}
+            <div style={{ display:"flex", height:28, borderRadius:3, overflow:"hidden", marginBottom:12 }}>
+              {pctAcceptees>0 && <div style={{ width:`${pctAcceptees}%`, background:"#2f7fb8", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctAcceptees}%</div>}
+              {pctRefusees>0 && <div style={{ width:`${pctRefusees}%`, background:"#e2b55c", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctRefusees}%</div>}
+              {pctAnnulees>0 && <div style={{ width:`${pctAnnulees}%`, background:"#b5382c", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctAnnulees}%</div>}
             </div>
             <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginBottom:8 }}>
-              {[["#39b8f5","Acceptées",nbAcceptees],["#f0c040","Refusées",nbRefusees],["#FF6B6B","Annulées",nbAnnulees]].map(([bg,label,nb])=>(
+              {[["#2f7fb8","Acceptées",nbAcceptees],["#e2b55c","Refusées",nbRefusees],["#b5382c","Annulées",nbAnnulees]].map(([bg,label,nb])=>(
                 <div key={label} style={{ display:"flex", alignItems:"center", gap:6 }}>
                   <div style={{ width:12, height:12, borderRadius:3, background:bg }}/>
-                  <span style={{ fontSize:12, color:"#2C3E50" }}>{label} : <strong>{nb}</strong></span>
+                  <span style={{ fontSize:12, color:"#0d1a24" }}>{label} : <strong>{nb}</strong></span>
                 </div>
               ))}
             </div>
             {nbAnnulees > 0 && (
-              <div style={{ fontSize:11, color:"#6b7f8c", marginBottom:10 }}>
+              <div style={{ fontSize:11, color:"#4c5b66", marginBottom:10 }}>
                 Dont {nbAnnuleesParLocataire} annulation{nbAnnuleesParLocataire>1?"s":""} demandée{nbAnnuleesParLocataire>1?"s":""} par le locataire
               </div>
             )}
@@ -1963,11 +2113,11 @@ function StatsAvancees({ reservations, comptes, extras }) {
             {/* Motifs détaillés des refus */}
             {reservations.filter(r=>r.statut==="refusee" && r.motifRefus).length > 0 && (
               <div style={{ marginTop:12 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:"#a06000", marginBottom:8 }}>Motifs de refus</div>
+                <div style={{ fontSize:12, fontWeight:700, color:"#77500f", marginBottom:8 }}>Motifs de refus</div>
                 {reservations.filter(r=>r.statut==="refusee" && r.motifRefus).map(r => (
-                  <div key={r.ref} style={{ background:"#fff8e1", borderRadius:8, padding:"8px 12px", marginBottom:6, fontSize:12 }}>
-                    <div style={{ fontWeight:600, color:"#a06000" }}>{r.ref} · {r.date}</div>
-                    <div style={{ color:"#2C3E50", marginTop:2 }}>"{r.motifRefus}"</div>
+                  <div key={r.ref} style={{ background:"#fbf5ea", borderRadius:3, padding:"8px 12px", marginBottom:6, fontSize:12 }}>
+                    <div style={{ fontWeight:600, color:"#77500f" }}>{r.ref} · {r.date}</div>
+                    <div style={{ color:"#0d1a24", marginTop:2 }}>"{r.motifRefus}"</div>
                   </div>
                 ))}
               </div>
@@ -1976,16 +2126,16 @@ function StatsAvancees({ reservations, comptes, extras }) {
             {/* Motifs détaillés des annulations */}
             {reservations.filter(r=>r.statut==="annulee" && r.motifAnnulation).length > 0 && (
               <div style={{ marginTop:12 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:"#c0302a", marginBottom:8 }}>Motifs d'annulation</div>
+                <div style={{ fontSize:12, fontWeight:700, color:"#a8322a", marginBottom:8 }}>Motifs d'annulation</div>
                 {reservations.filter(r=>r.statut==="annulee" && r.motifAnnulation).map(r => (
-                  <div key={r.ref} style={{ background:"#fff0f0", borderRadius:8, padding:"8px 12px", marginBottom:6, fontSize:12 }}>
+                  <div key={r.ref} style={{ background:"#faeeec", borderRadius:3, padding:"8px 12px", marginBottom:6, fontSize:12 }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                      <span style={{ fontWeight:600, color:"#c0302a" }}>{r.ref} · {r.date}</span>
+                      <span style={{ fontWeight:600, color:"#a8322a" }}>{r.ref} · {r.date}</span>
                       {r.annulationParLocataire && (
-                        <span style={{ fontSize:10, background:"#FF6B6B", color:"#fff", borderRadius:10, padding:"2px 7px", fontWeight:600 }}>demandé par le locataire</span>
+                        <span style={{ fontSize:10, background:"#b5382c", color:"#fff", borderRadius:3, padding:"2px 7px", fontWeight:600 }}>demandé par le locataire</span>
                       )}
                     </div>
-                    <div style={{ color:"#2C3E50", marginTop:2 }}>"{r.motifAnnulation}"</div>
+                    <div style={{ color:"#0d1a24", marginTop:2 }}>"{r.motifAnnulation}"</div>
                   </div>
                 ))}
               </div>
@@ -1996,22 +2146,22 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Satisfaction locataire détaillée */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>⭐ Satisfaction des locataires</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>⭐ Satisfaction des locataires</div>
         {avisPrestation.length === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucun avis laissé pour l'instant.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucun avis laissé pour l'instant.</div>
         ) : (
           <>
             <div style={{ textAlign:"center", marginBottom:14 }}>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:32, fontWeight:700, color:"#07a0f2" }}>{noteMoyenneLocataire}<span style={{fontSize:16,color:"#aaa"}}>/5</span></div>
-              <div style={{ fontSize:12, color:"#6b7f8c" }}>{avisPrestation.length} avis sur la prestation</div>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:32, fontWeight:400, color:"#0d1a24" }}>{noteMoyenneLocataire}<span style={{fontSize:16,color:"#6b7780"}}>/5</span></div>
+              <div style={{ fontSize:12, color:"#4c5b66" }}>{avisPrestation.length} avis sur la prestation</div>
             </div>
             {repartitionAvis.map(({note,nb}) => (
               <div key={note} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
-                <span style={{ fontSize:12, color:"#6b7f8c", width:30 }}>{note} ⭐</span>
-                <div style={{ flex:1, height:10, background:"#f0f0f0", borderRadius:5, overflow:"hidden" }}>
-                  <div style={{ height:"100%", width:`${(nb/maxAvis)*100}%`, background:"linear-gradient(90deg,#f0c040,#ffe082)", borderRadius:5 }}/>
+                <span style={{ fontSize:12, color:"#4c5b66", width:30 }}>{note} ⭐</span>
+                <div style={{ flex:1, height:10, background:"#f0f0f0", borderRadius:3, overflow:"hidden" }}>
+                  <div style={{ height:"100%", width:`${(nb/maxAvis)*100}%`, background:"linear-gradient(90deg,#e2b55c,#ffe0a3)", borderRadius:3 }}/>
                 </div>
-                <span style={{ fontSize:12, color:"#2C3E50", fontWeight:600, width:20, textAlign:"right" }}>{nb}</span>
+                <span style={{ fontSize:12, color:"#0d1a24", fontWeight:600, width:20, textAlign:"right" }}>{nb}</span>
               </div>
             ))}
           </>
@@ -2020,16 +2170,16 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Évolution CA par mois */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>📈 Évolution du chiffre d'affaires</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>📈 Évolution du chiffre d'affaires</div>
         {moisSorted.length === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
         ) : (
           <div style={{ display:"flex", alignItems:"flex-end", gap:8, height:140, overflowX:"auto", paddingBottom:4 }}>
             {moisSorted.map(m => (
               <div key={m} style={{ display:"flex", flexDirection:"column", alignItems:"center", flexShrink:0, minWidth:44 }}>
-                <div style={{ fontSize:10, color:"#07a0f2", fontWeight:700, marginBottom:3 }}>{formatEur(caParMois[m])}</div>
-                <div style={{ width:32, height:Math.max(4,(caParMois[m]/maxCaMois)*90), background:"#07a0f2", borderRadius:"6px 6px 0 0" }}/>
-                <div style={{ fontSize:11, color:"#6b7f8c", marginTop:5 }}>{labelMois(m)}</div>
+                <div style={{ fontSize:10, color:"#1f5f93", fontWeight:700, marginBottom:3 }}>{formatEur(caParMois[m])}</div>
+                <div style={{ width:32, height:Math.max(4,(caParMois[m]/maxCaMois)*90), background:"#2270ab", borderRadius:"6px 6px 0 0" }}/>
+                <div style={{ fontSize:11, color:"#4c5b66", marginTop:5 }}>{labelMois(m)}</div>
               </div>
             ))}
           </div>
@@ -2038,18 +2188,18 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Utilisation des extras */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>🎁 Utilisation des extras</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>🎁 Utilisation des extras</div>
         {totalUtilisationsExtras === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucun extra utilisé pour l'instant.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucun extra utilisé pour l'instant.</div>
         ) : (
           extrasUtilisation.filter(e=>e.nbUtilisations>0).map(e => (
             <div key={e.id} style={{ marginBottom:10 }}>
               <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-                <span style={{ fontWeight:600, color:"#2C3E50" }}>{e.emoji} {e.nom}</span>
-                <span style={{ color:"#07a0f2", fontWeight:700 }}>{e.nbUtilisations}× · {formatEur(e.revenu)}</span>
+                <span style={{ fontWeight:600, color:"#0d1a24" }}>{e.emoji} {e.nom}</span>
+                <span style={{ color:"#1f5f93", fontWeight:700 }}>{e.nbUtilisations}× · {formatEur(e.revenu)}</span>
               </div>
-              <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden" }}>
-                <div style={{ height:"100%", width:`${(e.nbUtilisations/totalUtilisationsExtras)*100}%`, background:"#07a0f2", borderRadius:4 }}/>
+              <div style={{ height:7, background:"#eef3f7", borderRadius:4, overflow:"hidden" }}>
+                <div style={{ height:"100%", width:`${(e.nbUtilisations/totalUtilisationsExtras)*100}%`, background:"#2270ab", borderRadius:4 }}/>
               </div>
             </div>
           ))
@@ -2058,27 +2208,27 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Répartition mode de paiement */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>💳 Modes de paiement</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>💳 Modes de paiement</div>
         {totalPaiements === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
         ) : (
           <>
-            <div style={{ display:"flex", height:28, borderRadius:10, overflow:"hidden", marginBottom:12 }}>
-              {pctCB>0 && <div style={{ width:`${pctCB}%`, background:"#07a0f2", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctCB}%</div>}
-              {pctEspeces>0 && <div style={{ width:`${pctEspeces}%`, background:"#39b8f5", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctEspeces}%</div>}
+            <div style={{ display:"flex", height:28, borderRadius:3, overflow:"hidden", marginBottom:12 }}>
+              {pctCB>0 && <div style={{ width:`${pctCB}%`, background:"#2270ab", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctCB}%</div>}
+              {pctEspeces>0 && <div style={{ width:`${pctEspeces}%`, background:"#2f7fb8", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctEspeces}%</div>}
             </div>
             <div style={{ display:"flex", gap:16, marginBottom:10 }}>
               <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                <div style={{ width:12, height:12, borderRadius:3, background:"#07a0f2" }}/>
-                <span style={{ fontSize:12, color:"#2C3E50" }}>💳 Carte : <strong>{nbCB}</strong></span>
+                <div style={{ width:12, height:12, borderRadius:3, background:"#2270ab" }}/>
+                <span style={{ fontSize:12, color:"#0d1a24" }}>💳 Carte : <strong>{nbCB}</strong></span>
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                <div style={{ width:12, height:12, borderRadius:3, background:"#39b8f5" }}/>
-                <span style={{ fontSize:12, color:"#2C3E50" }}>💵 Espèces : <strong>{nbEspeces}</strong></span>
+                <div style={{ width:12, height:12, borderRadius:3, background:"#2f7fb8" }}/>
+                <span style={{ fontSize:12, color:"#0d1a24" }}>💵 Espèces : <strong>{nbEspeces}</strong></span>
               </div>
             </div>
             {caEspecesEnAttente > 0 && (
-              <div style={{ background:"#fff8e1", borderRadius:8, padding:"8px 12px", fontSize:12, color:"#a06000", fontWeight:600 }}>
+              <div style={{ background:"#fbf5ea", borderRadius:3, padding:"8px 12px", fontSize:12, color:"#77500f", fontWeight:600 }}>
                 💰 {formatEur(caEspecesEnAttente)} restant à encaisser en espèces
               </div>
             )}
@@ -2088,10 +2238,10 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Géographie — orientée ciblage communication */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:4, fontWeight:700 }}>📍 D'où viennent mes clients</div>
-        <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:14 }}>Pour savoir où concentrer votre communication (flyers, pubs locales, groupes Facebook…).</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:4, fontWeight:400 }}>📍 D'où viennent mes clients</div>
+        <div style={{ fontSize:12, color:"#4c5b66", marginBottom:14 }}>Pour savoir où concentrer votre communication (flyers, pubs locales, groupes Facebook…).</div>
         {totalGeo === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>
             Aucune donnée pour l'instant. Dès que des locataires réserveront avec une adresse renseignée, vous verrez ici leur provenance, la distance parcourue et le chiffre d'affaires par zone.
           </div>
         ) : (
@@ -2104,10 +2254,10 @@ function StatsAvancees({ reservations, comptes, extras }) {
                 ["🏙️", villesSorted.length, "Villes distinctes"],
                 ["👥", totalGeo, "Clients localisés"],
               ].map(([emoji,val,label])=>(
-                <div key={label} style={{ background:"#f0f9ff", borderRadius:9, padding:"10px", border:"1px solid #b8e0f8", textAlign:"center" }}>
+                <div key={label} style={{ background:"#f4f8fb", borderRadius:3, padding:"10px", border:"1px solid #d5dde3", textAlign:"center" }}>
                   <div style={{ fontSize:18 }}>{emoji}</div>
-                  <div style={{ fontWeight:700, fontSize:14, color:"#07a0f2" }}>{val}</div>
-                  <div style={{ fontSize:10, color:"#6b7f8c" }}>{label}</div>
+                  <div style={{ fontWeight:700, fontSize:14, color:"#1f5f93" }}>{val}</div>
+                  <div style={{ fontSize:10, color:"#4c5b66" }}>{label}</div>
                 </div>
               ))}
             </div>
@@ -2115,17 +2265,17 @@ function StatsAvancees({ reservations, comptes, extras }) {
             {/* Répartition par distance : la zone de chalandise en un coup d'œil */}
             {distancesRes.length > 0 && (
               <div style={{ marginBottom:16 }}>
-                <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Zone de chalandise (distance à vol d'oiseau)</div>
+                <div style={{ fontSize:13, fontWeight:700, color:"#1f5f93", marginBottom:8 }}>Zone de chalandise (distance à vol d'oiseau)</div>
                 {repartitionDistance.map(t=>{
                   const pct = Math.round(t.nb / distancesRes.length * 100);
                   return (
                     <div key={t.label} style={{ marginBottom:8 }}>
                       <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:3 }}>
-                        <span style={{ fontWeight:600, color:"#2C3E50" }}>{t.label}</span>
-                        <span style={{ color:"#07a0f2", fontWeight:700 }}>{t.nb} résa · {pct}%</span>
+                        <span style={{ fontWeight:600, color:"#0d1a24" }}>{t.label}</span>
+                        <span style={{ color:"#1f5f93", fontWeight:700 }}>{t.nb} résa · {pct}%</span>
                       </div>
-                      <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden" }}>
-                        <div style={{ height:"100%", width:`${(t.nb/maxTranche)*100}%`, background:"#39b8f5", borderRadius:4 }}/>
+                      <div style={{ height:7, background:"#eef3f7", borderRadius:4, overflow:"hidden" }}>
+                        <div style={{ height:"100%", width:`${(t.nb/maxTranche)*100}%`, background:"#2f7fb8", borderRadius:4 }}/>
                       </div>
                     </div>
                   );
@@ -2136,19 +2286,19 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
             {/* Classement des villes AVEC chiffre d'affaires */}
             <div style={{ marginBottom:16 }}>
-              <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Villes par chiffre d'affaires</div>
+              <div style={{ fontSize:13, fontWeight:700, color:"#1f5f93", marginBottom:8 }}>Villes par chiffre d'affaires</div>
               {villesSorted.map(v=>{
                 const pctCa = caGeoTotal ? Math.round(v.ca / caGeoTotal * 100) : 0;
                 return (
-                  <div key={v.ville} style={{ marginBottom:10, background:"#fafdff", borderRadius:8, padding:"8px 10px", border:"1px solid #e8f4f7" }}>
+                  <div key={v.ville} style={{ marginBottom:10, background:"#fafdff", borderRadius:3, padding:"8px 10px", border:"1px solid #eef3f7" }}>
                     <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:4 }}>
-                      <span style={{ fontWeight:700, color:"#2C3E50" }}>{v.ville}</span>
-                      <span style={{ color:"#07a0f2", fontWeight:700 }}>{formatEur(v.ca)}</span>
+                      <span style={{ fontWeight:700, color:"#0d1a24" }}>{v.ville}</span>
+                      <span style={{ color:"#1f5f93", fontWeight:700 }}>{formatEur(v.ca)}</span>
                     </div>
-                    <div style={{ height:7, background:"#e8f4f7", borderRadius:4, overflow:"hidden", marginBottom:4 }}>
-                      <div style={{ height:"100%", width:`${pctCa}%`, background:"#07a0f2", borderRadius:4 }}/>
+                    <div style={{ height:7, background:"#eef3f7", borderRadius:4, overflow:"hidden", marginBottom:4 }}>
+                      <div style={{ height:"100%", width:`${pctCa}%`, background:"#2270ab", borderRadius:4 }}/>
                     </div>
-                    <div style={{ display:"flex", gap:10, fontSize:11, color:"#6b7f8c" }}>
+                    <div style={{ display:"flex", gap:10, fontSize:11, color:"#4c5b66" }}>
                       <span>{v.nbClients} client{v.nbClients>1?"s":""}</span>
                       <span>·</span>
                       <span>{v.nb} réservation{v.nb>1?"s":""}</span>
@@ -2162,10 +2312,10 @@ function StatsAvancees({ reservations, comptes, extras }) {
             {/* Départements avec CA */}
             {deptSorted.length>0 && (
               <div>
-                <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>Départements</div>
+                <div style={{ fontSize:13, fontWeight:700, color:"#1f5f93", marginBottom:8 }}>Départements</div>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                   {deptSorted.map(d=>(
-                    <div key={d.dept} style={{ background:"#07a0f2", color:"#fff", borderRadius:8, padding:"7px 12px", fontSize:13, fontWeight:700, textAlign:"center", lineHeight:1.35 }}>
+                    <div key={d.dept} style={{ background:"#2270ab", color:"#fff", borderRadius:3, padding:"7px 12px", fontSize:13, fontWeight:700, textAlign:"center", lineHeight:1.35 }}>
                       {d.dept}<br/><span style={{fontSize:10,fontWeight:400}}>{formatEur(d.ca)}</span>
                     </div>
                   ))}
@@ -2178,28 +2328,28 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Clients fidèles */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:4, fontWeight:700 }}>🔁 Clients fidèles</div>
-        <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:14 }}>Ceux qui reviennent : vos meilleurs relais de bouche-à-oreille.</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:4, fontWeight:400 }}>🔁 Clients fidèles</div>
+        <div style={{ fontSize:12, color:"#4c5b66", marginBottom:14 }}>Ceux qui reviennent : vos meilleurs relais de bouche-à-oreille.</div>
         {clientsFideles.length === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>
             Aucun client n'a encore réservé plus d'une fois. Cette section listera vos habitués dès qu'un client reviendra.
           </div>
         ) : (
           <>
-            <div style={{ background:"#f0f9ff", borderRadius:9, padding:"10px", border:"1px solid #b8e0f8", textAlign:"center", marginBottom:14 }}>
-              <div style={{ fontWeight:700, fontSize:18, color:"#07a0f2" }}>{tauxFidelite}%</div>
-              <div style={{ fontSize:11, color:"#6b7f8c" }}>de vos clients ont réservé au moins 2 fois</div>
+            <div style={{ background:"#f4f8fb", borderRadius:3, padding:"10px", border:"1px solid #d5dde3", textAlign:"center", marginBottom:14 }}>
+              <div style={{ fontWeight:700, fontSize:18, color:"#1f5f93" }}>{tauxFidelite}%</div>
+              <div style={{ fontSize:11, color:"#4c5b66" }}>de vos clients ont réservé au moins 2 fois</div>
             </div>
             {clientsFideles.map((c,i)=>(
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8, background:"#fafdff", borderRadius:8, padding:"8px 10px", border:"1px solid #e8f4f7" }}>
-                <div style={{ width:26, height:26, borderRadius:"50%", background:"#07a0f2", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:12, flexShrink:0 }}>{i+1}</div>
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8, background:"#fafdff", borderRadius:3, padding:"8px 10px", border:"1px solid #eef3f7" }}>
+                <div style={{ width:26, height:26, borderRadius:"50%", background:"#2270ab", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:12, flexShrink:0 }}>{i+1}</div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontWeight:700, fontSize:13, color:"#2C3E50", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{c.nom}</div>
-                  {c.ville && <div style={{ fontSize:11, color:"#6b7f8c" }}>{c.ville}</div>}
+                  <div style={{ fontWeight:700, fontSize:13, color:"#0d1a24", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{c.nom}</div>
+                  {c.ville && <div style={{ fontSize:11, color:"#4c5b66" }}>{c.ville}</div>}
                 </div>
                 <div style={{ textAlign:"right", flexShrink:0 }}>
-                  <div style={{ fontWeight:700, fontSize:13, color:"#07a0f2" }}>{c.nb} résas</div>
-                  <div style={{ fontSize:11, color:"#6b7f8c" }}>{formatEur(c.ca)}</div>
+                  <div style={{ fontWeight:700, fontSize:13, color:"#1f5f93" }}>{c.nb} résas</div>
+                  <div style={{ fontSize:11, color:"#4c5b66" }}>{formatEur(c.ca)}</div>
                 </div>
               </div>
             ))}
@@ -2209,28 +2359,28 @@ function StatsAvancees({ reservations, comptes, extras }) {
 
       {/* Démographie */}
       <div style={card}>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", marginBottom:12, fontWeight:700 }}>👥 Répartition des participants</div>
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, color:"#0d1a24", marginBottom:12, fontWeight:400 }}>👥 Répartition des participants</div>
         {totalPersonnes === 0 ? (
-          <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
+          <div style={{ color:"#4c5b66", fontSize:13, textAlign:"center", padding:"12px 0" }}>Aucune donnée disponible.</div>
         ) : (
           <>
-            <div style={{ display:"flex", height:28, borderRadius:10, overflow:"hidden", marginBottom:12 }}>
-              {pctA>0 && <div style={{ width:`${pctA}%`, background:"#07a0f2", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctA}%</div>}
-              {pctE>0 && <div style={{ width:`${pctE}%`, background:"#39b8f5", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctE}%</div>}
-              {pctB>0 && <div style={{ width:`${pctB}%`, background:"#ffe082", display:"flex", alignItems:"center", justifyContent:"center", color:"#a06000", fontSize:11, fontWeight:700 }}>{pctB}%</div>}
+            <div style={{ display:"flex", height:28, borderRadius:3, overflow:"hidden", marginBottom:12 }}>
+              {pctA>0 && <div style={{ width:`${pctA}%`, background:"#2270ab", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctA}%</div>}
+              {pctE>0 && <div style={{ width:`${pctE}%`, background:"#2f7fb8", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11, fontWeight:700 }}>{pctE}%</div>}
+              {pctB>0 && <div style={{ width:`${pctB}%`, background:"#ffe0a3", display:"flex", alignItems:"center", justifyContent:"center", color:"#77500f", fontSize:11, fontWeight:700 }}>{pctB}%</div>}
             </div>
             <div style={{ display:"flex", gap:12, flexWrap:"wrap", marginBottom:12 }}>
-              {[["#07a0f2","Adultes (12+)",totalAdultes,pctA],["#39b8f5","Enfants (3-11)",totalEnfants12,pctE],["#ffe082","Moins de 3 ans",totalMoins3,pctB]].map(([bg,label,nb,pct])=>(
+              {[["#1f5f93","Adultes (12+)",totalAdultes,pctA],["#2f7fb8","Enfants (3-11)",totalEnfants12,pctE],["#ffe0a3","Moins de 3 ans",totalMoins3,pctB]].map(([bg,label,nb,pct])=>(
                 <div key={label} style={{ display:"flex", alignItems:"center", gap:6 }}>
                   <div style={{ width:12, height:12, borderRadius:3, background:bg }}/>
                   <div>
-                    <div style={{ fontSize:12, fontWeight:700, color:"#2C3E50" }}>{label}</div>
-                    <div style={{ fontSize:11, color:"#6b7f8c" }}>{nb} pers. · {pct}%</div>
+                    <div style={{ fontSize:12, fontWeight:700, color:"#0d1a24" }}>{label}</div>
+                    <div style={{ fontSize:11, color:"#4c5b66" }}>{nb} pers. · {pct}%</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div style={{ background:"#f0f9ff", borderRadius:8, padding:"9px 12px", fontSize:13, color:"#07a0f2", fontWeight:600, textAlign:"center" }}>
+            <div style={{ background:"#f4f8fb", borderRadius:3, padding:"9px 12px", fontSize:13, color:"#1f5f93", fontWeight:600, textAlign:"center" }}>
               Total : {totalPersonnes} participant{totalPersonnes>1?"s":""} sur {nbRes} réservation{nbRes>1?"s":""}
             </div>
           </>
@@ -2314,7 +2464,7 @@ function BoutonWhatsApp() {
       <button onClick={() => setVisible(false)} aria-label="Masquer le bouton WhatsApp"
         style={{
           position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: "50%",
-          background: "#fff", border: "1.5px solid #ddd", color: "#888", fontSize: 13, fontWeight: 700,
+          background: "#fff", border: "1px solid #ddd", color: "#5c6a75", fontSize: 13, fontWeight: 700,
           cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           padding: 0, boxShadow: "0 1px 4px rgba(0,0,0,.2)", lineHeight: 1,
         }}>
@@ -3662,30 +3812,42 @@ export default function App() {
   function Header({ showSteps }) {
     return (
       <>
-      <div style={{ background: "#07a0f2" }}>
-        <div style={{ padding: "18px 16px 4px", textAlign: "center" }}>
-          <div style={{ fontSize: 28 }}>🏊</div>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 22, fontWeight: 900, color: "#fff", marginTop: 3 }}>My Piscine Privée</div>
-          <div style={{ color: "#b8e8f0", fontSize: 12, marginTop: 1 }}>Écouflant • Maine-et-Loire</div>
+      <header style={{ background: "#fff", borderBottom: "1px solid #e6e1d6", color: "#0d1a24" }}>
+        <div style={{ padding: "14px clamp(20px,6vw,96px)" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 32px" }}>
+            <button type="button" onClick={() => setMode("accueil")} style={{ background: "none", border: "none", padding: "6px 0", cursor: "pointer", color: "#0d1a24", fontFamily: TITRE, fontSize: 24, whiteSpace: "nowrap" }}>My Piscine Privée</button>
+            {mode !== "proprio" && (
+              <nav aria-label="Menu principal" style={{ display: "flex", flexWrap: "wrap", gap: "0 26px" }}>
+                {[
+                  ...(mode === "accueil" && !compteConnecte
+                    ? [["Le lieu", "lieu"], ["Tarifs", "tarifs"], ["Infos", "infos"]].map(([t, id]) => [t, () => document.getElementById(id)?.scrollIntoView()])
+                    : mode === "accueil" ? [] : [["Accueil", () => setMode("accueil")]]),
+                  ["Mon compte", () => { if (compteConnecte) setMode("compte"); else { setAuthMode("login"); setMode("auth"); } }],
+                ].map(([t, agir]) => (
+                  <button key={t} type="button" onClick={agir} style={{ background: "none", border: "none", padding: "10px 0", cursor: "pointer", color: "#0d1a24", fontSize: 16 }}>{t}</button>
+                ))}
+              </nav>
+            )}
+          </div>
           {(adminConnecte || proprioConnecte) && (
             <div style={{ marginTop:5, display:"flex", alignItems:"center", justifyContent:"center", gap:6, flexWrap:"wrap" }}>
               {adminConnecte && (
-                <span style={{ background:"rgba(255,255,255,.15)", color:"#fff", fontSize:11, borderRadius:20, padding:"3px 10px" }}>
-                  ⚙️ Admin connecté
+                <span style={{ background:"#eef3f7", color:"#0d1a24", fontSize:13, borderRadius:3, padding:"3px 10px" }}>
+                  Admin connecté
                 </span>
               )}
               {proprioConnecte && !adminConnecte && (
-                <span style={{ background:"rgba(255,255,255,.15)", color:"#fff", fontSize:11, borderRadius:20, padding:"3px 10px" }}>
-                  🔑 Propriétaire connecté
+                <span style={{ background:"#eef3f7", color:"#0d1a24", fontSize:13, borderRadius:3, padding:"3px 10px" }}>
+                  Propriétaire connecté
                 </span>
               )}
               {modeMainenance && (
-                <span style={{ background:"#FF6B6B", color:"#fff", fontSize:11, borderRadius:20, padding:"3px 10px", fontWeight:700 }}>
-                  🔒 Site fermé : les visiteurs voient seulement le message de fermeture
+                <span style={{ background:"#b5382c", color:"#fff", fontSize:13, borderRadius:3, padding:"3px 10px", fontWeight:700 }}>
+                  Site fermé : les visiteurs voient seulement le message de fermeture
                 </span>
               )}
               {mode !== "proprio" && (
-                <button onClick={() => setMode("proprio")} style={{ background:"#fff", color:"#07a0f2", border:"none", fontSize:11, borderRadius:20, padding:"4px 12px", fontWeight:700, cursor:"pointer" }}>
+                <button onClick={() => setMode("proprio")} style={{ background:"#0d1a24", color:"#fff", border:"none", fontSize:13, borderRadius:3, padding:"4px 12px", fontWeight:700, cursor:"pointer" }}>
                   ← Retour à mon espace
                 </button>
               )}
@@ -3693,12 +3855,12 @@ export default function App() {
           )}
           {/* Alerte état des lieux */}
         {alerteEdl && (
-          <div style={{ background: alerteEdl==="entree" ? "#39b8f5" : "#FF6B6B", padding:"10px 16px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
+          <div style={{ background: alerteEdl==="entree" ? "#2f7fb8" : "#b5382c", padding:"10px 16px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
             <div>
-              <div style={{ color:"#fff", fontWeight:700, fontSize:13 }}>
-                {alerteEdl==="entree" ? "🏊 C'est l'heure ! Faites l'état des lieux d'entrée" : "⏰ Fin de session ! Faites l'état des lieux de sortie"}
+              <div style={{ color:"#fff", fontWeight:700, fontSize:15 }}>
+                {alerteEdl==="entree" ? "C'est l'heure ! Faites l'état des lieux d'entrée" : "Fin de session ! Faites l'état des lieux de sortie"}
               </div>
-              <div style={{ color:"rgba(255,255,255,.8)", fontSize:11, marginTop:1 }}>
+              <div style={{ color:"rgba(255,255,255,.8)", fontSize:13, marginTop:1 }}>
                 Réservation {edlResaRef}
               </div>
             </div>
@@ -3709,44 +3871,37 @@ export default function App() {
                 setMode(alerteEdl === "entree" ? "edlEntree" : "edlSortie");
                 setAlerteEdl(null);
               }
-            }} style={{ background:"rgba(255,255,255,.25)", border:"none", color:"#fff", borderRadius:8, padding:"6px 12px", fontWeight:700, fontSize:12, cursor:"pointer", flexShrink:0 }}>
+            }} style={{ background:"rgba(255,255,255,.25)", border:"none", color:"#fff", borderRadius:3, padding:"6px 12px", fontWeight:700, fontSize:14, cursor:"pointer", flexShrink:0 }}>
               Commencer →
             </button>
           </div>
         )}
-        {compteConnecte && (
-            <div style={{ marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <span style={{ background: "rgba(255,255,255,.2)", color: "#fff", fontSize: 12, borderRadius: 20, padding: "3px 10px" }}>👤 {comptes[compteConnecte]?.prenom}</span>
-              <button onClick={() => setMode("compte")} style={{ background: "rgba(255,255,255,.15)", color: "#fff", border: "none", borderRadius: 20, padding: "3px 10px", fontSize: 12, cursor: "pointer" }}>Mon compte</button>
-            </div>
-          )}
         </div>
         {showSteps && (
-          <>
-            <div style={{ display: "flex", justifyContent: "center", gap: 4, alignItems: "center", padding: "8px 16px 0" }}>
-              {[1, 2, 3, 4, 5].map(n => (<div key={n} style={{ display: "flex", alignItems: "center", gap: 3 }}><StepDot n={n} active={step === n} done={step > n} />{n < 5 && <div style={{ width: 12, height: 2, background: step > n ? "#39b8f5" : "rgba(255,255,255,.25)", borderRadius: 2 }} />}</div>))}
+          <div style={{ maxWidth: 760, margin: "0 auto", padding: "10px 20px 16px", boxSizing: "border-box" }}>
+            <div aria-hidden="true" style={{ display: "flex", gap: 6 }}>
+              {[1, 2, 3, 4, 5].map(n => <div key={n} style={{ flex: 1, height: 3, background: step >= n ? "#f2c879" : "#e6e1d6" }} />)}
             </div>
-            <div style={{ textAlign: "center", color: "#e0f4f8", fontSize: 11, paddingBottom: 5, paddingTop: 2 }}>{STEP_LABELS[Math.min(step, 7)]}</div>
-          </>
+            <div style={{ fontSize: 15, color: "#4c5b66", marginTop: 8 }}>Étape {Math.min(step, 5)} sur 5 : {STEP_LABELS[Math.min(step, 7)]}</div>
+          </div>
         )}
-        <Waves />
         {consentementCookies === null && !chargementInitial && (
-          <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:2000, background:"#fff", boxShadow:"0 -4px 20px rgba(0,0,0,.15)", padding:"16px", borderRadius:"16px 16px 0 0" }}>
-            <div style={{ fontSize:13, color:"#2C3E50", lineHeight:1.6, marginBottom:12 }}>
-              🍪 Cette application utilise uniquement des cookies techniques nécessaires à son fonctionnement (connexion, préférences de réservation). Aucun cookie publicitaire n'est utilisé.{" "}
-              <span onClick={() => { setModeOrigineAvantLegal(mode); setMode("confidentialite"); }} style={{ color:"#07a0f2", fontWeight:700, cursor:"pointer", textDecoration:"underline" }}>En savoir plus</span>
+          <div style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:2000, background:"#fff", boxShadow:"0 -4px 20px rgba(0,0,0,.15)", padding:"16px", borderRadius:0 }}>
+            <div style={{ fontSize:15, color:"#0d1a24", lineHeight:1.6, marginBottom:12 }}>
+              Cette application utilise uniquement des cookies techniques nécessaires à son fonctionnement (connexion, préférences de réservation). Aucun cookie publicitaire n'est utilisé.{" "}
+              <span onClick={() => { setModeOrigineAvantLegal(mode); setMode("confidentialite"); }} style={{ color:"#1f5f93", fontWeight:700, cursor:"pointer", textDecoration:"underline" }}>En savoir plus</span>
             </div>
             <div style={{ display:"flex", gap:8 }}>
-              <button onClick={() => repondreConsentement(true)} style={{ flex:1, padding:"10px", borderRadius:9, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+              <button onClick={() => repondreConsentement(true)} style={{ flex:1, padding:"10px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 Accepter
               </button>
-              <button onClick={() => repondreConsentement(false)} style={{ flex:1, padding:"10px", borderRadius:9, background:"#fff", color:"#07a0f2", border:"1.5px solid #07a0f2", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+              <button onClick={() => repondreConsentement(false)} style={{ flex:1, padding:"10px", borderRadius:3, background:"#fff", color:"#1f5f93", border:"1px solid #1f5f93", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 Refuser
               </button>
             </div>
           </div>
         )}
-      </div>
+      </header>
       {/* Bouton flottant WhatsApp — uniquement côté client, pas sur le tableau de bord propriétaire/admin */}
       {mode !== "proprio" && <BoutonWhatsApp />}
       {/* Cible du lien d'évitement « Aller au contenu principal » (voir index.html).
@@ -3761,7 +3916,7 @@ export default function App() {
   // origine : la page depuis laquelle on ouvre une page légale, pour y revenir.
   // sticky  : ancre le pied de page tout en bas (nécessite un parent flex-colonne).
   const PiedDePageLegal = ({ origine = "accueil", sticky = false }) => (
-    <footer style={{ textAlign:"center", marginTop: sticky ? "auto" : 28, paddingTop:24, fontSize:12, color:"#6b7f8c", lineHeight:1.9 }}>
+    <footer style={{ textAlign:"center", marginTop: sticky ? "auto" : 28, paddingTop:24, fontSize:14, color:"#4c5b66", lineHeight:1.9 }}>
       <nav aria-label="Informations légales" style={{ display:"flex", flexWrap:"wrap", gap:"4px 10px", justifyContent:"center" }}>
         {[
           ["mentions", "Mentions légales"],
@@ -3770,12 +3925,12 @@ export default function App() {
           ["accessibilite", "Accessibilité"],
         ].map(([cle, libelle]) => (
           <button key={cle} onClick={() => { setModeOrigineAvantLegal(origine); setMode(cle); }}
-            style={{ background:"none", border:"none", padding:"2px 4px", color:"#0480c4", fontSize:12, fontFamily:"inherit", cursor:"pointer", textDecoration:"underline" }}>
+            style={{ background:"none", border:"none", padding:"2px 4px", color:"#1f5f93", fontSize:14, fontFamily:"inherit", cursor:"pointer", textDecoration:"underline" }}>
             {libelle}
           </button>
         ))}
       </nav>
-      <div style={{ marginTop:6, fontSize:11, color:"#6b7f8c" }}>
+      <div style={{ marginTop:6, fontSize:13, color:"#4c5b66" }}>
         {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br />
         {SOCIETE_ADRESSE}<br />
         SIRET {SOCIETE_SIRET} · {SOCIETE_RCS}<br />
@@ -3786,22 +3941,22 @@ export default function App() {
 
   // ── ÉCRAN DE CHARGEMENT INITIAL ───────────────────────────────────────────
   if (chargementInitial) return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center" }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center" }}>
       <div style={{ textAlign:"center" }}>
-        <div style={{ fontSize:48, marginBottom:14, animation:"pulse 1.5s infinite" }}>🏊</div>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700 }}>Chargement...</div>
+        
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#0d1a24", fontWeight:400 }}>Chargement...</div>
         <style>{`@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }`}</style>
       </div>
     </div>
   );
 
   if (erreurChargement) return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ textAlign:"center", maxWidth:340 }}>
-        <div style={{ fontSize:48, marginBottom:14 }}>⚠️</div>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#FF6B6B", fontWeight:700, marginBottom:10 }}>Connexion impossible</div>
-        <div style={{ fontSize:13, color:"#6b7f8c", lineHeight:1.6, marginBottom:16 }}>Impossible de charger les données. Vérifiez votre connexion internet et réessayez.</div>
-        <button onClick={() => window.location.reload()} style={{ background:"#07a0f2", color:"#fff", border:"none", borderRadius:10, padding:"12px 24px", fontSize:14, fontWeight:700, cursor:"pointer" }}>Réessayer</button>
+        
+        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#b5382c", fontWeight:400, marginBottom:10 }}>Connexion impossible</div>
+        <div style={{ fontSize:15, color:"#4c5b66", lineHeight:1.6, marginBottom:16 }}>Impossible de charger les données. Vérifiez votre connexion internet et réessayez.</div>
+        <button onClick={() => window.location.reload()} style={{ background:"#2270ab", color:"#fff", border:"none", borderRadius:3, padding:"12px 24px", fontSize:16, fontWeight:700, cursor:"pointer" }}>Réessayer</button>
       </div>
     </div>
   );
@@ -3814,43 +3969,40 @@ export default function App() {
   const pagesOuvertesEnMaintenance = ["loginAdmin", "loginProprio", "confidentialite", "cgu", "mentions", "accessibilite"];
   const resetGestion = mode === "resetMdp" && (resetMode === "admin" || resetMode === "proprio");
   if (modeMainenance && !adminConnecte && !proprioConnecte && !resetGestion && !pagesOuvertesEnMaintenance.includes(mode)) return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"32px 24px" }}>
-      <div style={{ textAlign:"center", maxWidth:360 }}>
-        <div style={{ fontSize:64, marginBottom:16 }}>🏊</div>
-        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:24, fontWeight:700, color:"#07a0f2", marginBottom:12 }}>
-          My Piscine Privée
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", color:"#0d1a24", minHeight:"100vh", display:"flex", flexDirection:"column" }}>
+      <main style={{ flex:1, position:"relative", display:"flex", alignItems:"center", justifyContent:"center", padding:"48px 20px", background:"#0d1a24" }}>
+        {annonce.photos.length > 0 && <img src={annonce.photos[PHOTOS_ACCUEIL.nuit] || annonce.photos[0]} alt="" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", objectPosition:"55% 0%" }} />}
+        <div style={{ position:"relative", background:"#fff", borderTop:"3px solid #f2c879", maxWidth:520, padding:"clamp(28px,5vw,52px)", textAlign:"center" }}>
+          <h1 style={{ margin:0, fontFamily:TITRE, fontWeight:400, fontSize:"clamp(30px,5vw,42px)", lineHeight:1.15 }}>My Piscine Privée</h1>
+          <p style={{ margin:"18px 0 0", fontSize:18, lineHeight:1.65, whiteSpace:"pre-line" }}>{messageMainenance}</p>
         </div>
-        <div style={{ fontSize:15, color:"#6b7f8c", lineHeight:1.7, marginBottom:28, background:"#fff", borderRadius:14, padding:"16px 20px", boxShadow:"0 4px 20px rgba(0,0,0,.05)" }}>
-          {messageMainenance}
-        </div>
-        {/* Plus de lien visible pour le propriétaire : l'accès se fait par
-            l'URL secrète (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui
-            fonctionne aussi pendant la maintenance. */}
-        <PiedDePageLegal origine="accueil" />
-      </div>
+      </main>
+      {/* Aucun lien visible vers la gestion : l'accès se fait par l'URL secrète
+          (HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN), qui fonctionne aussi ici. */}
+      <div style={{ padding:"0 20px 28px" }}><PiedDePageLegal origine="accueil" /></div>
     </div>
   );
 
   // ── PAGE ANNONCE PUBLIQUE ────────────────────────────────────────────────
   if (mode === "annonce") return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
       <Header showSteps={false}/>
       <div style={{ padding:"0 0 32px" }}>
         {/* Galerie photos */}
         {annonce.photos.length > 0 ? (
-          <div style={{ position:"relative", height:240, overflow:"hidden", background:"#07a0f2" }}>
+          <div style={{ position:"relative", height:"clamp(260px,46vw,560px)", overflow:"hidden", background:"#0d1a24" }}>
             {/* Un clic sur la photo l'ouvre en grand, comme sur Swimmy */}
             <img src={annonce.photos[photoAffichee] || annonce.photos[0]} alt="Vue de la piscine"
               onClick={() => setPhotoPleinEcran(photoAffichee)}
-              style={{ width:"100%", height:"100%", objectFit:"cover", opacity:.9, cursor:"zoom-in" }}/>
+              style={{ width:"100%", height:"100%", objectFit:"cover", cursor:"zoom-in" }}/>
             {annonce.photos.length > 1 && (
               <>
                 {/* Flèche gauche */}
                 <button aria-label="Photo précédente" onClick={() => setPhotoAffichee(i => (i - 1 + annonce.photos.length) % annonce.photos.length)}
-                  style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:18, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>‹</button>
+                  style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:22, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>‹</button>
                 {/* Flèche droite */}
                 <button aria-label="Photo suivante" onClick={() => setPhotoAffichee(i => (i + 1) % annonce.photos.length)}
-                  style={{ position:"absolute", right:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:18, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>›</button>
+                  style={{ position:"absolute", right:8, top:"50%", transform:"translateY(-50%)", background:"rgba(0,0,0,.4)", color:"#fff", border:"none", borderRadius:"50%", width:36, height:36, fontSize:22, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>›</button>
                 {/* Points de pagination */}
                 <div style={{ position:"absolute", bottom:12, left:0, right:0, display:"flex", justifyContent:"center", gap:6 }}>
                   {annonce.photos.map((_, i) => (
@@ -3862,14 +4014,14 @@ export default function App() {
             )}
             {/* Bouton d'accès à la grille complète, façon « Voir les images » de Swimmy */}
             <button onClick={() => setGalerieOuverte(true)}
-              style={{ position:"absolute", bottom:10, right:10, background:"rgba(255,255,255,.95)", color:"#2C3E50", border:"none", borderRadius:20, padding:"7px 14px", fontSize:12, fontWeight:700, cursor:"pointer", boxShadow:"0 2px 8px rgba(0,0,0,.2)" }}>
-              📷 Voir les {annonce.photos.length} photos
+              style={{ position:"absolute", bottom:10, right:10, background:"rgba(255,255,255,.95)", color:"#0d1a24", border:"none", borderRadius:3, padding:"7px 14px", fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:"0 2px 8px rgba(0,0,0,.2)" }}>
+              Voir les {annonce.photos.length} photos
             </button>
           </div>
         ) : (
-          <div style={{ height:180, background:"#07a0f2", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column" }}>
-            <div style={{ fontSize:48 }}>🏊</div>
-            <div style={{ color:"rgba(255,255,255,.7)", fontSize:13, marginTop:4 }}>Photos à venir</div>
+          <div style={{ height:180, background:"#2270ab", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column" }}>
+            
+            <div style={{ color:"rgba(255,255,255,.7)", fontSize:15, marginTop:4 }}>Photos à venir</div>
           </div>
         )}
 
@@ -3877,13 +4029,13 @@ export default function App() {
         {galerieOuverte && (
           <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.94)", zIndex:1000, display:"flex", flexDirection:"column", padding:"14px" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12, flexShrink:0 }}>
-              <span style={{ color:"#fff", fontWeight:700, fontSize:15 }}>📷 {annonce.photos.length} photos</span>
-              <button aria-label="Fermer la galerie" onClick={() => setGalerieOuverte(false)} style={{ background:"rgba(255,255,255,.15)", color:"#fff", border:"none", borderRadius:"50%", width:34, height:34, fontSize:18, cursor:"pointer" }}>×</button>
+              <span style={{ color:"#fff", fontWeight:700, fontSize:15 }}>{annonce.photos.length} photos</span>
+              <button aria-label="Fermer la galerie" onClick={() => setGalerieOuverte(false)} style={{ background:"rgba(255,255,255,.15)", color:"#fff", border:"none", borderRadius:"50%", width:34, height:34, fontSize:22, cursor:"pointer" }}>×</button>
             </div>
             <div style={{ flex:1, overflowY:"auto", display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))", gap:10, alignContent:"start", paddingBottom:10 }}>
               {annonce.photos.map((url, i) => (
                 <button key={i} onClick={() => setPhotoPleinEcran(i)} aria-label={`Agrandir la photo ${i+1}`}
-                  style={{ padding:0, border:"none", background:"#141414", borderRadius:10, cursor:"zoom-in", overflow:"hidden", aspectRatio:"4 / 3" }}>
+                  style={{ padding:0, border:"none", background:"#141414", borderRadius:3, cursor:"zoom-in", overflow:"hidden", aspectRatio:"4 / 3" }}>
                   {/* objectFit contain : la photo entière reste visible dans la miniature */}
                   <img src={url} alt={`Photo ${i+1} de la piscine`} style={{ width:"100%", height:"100%", objectFit:"contain", display:"block" }}/>
                 </button>
@@ -3896,7 +4048,7 @@ export default function App() {
         {photoPleinEcran !== null && annonce.photos[photoPleinEcran] && (
           <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.97)", zIndex:1100, display:"flex", flexDirection:"column" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 16px", flexShrink:0 }}>
-              <span style={{ color:"#fff", fontSize:14, fontWeight:700 }}>{photoPleinEcran + 1} / {annonce.photos.length}</span>
+              <span style={{ color:"#fff", fontSize:16, fontWeight:700 }}>{photoPleinEcran + 1} / {annonce.photos.length}</span>
               <button aria-label="Fermer la photo" onClick={() => setPhotoPleinEcran(null)}
                 style={{ background:"rgba(255,255,255,.15)", color:"#fff", border:"none", borderRadius:"50%", width:38, height:38, fontSize:20, cursor:"pointer" }}>×</button>
             </div>
@@ -3907,7 +4059,7 @@ export default function App() {
               )}
               {/* objectFit contain : la photo est affichée en entier, jamais coupée */}
               <img src={annonce.photos[photoPleinEcran]} alt={`Photo ${photoPleinEcran+1} de la piscine en grand format`}
-                style={{ maxWidth:"100%", maxHeight:"100%", objectFit:"contain", borderRadius:8 }}/>
+                style={{ maxWidth:"100%", maxHeight:"100%", objectFit:"contain", borderRadius:3 }}/>
               {annonce.photos.length > 1 && (
                 <button aria-label="Photo suivante" onClick={() => setPhotoPleinEcran(i => (i + 1) % annonce.photos.length)}
                   style={{ position:"absolute", right:10, background:"rgba(255,255,255,.18)", color:"#fff", border:"none", borderRadius:"50%", width:44, height:44, fontSize:24, cursor:"pointer", zIndex:2 }}>›</button>
@@ -3917,14 +4069,14 @@ export default function App() {
         )}
 
 
-        <div style={{ padding:"16px 16px 0" }}>
+        <div style={{ padding:"32px 20px 0", maxWidth:760, margin:"0 auto" }}>
           {/* Titre + statut */}
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, fontWeight:700, color:"#2C3E50", lineHeight:1.3, flex:1 }}>
-              {annonce.titre}
+            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:"clamp(26px,4vw,36px)", fontWeight:400, color:"#0d1a24", lineHeight:1.2, flex:1 }}>
+              {sansEmoji(annonce.titre)}
             </div>
             {!annonce.ouvert && (
-              <div style={{ background:"#ffd6d6", color:"#c0302a", borderRadius:8, padding:"3px 10px", fontSize:11, fontWeight:700, flexShrink:0, marginLeft:8 }}>
+              <div style={{ background:"#f3dcd8", color:"#a8322a", borderRadius:3, padding:"3px 10px", fontSize:13, fontWeight:700, flexShrink:0, marginLeft:8 }}>
                 ✗ Fermée
               </div>
             )}
@@ -3932,50 +4084,50 @@ export default function App() {
 
           {/* Infos rapides */}
           <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
-            {[["📍", `${annonce.ville}`],["💧","11m × 5m"],["🌡️","Chauffée 28°C"],["👥",`Max ${annonce.capaciteMax} pers.`],
+            {[["", `${annonce.ville}`],["","11m × 5m"],["","Chauffée 28°C"],["",`Max ${annonce.capaciteMax} pers.`],
               ["👁️", annonce.visAVis==="aucun"?"Aucun vis-à-vis":annonce.visAVis==="leger"?"Vis-à-vis léger":"Vis-à-vis complet"],
-              ["🧴", annonce.produitEntretien.charAt(0).toUpperCase()+annonce.produitEntretien.slice(1)],
+              ["", annonce.produitEntretien.charAt(0).toUpperCase()+annonce.produitEntretien.slice(1)],
             ].map(([icon,text])=>(
-              <div key={text} style={{ display:"flex", alignItems:"center", gap:4, background:"#fff", borderRadius:20, padding:"4px 10px", fontSize:12, fontWeight:600, color:"#2C3E50", border:"1px solid #e0e0e0" }}>
-                <span>{icon}</span><span>{text}</span>
+              <div key={text} style={{ display:"flex", alignItems:"center", gap:4, background:"#fff", borderRadius:3, padding:"4px 10px", fontSize:14, fontWeight:600, color:"#0d1a24", border:"1px solid #dfe4e8" }}>
+                <span>{text}</span>
               </div>
             ))}
           </div>
 
           {/* Tarif */}
-          <div style={{ background:"#07a0f2", borderRadius:12, padding:"12px 16px", marginBottom:14, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <div style={{ background:"#2270ab", borderRadius:3, padding:"12px 16px", marginBottom:14, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
             <div>
-              <div style={{ color:"#b8e8f0", fontSize:12 }}>À partir de</div>
-              <div style={{ color:"#fff", fontWeight:700, fontSize:22, fontFamily:"'Nunito',sans-serif" }}>{TARIF_BASE} €<span style={{ fontSize:13, fontWeight:400 }}>/pers/h</span></div>
+              <div style={{ color:"#dceaf4", fontSize:14 }}>À partir de</div>
+              <div style={{ color:"#fff", fontWeight:400, fontSize:22, fontFamily:"'Tenor Sans','Gill Sans',sans-serif" }}>{TARIF_BASE} €<span style={{ fontSize:15, fontWeight:400 }}>/pers/h</span></div>
             </div>
             <div style={{ textAlign:"right" }}>
-              <div style={{ color:"#ffe082", fontSize:12 }}>🌙 Soirée (après 20h)</div>
-              <div style={{ color:"#fff", fontWeight:600, fontSize:14 }}>{TARIF_BASE+TARIF_SOIREE} €/pers/h</div>
+              <div style={{ color:"#ffe0a3", fontSize:14 }}>Soirée (après 20h)</div>
+              <div style={{ color:"#fff", fontWeight:600, fontSize:16 }}>{TARIF_BASE+TARIF_SOIREE} €/pers/h</div>
             </div>
           </div>
 
           {/* Description */}
           <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:10 }}>À propos</div>
-            <div style={{ fontSize:13, color:"#2C3E50", lineHeight:1.8, whiteSpace:"pre-line" }}>{annonce.description}</div>
+            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:10 }}>À propos</div>
+            <div style={{ fontSize:15, color:"#0d1a24", lineHeight:1.8, whiteSpace:"pre-line" }}>{sansEmoji(annonce.description)}</div>
           </div>
 
           {/* Équipements */}
           <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:12 }}>🧰 Équipements</div>
+            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>Équipements</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {Object.entries(annonce.equipements).filter(([,v])=>v).map(([k])=>{
-                const [emoji,label] = EQUIPEMENTS_LABELS[k]||["✓",k];
+                const [,label] = EQUIPEMENTS_LABELS[k]||["✓",k];
                 return (
-                  <div key={k} style={{ display:"flex", alignItems:"center", gap:5, background:"#e8f6fe", borderRadius:20, padding:"5px 12px", fontSize:12, fontWeight:600, color:"#07a0f2" }}>
-                    {emoji} {label}
+                  <div key={k} style={{ display:"flex", alignItems:"center", gap:5, background:"#e9f1f7", borderRadius:3, padding:"5px 12px", fontSize:14, fontWeight:600, color:"#1f5f93" }}>
+                    {label}
                   </div>
                 );
               })}
               {/* Équipements personnalisés (ex : parking) visibles au même titre que les autres */}
               {(annonce.equipementsPerso||[]).filter(eq=>eq.actif).map(eq=>(
-                <div key={eq.id} style={{ display:"flex", alignItems:"center", gap:5, background:"#e8f6fe", borderRadius:20, padding:"5px 12px", fontSize:12, fontWeight:600, color:"#07a0f2" }}>
-                  {eq.emoji} {eq.label}
+                <div key={eq.id} style={{ display:"flex", alignItems:"center", gap:5, background:"#e9f1f7", borderRadius:3, padding:"5px 12px", fontSize:14, fontWeight:600, color:"#1f5f93" }}>
+                  {eq.label}
                 </div>
               ))}
             </div>
@@ -3983,25 +4135,23 @@ export default function App() {
 
           {/* Règlement */}
           <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:12 }}>📋 Règlement</div>
+            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:12 }}>Règlement</div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-              {[["enfants","👶","Enfants 0-12 ans"],["naturisme","🧘","Naturisme"],["burkini","👙","Burkini"],
-                ["evenements","🎉","Événements"],["alcool","🍷","Alcool"],["fumeur","🚬","Fumeur"],
-                ["animaux","🐾","Animaux"],["musique","🎵","Musique"]].map(([k,emoji,label])=>(
-                <div key={k} style={{ display:"flex", alignItems:"center", gap:6, fontSize:12 }}>
-                  <span style={{ fontSize:16 }}>{emoji}</span>
-                  <span style={{ color:"#2C3E50", fontWeight:600 }}>{label}</span>
-                  <span style={{ marginLeft:"auto", color:annonce.reglement[k]?"#39b8f5":"#FF6B6B", fontWeight:700, fontSize:14 }}>
+              {[["enfants","","Enfants 0-12 ans"],["naturisme","","Naturisme"],["burkini","","Burkini"],
+                ["evenements","","Événements"],["alcool","","Alcool"],["fumeur","","Fumeur"],
+                ["animaux","","Animaux"],["musique","","Musique"]].map(([k,emoji,label])=>(
+                <div key={k} style={{ display:"flex", alignItems:"center", gap:6, fontSize:14 }}>
+                  <span style={{ color:"#0d1a24", fontWeight:600 }}>{label}</span>
+                  <span style={{ marginLeft:"auto", color:annonce.reglement[k]?"#2f7fb8":"#b5382c", fontWeight:700, fontSize:16 }}>
                     {annonce.reglement[k]?"✓":"✗"}
                   </span>
                 </div>
               ))}
             </div>
             {annonce.precisions && annonce.precisions.length > 0 && (
-              <div style={{ marginTop:12, background:"#f0f9ff", borderRadius:8, padding:"12px", border:"1px solid #b8e0f8", maxHeight:240, overflowY:"auto" }}>
+              <div style={{ marginTop:12, background:"#f4f8fb", borderRadius:3, padding:"12px", border:"1px solid #d5dde3", maxHeight:240, overflowY:"auto" }}>
                 {annonce.precisions.map(p => (
-                  <div key={p.id} style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8, fontSize:12, color:"#2C3E50", lineHeight:1.5 }}>
-                    <span style={{ flexShrink:0 }}>{p.emoji}</span>
+                  <div key={p.id} style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:8, fontSize:14, color:"#0d1a24", lineHeight:1.5 }}>
                     <span>{p.texte}</span>
                   </div>
                 ))}
@@ -4011,13 +4161,13 @@ export default function App() {
 
           {/* Dispositifs sécurité */}
           <div style={{ ...card, marginBottom:14 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, color:"#07a0f2", fontWeight:700, marginBottom:10 }}>🛡️ Dispositifs de sécurité</div>
-            <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:8 }}>Conformité loi du 03/01/2003 :</div>
+            <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:21, color:"#0d1a24", fontWeight:400, marginBottom:10 }}>Dispositifs de sécurité</div>
+            <div style={{ fontSize:14, color:"#4c5b66", marginBottom:8 }}>Conformité loi du 03/01/2003 :</div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-              {[["barriere","🚧","Barrière de protection"],["bache","🟦","Bâche de sécurité"],
-                ["abri","🏠","Abri de piscine"],["alarme","🔔","Alarme de sécurité"]].map(([k,emoji,label])=>(
-                <div key={k} style={{ display:"flex", alignItems:"center", gap:5, padding:"5px 12px", borderRadius:20, fontSize:12, fontWeight:600, background:annonce.dispositifs[k]?"#e8f6fe":"#f5f5f5", color:annonce.dispositifs[k]?"#07a0f2":"#bbb", border:`1px solid ${annonce.dispositifs[k]?"#39b8f5":"#e0e0e0"}` }}>
-                  {emoji} {label} {annonce.dispositifs[k]&&"✓"}
+              {[["barriere","","Barrière de protection"],["bache","","Bâche de sécurité"],
+                ["abri","","Abri de piscine"],["alarme","","Alarme de sécurité"]].map(([k,emoji,label])=>(
+                <div key={k} style={{ display:"flex", alignItems:"center", gap:5, padding:"5px 12px", borderRadius:3, fontSize:14, fontWeight:600, background:annonce.dispositifs[k]?"#e9f1f7":"#f5f5f5", color:annonce.dispositifs[k]?"#1f5f93":"#7f8b94", border:`1px solid ${annonce.dispositifs[k]?"#2f7fb8":"#dfe4e8"}` }}>
+                  {label} {annonce.dispositifs[k]&&"✓"}
                 </div>
               ))}
             </div>
@@ -4025,7 +4175,7 @@ export default function App() {
 
           {annonce.ouvert && (
             <button style={btnP} onClick={() => { setMode("locataire"); setStep(1); }}>
-              🏊 Réserver maintenant
+              Réserver maintenant
             </button>
           )}
           <button style={btnS} onClick={() => setMode("accueil")}>← Retour</button>
@@ -4038,29 +4188,29 @@ export default function App() {
   // ── PAGES LÉGALES (Politique de confidentialité & CGU) ───────────────────
   if (mode === "confidentialite" || mode === "cgu" || mode === "mentions" || mode === "accessibilite") {
     const pagesLegales = {
-      confidentialite: ["🔒 Politique de confidentialité", POLITIQUE_CONFIDENTIALITE],
-      cgu: ["📜 Conditions générales de vente et d'utilisation", CGU_TEXTE],
-      mentions: ["🏛️ Mentions légales", MENTIONS_LEGALES],
-      accessibilite: ["♿ Déclaration d'accessibilité", DECLARATION_ACCESSIBILITE],
+      confidentialite: ["Politique de confidentialité", POLITIQUE_CONFIDENTIALITE],
+      cgu: ["Conditions générales de vente et d'utilisation", CGU_TEXTE],
+      mentions: ["Mentions légales", MENTIONS_LEGALES],
+      accessibilite: ["Déclaration d'accessibilité", DECLARATION_ACCESSIBILITE],
     };
     const [titreLegal, texteLegal] = pagesLegales[mode];
     return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <main style={{ padding: "16px 16px 32px" }}>
+        <main style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={card}>
-            <h1 style={{ fontFamily:"'Nunito',sans-serif", fontSize:19, color:"#07a0f2", fontWeight:700, marginBottom:14, marginTop:0 }}>
+            <h1 style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:24, color:"#0d1a24", fontWeight:400, marginBottom:14, marginTop:0 }}>
               {titreLegal}
             </h1>
             {/* tabIndex 0 : la zone défilante doit rester atteignable au clavier */}
-            <div tabIndex={0} style={{ background:"#f0f9ff", borderRadius:10, padding:"14px 16px", fontSize:13, color:"#2C3E50", lineHeight:1.7, whiteSpace:"pre-line", border:"1px solid #b8e0f8", maxHeight:480, overflowY:"auto" }}>
+            <div tabIndex={0} style={{ background:"#f4f8fb", borderRadius:3, padding:"14px 16px", fontSize:15, color:"#0d1a24", lineHeight:1.7, whiteSpace:"pre-line", border:"1px solid #d5dde3", maxHeight:480, overflowY:"auto" }}>
               {texteLegal}
             </div>
             {/* Navigation entre les pages légales */}
             <nav aria-label="Autres pages légales" style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:14 }}>
               {Object.entries(pagesLegales).filter(([k]) => k !== mode).map(([k, [titre]]) => (
                 <button key={k} onClick={() => setMode(k)}
-                  style={{ padding:"7px 14px", borderRadius:50, background:"#fff", color:"#07a0f2", border:"1.5px solid #b8e0f8", fontWeight:600, fontSize:12, cursor:"pointer" }}>
+                  style={{ padding:"7px 14px", borderRadius:3, background:"#fff", color:"#1f5f93", border:"1px solid #d5dde3", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {titre}
                 </button>
               ))}
@@ -4089,156 +4239,145 @@ export default function App() {
           parseFloat(r.heureFin) > heureNow
         )
       : null;
-    return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Header showSteps={false} />
-      <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+    const bandeaux = (
+      <>
         {verifEmailResultat && (
           <div style={{
-            background: verifEmailResultat === "ok" ? "#e8faf0" : "#fff0f0",
-            border: `2px solid ${verifEmailResultat === "ok" ? "#7fd6a2" : "#FF6B6B"}`,
-            borderRadius: 12, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div style={{ fontSize: 14, color: verifEmailResultat === "ok" ? "#1a9850" : "#c0302a", lineHeight: 1.5 }}>
+            background: verifEmailResultat === "ok" ? "#eaf4ee" : "#faeeec",
+            border: `1px solid ${verifEmailResultat === "ok" ? "#7fd6a2" : "#b5382c"}`,
+            borderRadius: 3, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <div style={{ fontSize: 16, color: verifEmailResultat === "ok" ? "#2f7d56" : "#a8322a", lineHeight: 1.5 }}>
               {verifEmailResultat === "ok"
-                ? <>✅ <strong>Email confirmé !</strong> Votre adresse est bien vérifiée, votre compte est prêt.</>
+                ? <><strong>Email confirmé !</strong> Votre adresse est bien vérifiée, votre compte est prêt.</>
                 : verifEmailResultat === "expire"
-                ? <>⏳ <strong>Lien expiré.</strong> Connectez-vous et renvoyez un email de confirmation depuis votre espace.</>
-                : <>❌ <strong>Lien invalide.</strong> Il a peut-être déjà été utilisé. Connectez-vous pour vérifier l'état de votre compte.</>}
+                ? <><strong>Lien expiré.</strong> Connectez-vous et renvoyez un email de confirmation depuis votre espace.</>
+                : <><strong>Lien invalide.</strong> Il a peut-être déjà été utilisé. Connectez-vous pour vérifier l'état de votre compte.</>}
             </div>
-            <button onClick={() => setVerifEmailResultat(null)} style={{ background: "transparent", border: "none", color: verifEmailResultat === "ok" ? "#1a9850" : "#c0302a", fontSize: 18, cursor: "pointer", fontWeight: 700, flexShrink: 0 }}>✕</button>
+            <button onClick={() => setVerifEmailResultat(null)} style={{ background: "transparent", border: "none", color: verifEmailResultat === "ok" ? "#2f7d56" : "#a8322a", fontSize: 22, cursor: "pointer", fontWeight: 700, flexShrink: 0 }}>✕</button>
           </div>
         )}
         {retourPaiement && (
-          <div style={{ background: "#e8f6fe", border: "2px solid #39b8f5", borderRadius: 12, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div style={{ fontSize: 14, color: "#07a0f2", lineHeight: 1.5 }}>
-              ✅ <strong>Paiement bien reçu !</strong> Votre réservation{retourPaiement.ref ? ` ${retourPaiement.ref}` : ""} est définitivement confirmée. Un récapitulatif est disponible dans « Mon compte ».
+          <div style={{ background: "#e9f1f7", border: "1px solid #2f7fb8", borderRadius: 3, padding: "14px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <div style={{ fontSize: 16, color: "#1f5f93", lineHeight: 1.5 }}>
+              <strong>Paiement bien reçu !</strong> Votre réservation{retourPaiement.ref ? ` ${retourPaiement.ref}` : ""} est définitivement confirmée. Un récapitulatif est disponible dans « Mon compte ».
             </div>
-            <button onClick={() => setRetourPaiement(null)} style={{ background: "transparent", border: "none", color: "#07a0f2", fontSize: 18, cursor: "pointer", fontWeight: 700, flexShrink: 0 }}>✕</button>
+            <button onClick={() => setRetourPaiement(null)} style={{ background: "transparent", border: "none", color: "#1f5f93", fontSize: 22, cursor: "pointer", fontWeight: 700, flexShrink: 0 }}>✕</button>
           </div>
         )}
+      </>
+    );
+    if (!compteConnecte) return (
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#fbf5ea", minHeight: "100vh" }}>
+        <Header showSteps={false} />
+        <AccueilVisiteur annonce={annonce} reserver={() => { setMode("locataire"); setStep(1); }} voirAnnonce={() => setMode("annonce")}
+          bandeaux={(verifEmailResultat || retourPaiement) && <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px 20px 6px" }}>{bandeaux}</div>} />
+        <div style={{ padding: "0 20px 40px" }}>
+          <div style={{ maxWidth: 520, margin: "0 auto" }}><BanniereInstallation /></div>
+          <PiedDePageLegal origine="accueil" />
+        </div>
+      </div>
+    );
+    return (
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <Header showSteps={false} />
+      <div style={{ padding: "28px 20px 48px", width: "100%", boxSizing: "border-box", maxWidth: 760, margin: "0 auto", flex: 1, display: "flex", flexDirection: "column" }}>
+        {bandeaux}
+        {compteConnecte && annonce.photos.length > 0 && <img src={annonce.photos[PHOTOS_ACCUEIL.nuit] || annonce.photos[0]} alt="La piscine éclairée à la tombée de la nuit" style={{ display: "block", width: "100%", height: "clamp(200px,38vw,320px)", objectFit: "cover", borderRadius: 3, marginBottom: 18 }} />}
         <div style={{ ...card, textAlign: "center" }}>
           {compteConnecte ? (
             // ── Accueil locataire connecté ──
             <>
-              <div style={{ fontSize: 32, marginBottom: 8 }}>👋</div>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize: 20, fontWeight: 700, color: "#07a0f2", marginBottom: 4 }}>
+              
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize: 28, fontWeight: 400, color: "#0d1a24", marginBottom: 4 }}>
                 Bonjour {comptes[compteConnecte]?.prenom} !
               </div>
               {/* Rappel de vérification tant que l'email n'est pas confirmé : c'est
                   ce qui alerte un client ayant saisi une adresse erronée. */}
               {comptes[compteConnecte] && comptes[compteConnecte].emailVerifie === false && (
-                <div style={{ background: "#fff8e1", border: "1.5px solid #f0c040", borderRadius: 12, padding: "12px 14px", margin: "10px 0", textAlign: "left" }}>
-                  <div style={{ fontWeight: 700, color: "#a06000", fontSize: 13, marginBottom: 4 }}>📧 Vérifiez votre adresse email</div>
-                  <div style={{ fontSize: 12, color: "#a06000", lineHeight: 1.5, marginBottom: 8 }}>
+                <div style={{ background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "12px 14px", margin: "10px 0", textAlign: "left" }}>
+                  <div style={{ fontWeight: 700, color: "#77500f", fontSize: 15, marginBottom: 4 }}>Vérifiez votre adresse email</div>
+                  <div style={{ fontSize: 14, color: "#77500f", lineHeight: 1.5, marginBottom: 8 }}>
                     Un email de confirmation a été envoyé à <strong>{compteConnecte}</strong>. Cliquez sur le lien qu'il contient. Si vous ne l'avez pas reçu, vérifiez vos spams ou renvoyez-le.
                   </div>
                   <button onClick={async () => {
                     try {
                       const rep = await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: 'renvoyer-verification', email: compteConnecte }) });
-                      if (rep.ok) alert("📧 Email de confirmation renvoyé. Pensez à vérifier vos spams.");
+                      if (rep.ok) alert("Email de confirmation renvoyé. Pensez à vérifier vos spams.");
                       else alert("Impossible de renvoyer l'email pour le moment.");
                     } catch { alert("Erreur réseau."); }
-                  }} style={{ padding: "6px 14px", borderRadius: 50, background: "#fff", color: "#a06000", border: "1.5px solid #f0c040", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                  }} style={{ padding: "6px 14px", borderRadius: 3, background: "#fff", color: "#77500f", border: "1px solid #e2b55c", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
                     Renvoyer l'email de confirmation
                   </button>
                 </div>
               )}
               {sessionEnCours ? (
                 // Session active en ce moment
-                <div style={{ background: "#07a0f2", borderRadius: 14, padding: "16px", margin: "12px 0", color: "#fff" }}>
-                  <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>🏊 Session en cours !</div>
-                  <div style={{ fontSize: 13, opacity: 0.9, marginBottom: 12 }}>{sessionEnCours.ref} · {padH(sessionEnCours.heureDebut)} → {padH(sessionEnCours.heureFin)}</div>
+                <div style={{ background: "#2270ab", borderRadius: 3, padding: "16px", margin: "12px 0", color: "#fff" }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Session en cours !</div>
+                  <div style={{ fontSize: 15, opacity: 0.9, marginBottom: 12 }}>{sessionEnCours.ref} · {padH(sessionEnCours.heureDebut)} → {padH(sessionEnCours.heureFin)}</div>
                   {!sessionEnCours.edlEntreeFait ? (
                     <button onClick={() => { setReservation(sessionEnCours); setMode("edlEntree"); }}
-                      style={{ width: "100%", padding: "11px", borderRadius: 10, background: "#fff", color: "#07a0f2", border: "none", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-                      📷 Faire l'état des lieux d'entrée
+                      style={{ width: "100%", padding: "11px", borderRadius: 3, background: "#fff", color: "#1f5f93", border: "none", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>
+                      Faire l'état des lieux d'entrée
                     </button>
                   ) : !sessionEnCours.edlSortieFait ? (
                     sortieAutorisee(sessionEnCours) ? (
                       <button onClick={() => { setReservation(sessionEnCours); setMode("edlSortie"); }}
-                        style={{ width: "100%", padding: "11px", borderRadius: 10, background: "#fff", color: "#07a0f2", border: "none", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-                        📷 Faire l'état des lieux de sortie
+                        style={{ width: "100%", padding: "11px", borderRadius: 3, background: "#fff", color: "#1f5f93", border: "none", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>
+                        Faire l'état des lieux de sortie
                       </button>
                     ) : (
                       // Avant les 30 dernières minutes, la sortie n'a pas de sens :
                       // le locataire profite encore de la piscine.
-                      <div style={{ background: "rgba(255,255,255,.2)", borderRadius: 10, padding: "11px", textAlign: "center", fontSize: 13, lineHeight: 1.5 }}>
-                        🔒 L'état des lieux de sortie sera accessible à partir de <strong>{padH(parseFloat(sessionEnCours.heureFin) - 0.5)}</strong><br />
-                        <span style={{ fontSize: 12, opacity: 0.9 }}>Profitez bien de votre session !</span>
+                      <div style={{ background: "rgba(255,255,255,.2)", borderRadius: 3, padding: "11px", textAlign: "center", fontSize: 15, lineHeight: 1.5 }}>
+                        L'état des lieux de sortie sera accessible à partir de <strong>{padH(parseFloat(sessionEnCours.heureFin) - 0.5)}</strong><br />
+                        <span style={{ fontSize: 14, opacity: 0.9 }}>Profitez bien de votre session !</span>
                       </div>
                     )
                   ) : (
-                    <div style={{ background: "rgba(255,255,255,.2)", borderRadius: 10, padding: "10px", textAlign: "center", fontSize: 13 }}>
-                      ✅ États des lieux complétés
+                    <div style={{ background: "rgba(255,255,255,.2)", borderRadius: 3, padding: "10px", textAlign: "center", fontSize: 15 }}>
+                      États des lieux complétés
                     </div>
                   )}
                 </div>
               ) : prochaine ? (
-                <div style={{ background: prochaine.statut === "acceptee" ? "#e8f6fe" : "#fff8e1", border: `2px solid ${prochaine.statut === "acceptee" ? "#39b8f5" : "#f0c040"}`, borderRadius: 12, padding: "12px 14px", margin: "14px 0", textAlign: "left" }}>
-                  <div style={{ fontSize: 12, color: "#6b7f8c", marginBottom: 4 }}>
-                    {prochaine.statut === "acceptee" ? "✅ Prochaine réservation confirmée" : "⏳ Demande en attente de validation"}
+                <div style={{ background: prochaine.statut === "acceptee" ? "#e9f1f7" : "#fbf5ea", border: `1px solid ${prochaine.statut === "acceptee" ? "#2f7fb8" : "#e2b55c"}`, borderRadius: 3, padding: "12px 14px", margin: "14px 0", textAlign: "left" }}>
+                  <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 4 }}>
+                    {prochaine.statut === "acceptee" ? "Prochaine réservation confirmée" : "Demande en attente de validation"}
                   </div>
-                  <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14 }}>{prochaine.ref}</div>
-                  <div style={{ fontSize: 13, color: "#2C3E50" }}>📅 {prochaine.date} · {padH(prochaine.heureDebut)} → {padH(prochaine.heureFin)}</div>
-                  <div style={{ fontSize: 12, color: "#6b7f8c", marginTop: 4 }}>{prochaine.adultes} adulte{prochaine.adultes > 1 ? "s" : ""}{prochaine.enfants12 > 0 ? ` + ${prochaine.enfants12} enfant` : ""} · {formatEur(prochaine.totalGeneral || prochaine.prix)}</div>
+                  <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 16 }}>{prochaine.ref}</div>
+                  <div style={{ fontSize: 15, color: "#0d1a24" }}>{prochaine.date} · {padH(prochaine.heureDebut)} → {padH(prochaine.heureFin)}</div>
+                  <div style={{ fontSize: 14, color: "#4c5b66", marginTop: 4 }}>{prochaine.adultes} adulte{prochaine.adultes > 1 ? "s" : ""}{prochaine.enfants12 > 0 ? ` + ${prochaine.enfants12} enfant` : ""} · {formatEur(prochaine.totalGeneral || prochaine.prix)}</div>
                 </div>
               ) : (
-                <div style={{ color: "#6b7f8c", fontSize: 13, margin: "12px 0" }}>Vous n'avez pas de réservation à venir.</div>
+                <div style={{ color: "#4c5b66", fontSize: 15, margin: "12px 0" }}>Vous n'avez pas de réservation à venir.</div>
               )}
               <BanniereInstallation />
-              <button style={{ ...btnP, marginBottom: 10 }} onClick={() => setMode("annonce")}>🏊 Réserver un créneau</button>
-              <button style={{ ...btnS }} onClick={() => setMode("compte")}>📋 Mes réservations</button>
-              <button style={{ ...btnS, marginTop: 10, color: "#c0302a", borderColor: "#c0302a", fontSize: 12, padding: "8px 20px" }} onClick={deconnecter}>
+              <button style={{ ...btnP, marginBottom: 10 }} onClick={() => setMode("annonce")}>Réserver un créneau</button>
+              <button style={{ ...btnS }} onClick={() => setMode("compte")}>Mes réservations</button>
+              <button style={{ ...btnS, marginTop: 10, color: "#a8322a", borderColor: "#a8322a", fontSize: 14, padding: "8px 20px" }} onClick={deconnecter}>
                 Déconnexion
               </button>
             </>
-          ) : (
-            // ── Accueil visiteur : choix du profil, façon Swimmy ──
-            <>
-              <div style={{ fontSize: 14, color: "#6b7f8c", marginBottom: 16, lineHeight: 1.6 }}>Bienvenue ! Que souhaitez-vous faire ?</div>
-              <BanniereInstallation />
-
-              {/* Carte baigneur */}
-              <button onClick={() => setMode("annonce")}
-                style={{ width: "100%", textAlign: "left", background: "#e8f6fe", border: "2px solid #39b8f5", borderRadius: 16, padding: "16px 18px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
-                <div style={{ fontSize: 34, flexShrink: 0 }}>🏊</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Je veux me baigner</div>
-                  <div style={{ fontSize: 12.5, color: "#6b7f8c", lineHeight: 1.4, marginTop: 2 }}>Voir l'annonce, choisir un créneau et réserver la piscine.</div>
-                </div>
-                <div style={{ fontSize: 20, color: "#07a0f2", flexShrink: 0 }}>→</div>
-              </button>
-
-              {/* Carte espace client (connexion / inscription) */}
-              <button onClick={() => { setAuthMode("login"); setMode("auth"); }}
-                style={{ width: "100%", textAlign: "left", background: "#fff", border: "2px solid #b8e0f8", borderRadius: 16, padding: "16px 18px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
-                <div style={{ fontSize: 34, flexShrink: 0 }}>👤</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 16, color: "#07a0f2" }}>Mon compte</div>
-                  <div style={{ fontSize: 12.5, color: "#6b7f8c", lineHeight: 1.4, marginTop: 2 }}>Me connecter ou créer un compte pour suivre mes réservations.</div>
-                </div>
-                <div style={{ fontSize: 20, color: "#07a0f2", flexShrink: 0 }}>→</div>
-              </button>
-            </>
-          )}
+          ) : null}
           {/* Accès gestion : invisibles pour les visiteurs et les clients.
               N'apparaissent que lorsque la propriétaire ou l'admin est déjà connecté(e)
               (connexion via l'URL secrète, voir HASH_ACCES_PROPRIO / HASH_ACCES_ADMIN). */}
           {(proprioConnecte || adminConnecte) && (
-            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid #e0eef2", display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-              <button style={{ background:"none", border:"1px solid #b8e0f8", borderRadius:8, padding:"6px 14px", fontSize:12, color:"#07a0f2", cursor:"pointer" }} onClick={() => setMode("proprio")}>🔑 Je suis la propriétaire</button>
-              <button style={{ background:"none", border:"1px solid #ddd", borderRadius:8, padding:"6px 14px", fontSize:11, color:"#aaa", cursor:"pointer" }} onClick={() => setMode(adminConnecte ? "proprio" : "loginAdmin")}>⚙️ Admin</button>
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid #d5dde3", display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+              <button style={{ background:"none", border:"1px solid #d5dde3", borderRadius:3, padding:"6px 14px", fontSize:14, color:"#1f5f93", cursor:"pointer" }} onClick={() => setMode("proprio")}>Je suis la propriétaire</button>
+              <button style={{ background:"none", border:"1px solid #ddd", borderRadius:3, padding:"6px 14px", fontSize:13, color:"#6b7780", cursor:"pointer" }} onClick={() => setMode(adminConnecte ? "proprio" : "loginAdmin")}>Admin</button>
             </div>
           )}
         </div>
         {(proprioConnecte || adminConnecte) && (
           <div style={card}>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", marginBottom: 4, fontWeight: 700 }}>Infos pratiques</div>
-            <div style={{ fontSize: 11, color: "#aaa", marginBottom: 10 }}>Visible uniquement par vous, aide-mémoire</div>
-            {[["💧", "Piscine privée", "Accès exclusif pendant votre créneau"], ["👥", "Tarifs", "9 €/pers/h · -50% enfants 3–11 ans · gratuit -3 ans"], ["⏱️", "Créneaux", "Choisissez librement vos horaires"], ["🧹", "Nettoyage", "1h de battement automatique entre chaque location"]].map(([icon, title, desc]) => (
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", marginBottom: 4, fontWeight: 400 }}>Infos pratiques</div>
+            <div style={{ fontSize: 13, color: "#6b7780", marginBottom: 10 }}>Visible uniquement par vous, aide-mémoire</div>
+            {[["", "Piscine privée", "Accès exclusif pendant votre créneau"], ["", "Tarifs", "9 €/pers/h · -50% enfants 3–11 ans · gratuit -3 ans"], ["", "Créneaux", "Choisissez librement vos horaires"], ["", "Nettoyage", "1h de battement automatique entre chaque location"]].map(([icon, title, desc]) => (
               <div key={title} style={{ display: "flex", gap: 10, marginBottom: 10, alignItems: "flex-start" }}>
-                <span style={{ fontSize: 19 }}>{icon}</span>
-                <div><div style={{ fontWeight: 600, fontSize: 13, color: "#2C3E50" }}>{title}</div><div style={{ fontSize: 12, color: "#6b7f8c" }}>{desc}</div></div>
+                <span style={{ fontSize: 24 }}>{icon}</span>
+                <div><div style={{ fontWeight: 600, fontSize: 15, color: "#0d1a24" }}>{title}</div><div style={{ fontSize: 14, color: "#4c5b66" }}>{desc}</div></div>
               </div>
             ))}
           </div>
@@ -4259,18 +4398,18 @@ export default function App() {
         <input style={{ ...inp, paddingRight:42 }} type={showMdp[key] ? "text" : "password"} value={val} onChange={onChange} placeholder={placeholder || "••••••••"} autoComplete="new-password"
           onKeyDown={e => { if (e.key === "Enter" && onEnter) onEnter(); }} />
         <button type="button" onClick={()=>setShowMdp(p=>({...p,[key]:!p[key]}))}
-          style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:18, color:"#6b7f8c", padding:2 }}>
+          style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:22, color:"#4c5b66", padding:2 }}>
           {showMdp[key] ? "🙈" : "👁️"}
         </button>
       </div>
     );
     return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
       <Header showSteps={false} />
       <div style={{ padding:"16px 16px 40px", maxWidth:480, margin:"0 auto" }}>
-        <div style={{ display:"flex", gap:0, marginBottom:14, background:"#e8f4f7", borderRadius:10, padding:4 }}>
+        <div style={{ display:"flex", gap:0, marginBottom:14, background:"#eef3f7", borderRadius:3, padding:4 }}>
           {[["login","Se connecter"],["register","Créer un compte"]].map(([v,label]) => (
-            <button key={v} onClick={()=>{setAuthMode(v);setAuthErreur("");}} style={{ flex:1, padding:"9px", borderRadius:8, border:"none", background:authMode===v?"#07a0f2":"transparent", color:authMode===v?"#fff":"#07a0f2", fontWeight:700, fontSize:13, cursor:"pointer" }}>{label}</button>
+            <button key={v} onClick={()=>{setAuthMode(v);setAuthErreur("");}} style={{ flex:1, padding:"9px", borderRadius:3, border:"none", background:authMode===v?"#2270ab":"transparent", color:authMode===v?"#fff":"#1f5f93", fontWeight:700, fontSize:15, cursor:"pointer" }}>{label}</button>
           ))}
         </div>
         <div style={card}>
@@ -4306,11 +4445,11 @@ export default function App() {
 
           {/* Détection compte existant → proposition de connexion */}
           {authMode === "register" && inscriptionConnue && inscriptionConnue === authForm.email.trim().toLowerCase() && (
-            <div style={{ background:"#fff8e1", border:"2px solid #f0c040", borderRadius:10, padding:"12px 14px", marginBottom:12 }}>
-              <div style={{ fontWeight:700, color:"#a06000", fontSize:13, marginBottom:6 }}>👤 Vous avez déjà un compte !</div>
-              <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:10 }}>Un compte existe pour <strong>{authForm.email}</strong>. Connectez-vous pour retrouver toutes vos réservations.</div>
+            <div style={{ background:"#fbf5ea", border:"1px solid #e2b55c", borderRadius:3, padding:"12px 14px", marginBottom:12 }}>
+              <div style={{ fontWeight:700, color:"#77500f", fontSize:15, marginBottom:6 }}>Vous avez déjà un compte !</div>
+              <div style={{ fontSize:14, color:"#4c5b66", marginBottom:10 }}>Un compte existe pour <strong>{authForm.email}</strong>. Connectez-vous pour retrouver toutes vos réservations.</div>
               <button onClick={()=>{setAuthMode("login");setAuthErreur("");}}
-                style={{ width:"100%", padding:"10px", borderRadius:8, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                style={{ width:"100%", padding:"10px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 → Se connecter à mon compte
               </button>
             </div>
@@ -4328,10 +4467,10 @@ export default function App() {
               <label style={lbl}>Confirmer le mot de passe *</label>
               {champOeil("mdp2", authForm.motdepasse2, e=>setAuthForm(f=>({...f,motdepasse2:e.target.value})))}
               {authForm.motdepasse2 && authForm.motdepasse !== authForm.motdepasse2 && (
-                <div style={{ color:"#FF6B6B", fontSize:12, marginTop:4 }}>❌ Les mots de passe ne correspondent pas</div>
+                <div style={{ color:"#b5382c", fontSize:14, marginTop:4 }}>Les mots de passe ne correspondent pas</div>
               )}
               {authForm.motdepasse2 && authForm.motdepasse === authForm.motdepasse2 && authForm.motdepasse.length >= 8 && (
-                <div style={{ color:"#39b8f5", fontSize:12, marginTop:4 }}>✅ Mots de passe identiques</div>
+                <div style={{ color:"#2f7fb8", fontSize:14, marginTop:4 }}>Mots de passe identiques</div>
               )}
             </div>
           )}
@@ -4346,20 +4485,20 @@ export default function App() {
           {/* CGU */}
           {authMode === "register" && (
             <label style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:14, cursor:"pointer" }}>
-              <input type="checkbox" checked={authForm.cguAcceptees||false} onChange={e=>setAuthForm(f=>({...f,cguAcceptees:e.target.checked}))} style={{ marginTop:3, width:16, height:16, accentColor:"#07a0f2", flexShrink:0 }}/>
-              <span style={{ fontSize:12, color:"#6b7f8c", lineHeight:1.6 }}>
+              <input type="checkbox" checked={authForm.cguAcceptees||false} onChange={e=>setAuthForm(f=>({...f,cguAcceptees:e.target.checked}))} style={{ marginTop:3, width:16, height:16, accentColor:"#2270ab", flexShrink:0 }}/>
+              <span style={{ fontSize:14, color:"#4c5b66", lineHeight:1.6 }}>
                 J'accepte les{" "}
-                <span onClick={e=>{e.preventDefault();e.stopPropagation();setModeOrigineAvantLegal("auth");setMode("cgu");}} style={{ color:"#07a0f2", fontWeight:600, textDecoration:"underline", cursor:"pointer" }}>CGU</span>
+                <span onClick={e=>{e.preventDefault();e.stopPropagation();setModeOrigineAvantLegal("auth");setMode("cgu");}} style={{ color:"#1f5f93", fontWeight:600, textDecoration:"underline", cursor:"pointer" }}>CGU</span>
                 {" "}et la{" "}
-                <span onClick={e=>{e.preventDefault();e.stopPropagation();setModeOrigineAvantLegal("auth");setMode("confidentialite");}} style={{ color:"#07a0f2", fontWeight:600, textDecoration:"underline", cursor:"pointer" }}>politique de confidentialité</span>
+                <span onClick={e=>{e.preventDefault();e.stopPropagation();setModeOrigineAvantLegal("auth");setMode("confidentialite");}} style={{ color:"#1f5f93", fontWeight:600, textDecoration:"underline", cursor:"pointer" }}>politique de confidentialité</span>
               </span>
             </label>
           )}
 
-          {authErreur && <div style={{ color:"#FF6B6B", fontSize:13, marginBottom:10, padding:"8px 10px", background:"#fff0f0", borderRadius:8 }}>{authErreur}</div>}
+          {authErreur && <div style={{ color:"#b5382c", fontSize:15, marginBottom:10, padding:"8px 10px", background:"#faeeec", borderRadius:3 }}>{authErreur}</div>}
           {authMode==="login" && estBloque("locataire") && (
-            <div style={{ background:"#fff3cd", border:"1px solid #f0c040", borderRadius:8, padding:"10px 12px", fontSize:13, color:"#a06000", marginBottom:10 }}>
-              🔒 Compte bloqué encore {tempsRestant("locataire")} min. Utilisez « Mot de passe oublié ».
+            <div style={{ background:"#fbf5ea", border:"1px solid #e2b55c", borderRadius:3, padding:"10px 12px", fontSize:15, color:"#77500f", marginBottom:10 }}>
+              Compte bloqué encore {tempsRestant("locataire")} min. Utilisez « Mot de passe oublié ».
             </div>
           )}
           <button
@@ -4370,7 +4509,7 @@ export default function App() {
           </button>
           {authMode==="login" && (
             <button onClick={()=>{setResetEmail(authForm.email||"");ouvrirReset("locataire");}}
-              style={{ background:"none", border:"none", color:"#6b7f8c", fontSize:13, cursor:"pointer", textDecoration:"underline", width:"100%", marginTop:8 }}>
+              style={{ background:"none", border:"none", color:"#4c5b66", fontSize:15, cursor:"pointer", textDecoration:"underline", width:"100%", marginTop:8 }}>
               Mot de passe oublié ?
             </button>
           )}
@@ -4416,81 +4555,81 @@ export default function App() {
     });
     const messageVideClient = {
       attente: "Aucune demande en attente de réponse.",
-      avenir: "Aucune réservation à venir. À bientôt à la piscine ! 🏊",
+      avenir: "Aucune réservation à venir. À bientôt à la piscine ! ",
       passees: "Aucune réservation passée.",
       autres: "Aucune réservation refusée ou annulée.",
     }[filtreEffectif];
     return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <button onClick={() => setMode("accueil")}
-            style={{ display:"flex", alignItems:"center", gap:6, background:"none", border:"none", color:"#07a0f2", fontWeight:600, fontSize:14, cursor:"pointer", marginBottom:14, padding:0 }}>
+            style={{ display:"flex", alignItems:"center", gap:6, background:"none", border:"none", color:"#1f5f93", fontWeight:600, fontSize:16, cursor:"pointer", marginBottom:14, padding:0 }}>
             ← Retour à l'accueil
           </button>
           <div style={card}>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", fontWeight: 700, marginBottom: 12 }}>👤 Mon compte</div>
-            <div style={{ fontSize: 14, color: "#2C3E50", lineHeight: 2 }}>
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", fontWeight: 400, marginBottom: 12 }}>Mon compte</div>
+            <div style={{ fontSize: 16, color: "#0d1a24", lineHeight: 2 }}>
               <strong>{compte?.prenom} {compte?.nom}</strong><br />
-              📧 {compte?.email}<br />
-              📞 {compte?.telephone}<br />
+              {compte?.email}<br />
+              {compte?.telephone}<br />
               {compte?.adresse && <>{compte.adresse}<br /></>}
-              {(compte?.codePostal || compte?.ville) && <span style={{color:"#6b7f8c"}}>📍 {compte?.codePostal} {compte?.ville}</span>}
+              {(compte?.codePostal || compte?.ville) && <span style={{color:"#4c5b66"}}>{compte?.codePostal} {compte?.ville}</span>}
             </div>
           </div>
           <div style={card}>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", fontWeight: 700, marginBottom: 12 }}>📋 Mes réservations</div>
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", fontWeight: 400, marginBottom: 12 }}>Mes réservations</div>
             {mesResToutes.length > 0 && (
               <div role="tablist" aria-label="Filtrer mes réservations" style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:14 }}>
                 {ongletsClient.map(([cle, libelle, nombre]) => {
                   const actif = filtreEffectif === cle;
                   return (
                     <button key={cle} role="tab" aria-selected={actif} onClick={() => setFiltreMesResas(cle)}
-                      style={{ padding:"6px 14px", borderRadius:50, fontSize:12.5, fontWeight:700, cursor:"pointer",
-                        border:`1.5px solid ${actif ? "#07a0f2" : "#b8e0f8"}`,
-                        background: actif ? "#07a0f2" : "#fff",
-                        color: actif ? "#fff" : "#07a0f2",
+                      style={{ padding:"6px 14px", borderRadius:3, fontSize:14, fontWeight:700, cursor:"pointer",
+                        border:`1px solid ${actif ? "#1f5f93" : "#d5dde3"}`,
+                        background: actif ? "#2270ab" : "#fff",
+                        color: actif ? "#fff" : "#1f5f93",
                         opacity: nombre === 0 && !actif ? 0.5 : 1 }}>
-                      {libelle} <span style={{ fontSize:11, opacity:.8 }}>({nombre})</span>
+                      {libelle} <span style={{ fontSize:13, opacity:.8 }}>({nombre})</span>
                     </button>
                   );
                 })}
               </div>
             )}
             {mesResToutes.length === 0 ? (
-              <div style={{ color: "#6b7f8c", fontSize: 14, textAlign: "center", padding: "16px 0" }}>Aucune réservation pour l'instant.</div>
+              <div style={{ color: "#4c5b66", fontSize: 16, textAlign: "center", padding: "16px 0" }}>Aucune réservation pour l'instant.</div>
             ) : mesRes.length === 0 ? (
-              <div style={{ color: "#6b7f8c", fontSize: 14, textAlign: "center", padding: "20px 0" }}>{messageVideClient}</div>
+              <div style={{ color: "#4c5b66", fontSize: 16, textAlign: "center", padding: "20px 0" }}>{messageVideClient}</div>
             ) : mesRes.map(r => {
               const noteP = notesLocataires[r.ref];
               const showFacture = factureOuverte === r.ref;
               const extrasRes = extras.filter(e => r.extrasChoisis?.[e.id]);
               return (
-                <div key={r.ref} style={{ background: "#f0f9ff", borderRadius: 10, padding: "12px 14px", marginBottom: 10, border: "1px solid #b8e0f8" }}>
+                <div key={r.ref} style={{ background: "#f4f8fb", borderRadius: 3, padding: "12px 14px", marginBottom: 10, border: "1px solid #d5dde3" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                     <div>
-                      <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 13 }}>{r.ref}</div>
-                      <div style={{ fontSize: 12, color: "#6b7f8c" }}>{r.date} · {padH(r.heureDebut ?? parseInt(r.heureDebut))} → {padH(r.heureFin ?? parseInt(r.heureFin))}</div>
-                      <div style={{ fontSize: 12, color: "#6b7f8c" }}>{r.adultes} adulte{r.adultes > 1 ? "s" : ""}{r.enfants12 > 0 ? ` + ${r.enfants12} enfant` : ""} · {formatEur(r.totalGeneral || r.prix)}</div>
+                      <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 15 }}>{r.ref}</div>
+                      <div style={{ fontSize: 14, color: "#4c5b66" }}>{r.date} · {padH(r.heureDebut ?? parseInt(r.heureDebut))} → {padH(r.heureFin ?? parseInt(r.heureFin))}</div>
+                      <div style={{ fontSize: 14, color: "#4c5b66" }}>{r.adultes} adulte{r.adultes > 1 ? "s" : ""}{r.enfants12 > 0 ? ` + ${r.enfants12} enfant` : ""} · {formatEur(r.totalGeneral || r.prix)}</div>
                     </div>
                     <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4 }}>
                       {/* Badge statut validation */}
                       {(() => {
                         const s = r.statut || "en_attente";
                         const cfg = {
-                          en_attente: { bg:"#fff8e1", color:"#a06000", border:"#f0c040", label:"⏳ En attente" },
-                          acceptee:   { bg:"#e8f6fe", color:"#07a0f2", border:"#39b8f5", label:"✅ Confirmée" },
-                          refusee:    { bg:"#fff0f0", color:"#c0302a", border:"#FF6B6B", label:"✗ Non acceptée" },
-                          annulee:    { bg:"#f5f5f5", color:"#888",    border:"#ccc",    label:"🚫 Annulée" },
-                        }[s] || { bg:"#f0f9ff", color:"#07a0f2", border:"#b8e0f8", label:"—" };
+                          en_attente: { bg:"#fbf5ea", color:"#77500f", border:"#e2b55c", label:"En attente" },
+                          acceptee:   { bg:"#e9f1f7", color:"#1f5f93", border:"#2f7fb8", label:"Confirmée" },
+                          refusee:    { bg:"#faeeec", color:"#a8322a", border:"#b5382c", label:"✗ Non acceptée" },
+                          annulee:    { bg:"#f5f5f5", color:"#5c6a75",    border:"#ccc",    label:"Annulée" },
+                        }[s] || { bg:"#f4f8fb", color:"#1f5f93", border:"#d5dde3", label:"—" };
                         return (
-                          <span style={{ fontSize:11, padding:"3px 9px", borderRadius:20, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}`, fontWeight:700 }}>
+                          <span style={{ fontSize:13, padding:"3px 9px", borderRadius:3, background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}`, fontWeight:700 }}>
                             {cfg.label}
                           </span>
                         );
                       })()}
                       {/* Badge à venir / passée */}
-                      <span style={{ fontSize:11, padding:"3px 8px", borderRadius:20, background: r.date >= today() ? "#f0f9ff" : "#f0f0f0", color: r.date >= today() ? "#07a0f2" : "#888", fontWeight:600 }}>
+                      <span style={{ fontSize:13, padding:"3px 8px", borderRadius:3, background: r.date >= today() ? "#f4f8fb" : "#f0f0f0", color: r.date >= today() ? "#1f5f93" : "#5c6a75", fontWeight:600 }}>
                         {r.date >= today() ? "À venir" : "Passée"}
                       </span>
                     </div>
@@ -4498,50 +4637,50 @@ export default function App() {
 
                   {/* Message contextuel selon statut */}
                   {r.statut === "en_attente" && (
-                    <div style={{ marginTop:10, background:"#fff8e1", borderRadius:8, padding:"9px 12px", fontSize:12, color:"#a06000", lineHeight:1.5 }}>
-                      🕐 Votre demande est en attente de validation par le propriétaire. Vous recevrez un email dès qu'elle sera traitée.
+                    <div style={{ marginTop:10, background:"#fbf5ea", borderRadius:3, padding:"9px 12px", fontSize:14, color:"#77500f", lineHeight:1.5 }}>
+                      Votre demande est en attente de validation par le propriétaire. Vous recevrez un email dès qu'elle sera traitée.
                     </div>
                   )}
                   {/* Paiement en attente après acceptation */}
                   {r.statut === "acceptee" && r.paiement && r.paiement.statut !== "paye" && r.paiement.url && (
-                    <div style={{ marginTop:10, background:"#f0f9ff", border:"1.5px solid #39b8f5", borderRadius:8, padding:"12px", fontSize:12, color:"#07a0f2", lineHeight:1.5 }}>
-                      💳 <strong>Dernière étape :</strong> réglez {formatEur(r.paiement.montant)} pour confirmer définitivement votre réservation.
+                    <div style={{ marginTop:10, background:"#f4f8fb", border:"1px solid #2f7fb8", borderRadius:3, padding:"12px", fontSize:14, color:"#1f5f93", lineHeight:1.5 }}>
+                      <strong>Dernière étape :</strong> réglez {formatEur(r.paiement.montant)} pour confirmer définitivement votre réservation.
                       {r.modePaiement === "especes" && (
-                        <div style={{ marginTop:4, color:"#6b7f8c" }}>
+                        <div style={{ marginTop:4, color:"#4c5b66" }}>
                           Acompte de 20% — le solde de {formatEur((r.totalGeneral || r.prix || 0) - r.paiement.montant)} sera à régler en espèces sur place.
                         </div>
                       )}
                       <a href={r.paiement.url} target="_blank" rel="noopener noreferrer"
-                        style={{ display:"block", textAlign:"center", background:"#07a0f2", color:"#fff", textDecoration:"none", fontWeight:700, fontSize:13, padding:"10px 0", borderRadius:8, marginTop:8 }}>
+                        style={{ display:"block", textAlign:"center", background:"#2270ab", color:"#fff", textDecoration:"none", fontWeight:700, fontSize:15, padding:"10px 0", borderRadius:3, marginTop:8 }}>
                         Payer {formatEur(r.paiement.montant)} en ligne
                       </a>
-                      <div style={{ marginTop:8, background:"#fff8e1", borderRadius:6, padding:"8px 10px", color:"#a06000", fontSize:11 }}>
-                        ⏱️ Créneau non garanti tant que le paiement n'est pas reçu — le premier qui règle l'obtient.
+                      <div style={{ marginTop:8, background:"#fbf5ea", borderRadius:3, padding:"8px 10px", color:"#77500f", fontSize:13 }}>
+                        Créneau non garanti tant que le paiement n'est pas reçu — le premier qui règle l'obtient.
                       </div>
                     </div>
                   )}
                   {/* Paiement effectué */}
                   {r.paiement?.statut === "paye" && (
-                    <div style={{ marginTop:10, background:"#e8f6fe", border:"1px solid #39b8f5", borderRadius:8, padding:"9px 12px", fontSize:12, color:"#07a0f2", lineHeight:1.5 }}>
-                      ✅ Paiement de <strong>{formatEur(r.paiement.montantPaye || r.paiement.montant)}</strong> bien reçu{r.paiement.datePaiement ? ` le ${new Date(r.paiement.datePaiement).toLocaleDateString("fr-FR")}` : ""}.
+                    <div style={{ marginTop:10, background:"#e9f1f7", border:"1px solid #2f7fb8", borderRadius:3, padding:"9px 12px", fontSize:14, color:"#1f5f93", lineHeight:1.5 }}>
+                      Paiement de <strong>{formatEur(r.paiement.montantPaye || r.paiement.montant)}</strong> bien reçu{r.paiement.datePaiement ? ` le ${new Date(r.paiement.datePaiement).toLocaleDateString("fr-FR")}` : ""}.
                       {r.modePaiement === "especes" && (
                         <> Solde de {formatEur((r.totalGeneral || r.prix || 0) - (r.paiement.montantPaye || r.paiement.montant))} à régler en espèces sur place.</>
                       )}
                     </div>
                   )}
                   {r.statut === "refusee" && (
-                    <div style={{ marginTop:10, background:"#fff0f0", borderRadius:8, padding:"9px 12px", fontSize:12, color:"#c0302a", lineHeight:1.5 }}>
+                    <div style={{ marginTop:10, background:"#faeeec", borderRadius:3, padding:"9px 12px", fontSize:14, color:"#a8322a", lineHeight:1.5 }}>
                       Le propriétaire n'a pas pu accepter votre demande.{r.motifRefus ? ` Motif : "${r.motifRefus}"` : ""} Vous serez remboursé(e) intégralement.
                     </div>
                   )}
                   {r.statut === "annulee" && (
-                    <div style={{ marginTop:10, background:"#f5f5f5", borderRadius:8, padding:"9px 12px", fontSize:12, color:"#888", lineHeight:1.5 }}>
-                      🚫 Réservation annulée.{r.motifAnnulation ? ` Motif : "${r.motifAnnulation}"` : ""}
+                    <div style={{ marginTop:10, background:"#f5f5f5", borderRadius:3, padding:"9px 12px", fontSize:14, color:"#5c6a75", lineHeight:1.5 }}>
+                      Réservation annulée.{r.motifAnnulation ? ` Motif : "${r.motifAnnulation}"` : ""}
                       {(r.montantRembourse > 0 || r.montantRetenu > 0) && (
                         <div style={{ marginTop:4 }}>
                           {r.montantRetenu > 0
-                            ? <>💸 Retenu : <strong>{formatEur(r.montantRetenu)}</strong> · Remboursé : <strong>{formatEur(r.montantRembourse)}</strong></>
-                            : <>✅ Remboursement intégral : <strong>{formatEur(r.montantRembourse)}</strong></>
+                            ? <>Retenu : <strong>{formatEur(r.montantRetenu)}</strong> · Remboursé : <strong>{formatEur(r.montantRembourse)}</strong></>
+                            : <>Remboursement intégral : <strong>{formatEur(r.montantRembourse)}</strong></>
                           }
                         </div>
                       )}
@@ -4553,34 +4692,34 @@ export default function App() {
                     const pen = calculerPenalite(r);
                     if (pen.impossible) return null;
                     return annulLocRef === r.ref ? (
-                      <div style={{ marginTop:10, background:"#fff0f0", border:"2px solid #FF6B6B", borderRadius:10, padding:"12px 14px" }}>
-                        <div style={{ fontWeight:700, color:"#c0302a", fontSize:13, marginBottom:6 }}>Confirmer l'annulation</div>
-                        <div style={{ fontSize:12, color:"#c0302a", background:"#fff8f8", borderRadius:8, padding:"8px 10px", marginBottom:10, lineHeight:1.6 }}>
-                          ⚠️ {pen.label}<br/>
+                      <div style={{ marginTop:10, background:"#faeeec", border:"1px solid #b5382c", borderRadius:3, padding:"12px 14px" }}>
+                        <div style={{ fontWeight:700, color:"#a8322a", fontSize:15, marginBottom:6 }}>Confirmer l'annulation</div>
+                        <div style={{ fontSize:14, color:"#a8322a", background:"#faeeec", borderRadius:3, padding:"8px 10px", marginBottom:10, lineHeight:1.6 }}>
+                          {pen.label}<br/>
                           {pen.taux > 0
                             ? <>Montant retenu : <strong>{formatEur(pen.retenu)}</strong> · Remboursé : <strong>{formatEur(pen.rembourse)}</strong></>
                             : <strong>{pen.paye > 0 ? "Vous serez remboursé(e) intégralement." : "Rien n'a été prélevé."}</strong>
                           }
                         </div>
-                        {annulLocErreur && <div role="alert" style={{ fontSize:12, color:"#c0302a", fontWeight:700, marginBottom:10 }}>❌ {annulLocErreur}</div>}
-                        <label style={{ fontSize:12, color:"#6b7f8c", marginBottom:6, display:"block" }}>Motif (optionnel)</label>
+                        {annulLocErreur && <div role="alert" style={{ fontSize:14, color:"#a8322a", fontWeight:700, marginBottom:10 }}>{annulLocErreur}</div>}
+                        <label style={{ fontSize:14, color:"#4c5b66", marginBottom:6, display:"block" }}>Motif (optionnel)</label>
                         <input value={annulLocMotif} onChange={e=>setAnnulLocMotif(e.target.value)}
-                          style={{ width:"100%", padding:"9px 10px", borderRadius:8, border:"1.5px solid #FFb0b0", fontSize:13, marginBottom:10, boxSizing:"border-box" }}
+                          style={{ width:"100%", padding:"9px 10px", borderRadius:3, border:"1px solid #FFb0b0", fontSize:15, marginBottom:10, boxSizing:"border-box" }}
                           placeholder="Raison de l'annulation..."/>
                         <div style={{ display:"flex", gap:8 }}>
                           <button disabled={annulLocEnCours} onClick={()=>annulerParLocataire(r.ref)}
-                            style={{ flex:1, padding:"10px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                            style={{ flex:1, padding:"10px", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                             {annulLocEnCours ? "Annulation en cours…" : "✗ Confirmer l'annulation"}
                           </button>
                           <button onClick={()=>{ setAnnulLocRef(null); setAnnulLocMotif(""); setAnnulLocErreur(""); }}
-                            style={{ flex:1, padding:"10px", borderRadius:8, background:"#e8f4f7", color:"#07a0f2", border:"none", fontWeight:600, fontSize:13, cursor:"pointer" }}>
+                            style={{ flex:1, padding:"10px", borderRadius:3, background:"#eef3f7", color:"#1f5f93", border:"none", fontWeight:600, fontSize:15, cursor:"pointer" }}>
                             Garder ma réservation
                           </button>
                         </div>
                       </div>
                     ) : (
                       <button onClick={()=>setAnnulLocRef(r.ref)}
-                        style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:8, background:"none", border:"1.5px solid #FF6B6B", color:"#c0302a", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+                        style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:3, background:"none", border:"1px solid #b5382c", color:"#a8322a", fontSize:14, fontWeight:600, cursor:"pointer" }}>
                         ✗ Annuler cette réservation
                       </button>
                     )
@@ -4589,37 +4728,37 @@ export default function App() {
                       {!r.edlEntreeFait && !estPayee(r) && r.statut === "acceptee" && (
                         // Verrouillé tant que la réservation n'est pas réglée : le bandeau
                         // de paiement est déjà affiché juste au-dessus pour indiquer quoi faire.
-                        <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#f5f5f5", color:"#888", textAlign:"center", fontWeight:600, fontSize:12 }}>
-                          🔒 État des lieux disponible après règlement
+                        <div style={{ flex:1, padding:"9px", borderRadius:3, background:"#f5f5f5", color:"#5c6a75", textAlign:"center", fontWeight:600, fontSize:14 }}>
+                          État des lieux disponible après règlement
                         </div>
                       )}
                       {!r.edlEntreeFait && estPayee(r) && !entreeAutorisee(r) && (
                         // Payée mais trop tôt : la session n'a pas encore commencé.
                         // Évite un bouton cliquable qui mènerait à un écran bloqué.
-                        <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#f5f5f5", color:"#888", textAlign:"center", fontWeight:600, fontSize:12 }}>
-                          🔒 Ouverture le {r.date} à {padH(parseFloat(r.heureDebut) - MINUTES_AVANT_ENTREE / 60)}
+                        <div style={{ flex:1, padding:"9px", borderRadius:3, background:"#f5f5f5", color:"#5c6a75", textAlign:"center", fontWeight:600, fontSize:14 }}>
+                          Ouverture le {r.date} à {padH(parseFloat(r.heureDebut) - MINUTES_AVANT_ENTREE / 60)}
                         </div>
                       )}
                       {!r.edlEntreeFait && estPayee(r) && entreeAutorisee(r) && (
                         <button onClick={() => { setReservation(r); setMode("edlEntree"); }}
-                          style={{ flex:1, padding:"9px", borderRadius:8, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:12, cursor:"pointer" }}>
-                          📷 État des lieux d'entrée
+                          style={{ flex:1, padding:"9px", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+                          État des lieux d'entrée
                         </button>
                       )}
                       {r.edlEntreeFait && !r.edlSortieFait && (
                         sortieAutorisee(r) ? (
                           <button onClick={() => { setReservation(r); setMode("edlSortie"); }}
-                            style={{ flex:1, padding:"9px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:12, cursor:"pointer" }}>
-                            📷 État des lieux de sortie
+                            style={{ flex:1, padding:"9px", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+                            État des lieux de sortie
                           </button>
                         ) : (
-                          <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#f5f5f5", color:"#888", textAlign:"center", fontWeight:600, fontSize:12 }}>
-                            🔒 Sortie accessible dès {padH(parseFloat(r.heureFin) - 0.5)}
+                          <div style={{ flex:1, padding:"9px", borderRadius:3, background:"#f5f5f5", color:"#5c6a75", textAlign:"center", fontWeight:600, fontSize:14 }}>
+                            Sortie accessible dès {padH(parseFloat(r.heureFin) - 0.5)}
                           </div>
                         )
                       )}
                       {r.edlEntreeFait && r.edlSortieFait && (
-                        <div style={{ flex:1, padding:"9px", borderRadius:8, background:"#e8f6fe", color:"#07a0f2", textAlign:"center", fontWeight:600, fontSize:12 }}>
+                        <div style={{ flex:1, padding:"9px", borderRadius:3, background:"#e9f1f7", color:"#1f5f93", textAlign:"center", fontWeight:600, fontSize:14 }}>
                           ✓ États des lieux complétés
                         </div>
                       )}
@@ -4627,19 +4766,19 @@ export default function App() {
                     {/* Avis accessible après coup : si la session est terminée et pas encore notée */}
                     {r.edlSortieFait && !r.note && (
                       <button onClick={() => { setReservation(r); setNote(0); setCommentaire(""); setAvisEnvoye(false); setMode("locataire"); setStep(7); }}
-                        style={{ width:"100%", marginTop:8, padding:"9px", borderRadius:8, background:"#f0c040", color:"#fff", border:"none", fontWeight:700, fontSize:12, cursor:"pointer" }}>
+                        style={{ width:"100%", marginTop:8, padding:"9px", borderRadius:3, background:"#e2b55c", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer" }}>
                         ⭐ Donner mon avis sur ma session
                       </button>
                     )}
-                  {r.note && <div style={{ fontSize: 12, color: "#f0a500", marginTop: 4 }}>Votre avis : {"⭐".repeat(r.note)}</div>}
+                  {r.note && <div style={{ fontSize: 14, color: "#8a5d10", marginTop: 4 }}>Votre avis : {"⭐".repeat(r.note)}</div>}
                   {noteP && (
-                    <div style={{ fontSize: 12, marginTop: 4, color: noteP.note >= 4 ? "#07a0f2" : "#888" }}>
+                    <div style={{ fontSize: 14, marginTop: 4, color: noteP.note >= 4 ? "#1f5f93" : "#5c6a75" }}>
                       Note propriétaire : {"⭐".repeat(noteP.note)}
                       {r.codePromo && (
-                        <div style={{ marginTop: 8, background: "#07a0f2", borderRadius: 10, padding: "10px 14px", textAlign: "center" }}>
-                          <div style={{ fontSize: 11, color: "#b8e8f0", marginBottom: 2 }}>🎁 Code promo -{r.codePromo.taux || 5}%</div>
-                          <div style={{ fontSize: 17, fontWeight: 900, color: "#fff", fontFamily: "monospace", letterSpacing: 2 }}>{r.codePromo.code}</div>
-                          <div style={{ fontSize: 11, color: "#b8e8f0", marginTop: 2 }}>Valable jusqu'au {r.codePromo.expiration} · usage unique</div>
+                        <div style={{ marginTop: 8, background: "#2270ab", borderRadius: 3, padding: "10px 14px", textAlign: "center" }}>
+                          <div style={{ fontSize: 13, color: "#dceaf4", marginBottom: 2 }}>Code promo -{r.codePromo.taux || 5}%</div>
+                          <div style={{ fontSize: 21, fontWeight: 900, color: "#fff", fontFamily: "monospace", letterSpacing: 2 }}>{r.codePromo.code}</div>
+                          <div style={{ fontSize: 13, color: "#dceaf4", marginTop: 2 }}>Valable jusqu'au {r.codePromo.expiration} · usage unique</div>
                         </div>
                       )}
                     </div>
@@ -4659,35 +4798,35 @@ export default function App() {
                         }
                       }
                     }}
-                    style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:8, background:showFacture?"#e8f4f7":"#07a0f2", color:showFacture?"#07a0f2":"#fff", border:showFacture?"1.5px solid #07a0f2":"none", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-                    {showFacture ? "▲ Masquer la facture" : "🧾 Voir la facture / ticket"}
+                    style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:3, background:showFacture?"#eef3f7":"#1f5f93", color:showFacture?"#1f5f93":"#fff", border:showFacture?"1px solid #1f5f93":"none", fontSize:15, fontWeight:600, cursor:"pointer" }}>
+                    {showFacture ? "▲ Masquer la facture" : "Voir la facture / ticket"}
                   </button>
                   {/* Facture dépliable */}
                   {showFacture && (
-                    <div style={{ marginTop:10, background:"#fff", borderRadius:10, padding:"16px", border:"2px solid #07a0f2" }}>
+                    <div style={{ marginTop:10, background:"#fff", borderRadius:3, padding:"16px", border:"1px solid #1f5f93" }}>
                       <div style={{ textAlign:"center", marginBottom:12 }}>
-                        <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, fontWeight:700, color:"#07a0f2" }}>🏊 My Piscine Privée</div>
-                        <div style={{ fontSize:11, color:"#6b7f8c" }}>Écouflant · Maine-et-Loire</div>
-                        <div style={{ height:1, background:"#07a0f2", margin:"8px 0" }}/>
-                        <div style={{ fontSize:14, fontWeight:700, color:"#2C3E50", letterSpacing:.5 }}>FACTURE</div>
+                        <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, fontWeight:400, color:"#0d1a24" }}>My Piscine Privée</div>
+                        <div style={{ fontSize:13, color:"#4c5b66" }}>Écouflant · Maine-et-Loire</div>
+                        <div style={{ height:1, background:"#2270ab", margin:"8px 0" }}/>
+                        <div style={{ fontSize:16, fontWeight:700, color:"#0d1a24", letterSpacing:.5 }}>FACTURE</div>
                       </div>
-                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:10, fontSize:11, fontFamily:"monospace" }}>
-                        <div><span style={{ color:"#6b7f8c" }}>N° facture</span><br/><strong>{numeroFactureAffiche(r)}</strong></div>
-                        <div><span style={{ color:"#6b7f8c" }}>Émise le</span><br/><strong>{dateFactureAffichee(r)}</strong></div>
-                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Réf. réservation</span><br/><strong>{r.ref}</strong></div>
-                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Session du</span><br/><strong>{r.date}</strong></div>
-                        <div style={{ marginTop:4 }}><span style={{ color:"#6b7f8c" }}>Client</span><br/><strong>{r.prenom} {r.nom}</strong></div>
+                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:10, fontSize:13, fontFamily:"monospace" }}>
+                        <div><span style={{ color:"#4c5b66" }}>N° facture</span><br/><strong>{numeroFactureAffiche(r)}</strong></div>
+                        <div><span style={{ color:"#4c5b66" }}>Émise le</span><br/><strong>{dateFactureAffichee(r)}</strong></div>
+                        <div style={{ marginTop:4 }}><span style={{ color:"#4c5b66" }}>Réf. réservation</span><br/><strong>{r.ref}</strong></div>
+                        <div style={{ marginTop:4 }}><span style={{ color:"#4c5b66" }}>Session du</span><br/><strong>{r.date}</strong></div>
+                        <div style={{ marginTop:4 }}><span style={{ color:"#4c5b66" }}>Client</span><br/><strong>{r.prenom} {r.nom}</strong></div>
                       </div>
-                      <div style={{ height:1, background:"#e0e0e0", margin:"8px 0" }}/>
-                      <div style={{ fontSize:11, fontFamily:"monospace", marginBottom:8 }}>
-                        <div style={{ display:"flex", justifyContent:"space-between", fontWeight:700, color:"#6b7f8c", marginBottom:5, fontSize:10 }}>
+                      <div style={{ height:1, background:"#dfe4e8", margin:"8px 0" }}/>
+                      <div style={{ fontSize:13, fontFamily:"monospace", marginBottom:8 }}>
+                        <div style={{ display:"flex", justifyContent:"space-between", fontWeight:700, color:"#4c5b66", marginBottom:5, fontSize:10 }}>
                           <span>DÉSIGNATION</span><span>MONTANT</span>
                         </div>
                         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
                           <div>
                             <div style={{ fontWeight:600 }}>Location piscine privée</div>
-                            <div style={{ fontSize:10, color:"#6b7f8c" }}>{padH(r.heureDebut)} → {padH(r.heureFin)} · {r.adultes} adulte{r.adultes>1?"s":""}{r.enfants12>0?` + ${r.enfants12} enfant`:""}{r.moins3>0?` + ${r.moins3} bébé`:""}</div>
-                            {r.creneaux?.some(h=>h>=20) && <div style={{ fontSize:10, color:"#a06000" }}>🌙 Majoration soirée incluse</div>}
+                            <div style={{ fontSize:10, color:"#4c5b66" }}>{padH(r.heureDebut)} → {padH(r.heureFin)} · {r.adultes} adulte{r.adultes>1?"s":""}{r.enfants12>0?` + ${r.enfants12} enfant`:""}{r.moins3>0?` + ${r.moins3} bébé`:""}</div>
+                            {r.creneaux?.some(h=>h>=20) && <div style={{ fontSize:10, color:"#77500f" }}>Majoration soirée incluse</div>}
                           </div>
                           <span style={{ fontWeight:600 }}>{formatEur(r.prix)}</span>
                         </div>
@@ -4699,54 +4838,54 @@ export default function App() {
                             <div key={e.id} style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
                               <div>
                                 <div style={{ fontWeight:600 }}>{e.emoji} {e.nom}</div>
-                                <div style={{ fontSize:10, color:"#6b7f8c" }}>{e.type==="personne"?`${e.tarif}€ × ${nb}`:"Forfait"}</div>
+                                <div style={{ fontSize:10, color:"#4c5b66" }}>{e.type==="personne"?`${e.tarif}€ × ${nb}`:"Forfait"}</div>
                               </div>
-                              <span style={{ fontWeight:600, color: offert ? "#39b8f5" : "inherit" }}>{offert ? "Gratuit 🎁" : formatEur(e.tarif*nb)}</span>
+                              <span style={{ fontWeight:600, color: offert ? "#2f7fb8" : "inherit" }}>{offert ? "Gratuit " : formatEur(e.tarif*nb)}</span>
                             </div>
                           );
                         })}
                         {r.remiseFidelite > 0 && (
-                          <div style={{ display:"flex", justifyContent:"space-between", color:"#07a0f2", fontWeight:700, marginBottom:4 }}>
-                            <span>🎁 Remise fidélité -{r.remiseFidelite}%</span>
+                          <div style={{ display:"flex", justifyContent:"space-between", color:"#1f5f93", fontWeight:700, marginBottom:4 }}>
+                            <span>Remise fidélité -{r.remiseFidelite}%</span>
                             <span>offerte</span>
                           </div>
                         )}
                         {r.remise > 0 && (
-                          <div style={{ display:"flex", justifyContent:"space-between", color:"#39b8f5", marginBottom:4 }}>
+                          <div style={{ display:"flex", justifyContent:"space-between", color:"#2f7fb8", marginBottom:4 }}>
                             <span>Code promo -{r.remise}%</span>
                             <span>-{formatEur(r.prix*(r.remise/100))}</span>
                           </div>
                         )}
                       </div>
-                      <div style={{ height:1, background:"#07a0f2", margin:"6px 0" }}/>
+                      <div style={{ height:1, background:"#2270ab", margin:"6px 0" }}/>
                       <div style={{ display:"flex", justifyContent:"space-between", fontWeight:700, fontSize:15, marginBottom:6, fontFamily:"monospace" }}>
                         <span>TOTAL</span>
-                        <span style={{ color:"#07a0f2" }}>{formatEur(r.totalGeneral||r.prix)}</span>
+                        <span style={{ color:"#1f5f93" }}>{formatEur(r.totalGeneral||r.prix)}</span>
                       </div>
-                      <div style={{ fontSize:11, color:"#6b7f8c", fontFamily:"monospace", marginBottom:2 }}>
+                      <div style={{ fontSize:13, color:"#4c5b66", fontFamily:"monospace", marginBottom:2 }}>
                         Mode : {r.modePaiement==="especes"?"Espèces (acompte 20% en ligne)":"Carte bancaire"}
                       </div>
                       {r.modePaiement==="especes" && (
-                        <div style={{ fontSize:11, fontFamily:"monospace" }}>
+                        <div style={{ fontSize:13, fontFamily:"monospace" }}>
                           <div style={{ display:"flex", justifyContent:"space-between" }}>
-                            <span style={{ color:"#6b7f8c" }}>Acompte réglé</span>
-                            <span style={{ fontWeight:600, color:"#39b8f5" }}>{formatEur(r.acompte)} ✓</span>
+                            <span style={{ color:"#4c5b66" }}>Acompte réglé</span>
+                            <span style={{ fontWeight:600, color:"#2f7fb8" }}>{formatEur(r.acompte)} ✓</span>
                           </div>
                           <div style={{ display:"flex", justifyContent:"space-between" }}>
-                            <span style={{ color:"#6b7f8c" }}>Reste en espèces</span>
-                            <span style={{ fontWeight:600, color:"#FF6B6B" }}>{formatEur(r.resteARegler)}</span>
+                            <span style={{ color:"#4c5b66" }}>Reste en espèces</span>
+                            <span style={{ fontWeight:600, color:"#b5382c" }}>{formatEur(r.resteARegler)}</span>
                           </div>
                         </div>
                       )}
-                      <div style={{ height:1, background:"#e0e0e0", margin:"10px 0" }}/>
-                      <div style={{ textAlign:"center", fontSize:10, color:"#aaa", lineHeight:1.7 }}>
+                      <div style={{ height:1, background:"#dfe4e8", margin:"10px 0" }}/>
+                      <div style={{ textAlign:"center", fontSize:10, color:"#6b7780", lineHeight:1.7 }}>
                         {ASSUJETTI_TVA ? `TVA ${TAUX_TVA}% — N° ${SOCIETE_EUID}` : "TVA non applicable, art. 293 B du CGI"}<br/>
                         {SOCIETE_NOM} — {SOCIETE_FORME} au capital de {SOCIETE_CAPITAL}<br/>
                         {SOCIETE_SIRET ? `SIRET ${SOCIETE_SIRET}` : `SIREN ${SOCIETE_SIREN}`} · {SOCIETE_RCS}<br/>
-                        Merci de votre confiance — My Piscine Privée 🏊
+                        Merci de votre confiance — My Piscine Privée 
                       </div>
-                      <button onClick={() => imprimerFactureA4(r, extras)} style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:8, background:"#f0f9ff", color:"#07a0f2", border:"1.5px solid #07a0f2", fontSize:13, fontWeight:700, cursor:"pointer" }}>
-                        🖨️ Imprimer / Enregistrer en PDF (1 page)
+                      <button onClick={() => imprimerFactureA4(r, extras)} style={{ marginTop:10, width:"100%", padding:"8px", borderRadius:3, background:"#f4f8fb", color:"#1f5f93", border:"1px solid #1f5f93", fontSize:15, fontWeight:700, cursor:"pointer" }}>
+                        Imprimer / Enregistrer en PDF (1 page)
                       </button>
                     </div>
                   )}
@@ -4754,25 +4893,25 @@ export default function App() {
               );
             })}
           </div>
-          <button style={{ ...btnS, borderColor: "#FF6B6B", color: "#FF6B6B", marginTop: 8 }} onClick={deconnecter}>Se déconnecter</button>
+          <button style={{ ...btnS, borderColor: "#b5382c", color: "#b5382c", marginTop: 8 }} onClick={deconnecter}>Se déconnecter</button>
 
           {/* Droit à l'effacement RGPD */}
           {!confirmationSuppression ? (
             <button onClick={() => setConfirmationSuppression(true)}
-              style={{ background:"none", border:"none", color:"#aaa", fontSize:12, textDecoration:"underline", cursor:"pointer", marginTop:14, width:"100%", textAlign:"center" }}>
-              🗑 Supprimer mon compte et mes données
+              style={{ background:"none", border:"none", color:"#6b7780", fontSize:14, textDecoration:"underline", cursor:"pointer", marginTop:14, width:"100%", textAlign:"center" }}>
+              Supprimer mon compte et mes données
             </button>
           ) : (
-            <div style={{ marginTop:14, background:"#fff0f0", borderRadius:10, padding:"14px", border:"2px solid #FF6B6B" }}>
-              <div style={{ fontWeight:700, color:"#c0302a", fontSize:13, marginBottom:6 }}>⚠️ Confirmer la suppression</div>
-              <div style={{ fontSize:12, color:"#2C3E50", lineHeight:1.6, marginBottom:10 }}>
+            <div style={{ marginTop:14, background:"#faeeec", borderRadius:3, padding:"14px", border:"1px solid #b5382c" }}>
+              <div style={{ fontWeight:700, color:"#a8322a", fontSize:15, marginBottom:6 }}>Confirmer la suppression</div>
+              <div style={{ fontSize:14, color:"#0d1a24", lineHeight:1.6, marginBottom:10 }}>
                 Cette action supprimera définitivement votre compte et vos coordonnées. Vos réservations passées resteront archivées à des fins comptables, mais ne seront plus liées à un compte actif. Cette action est irréversible.
               </div>
               <div style={{ display:"flex", gap:8 }}>
-                <button onClick={supprimerMonCompte} style={{ flex:1, padding:"9px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                <button onClick={supprimerMonCompte} style={{ flex:1, padding:"9px", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                   Oui, supprimer
                 </button>
-                <button onClick={() => setConfirmationSuppression(false)} style={{ ...btnS, marginTop:0, fontSize:13, padding:"9px" }}>
+                <button onClick={() => setConfirmationSuppression(false)} style={{ ...btnS, marginTop:0, fontSize:15, padding:"9px" }}>
                   Annuler
                 </button>
               </div>
@@ -4780,7 +4919,7 @@ export default function App() {
           )}
         </div>
         <div style={{ padding: "0 8px 24px" }}>
-          <button style={{ width:"100%", padding:"12px", borderRadius:10, background:"transparent", border:"2px solid #07a0f2", color:"#07a0f2", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={() => setMode("accueil")}>← Retour à l'accueil</button>
+          <div style={{ maxWidth:760, margin:"0 auto", padding:"0 20px", boxSizing:"border-box" }}><button style={btnS} onClick={() => setMode("accueil")}>← Retour à l'accueil</button></div>
           <PiedDePageLegal origine="compte" />
         </div>
       </div>
@@ -4793,107 +4932,100 @@ export default function App() {
   if (mode === "resetMdp") {
     const titres = { admin: "Administrateur", proprio: "Propriétaire", locataire: "Mon compte" };
     return (
-      <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
-        <div style={{ background:"#07a0f2", paddingBottom:0 }}>
-          <div style={{ padding:"28px 16px 8px", textAlign:"center" }}>
-            <div style={{ fontSize:32 }}>🔐</div>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:22, fontWeight:700, color:"#fff", marginTop:4 }}>Mot de passe oublié</div>
-            <div style={{ color:"#b8e8f0", fontSize:12, marginTop:2 }}>Espace {titres[resetMode]}</div>
-          </div>
-          <Waves/>
-        </div>
-        <div style={{ padding:"24px 16px 32px" }}>
-          <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"24px 20px", marginBottom:14 }}>
+      <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
+        <BandeauConnexion titre="Mot de passe oublié" sousTitre={`Espace ${titres[resetMode]}`} />
+        <div style={{ padding:"32px 20px 48px", maxWidth:520, margin:"0 auto" }}>
+          <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"24px 20px", marginBottom:14 }}>
 
             {/* Étape 1 : saisie email */}
             {resetEtape === 1 && (<>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Vérification de votre identité</div>
-              <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:16 }}>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#0d1a24", fontWeight:400, marginBottom:8 }}>Vérification de votre identité</div>
+              <div style={{ fontSize:15, color:"#4c5b66", marginBottom:16 }}>
                 Saisissez votre adresse email. Nous vous enverrons un code de vérification à 6 chiffres.
               </div>
               {resetMode === "locataire" && (
                 <div style={{ marginBottom:12 }}>
-                  <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Votre adresse email</label>
+                  <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Votre adresse email</label>
                   <input type="email" value={resetEmail} onChange={e=>{ setResetEmail(e.target.value); setResetErreur(""); }}
-                    style={{ width:"100%", padding:"11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }}
+                    style={{ width:"100%", padding:"11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", boxSizing:"border-box" }}
                     placeholder="votre@email.fr"/>
                 </div>
               )}
               {resetMode !== "locataire" && (
-                <div style={{ background:"#f0f9ff", borderRadius:10, padding:"12px 14px", marginBottom:14, fontSize:13, color:"#07a0f2" }}>
-                  📧 Un code sera envoyé à <strong>{resetEmail}</strong>
+                <div style={{ background:"#f4f8fb", borderRadius:3, padding:"12px 14px", marginBottom:14, fontSize:15, color:"#1f5f93" }}>
+                  Un code sera envoyé à <strong>{resetEmail}</strong>
                 </div>
               )}
-              {resetErreur && <div style={{ color:"#FF6B6B", fontSize:13, marginBottom:10 }}>❌ {resetErreur}</div>}
+              {resetErreur && <div style={{ color:"#b5382c", fontSize:15, marginBottom:10 }}>{resetErreur}</div>}
               <button onClick={envoyerResetOTP}
-                style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:10 }}>
-                📨 Envoyer le code de vérification
+                style={{ width:"100%", padding:"13px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:10 }}>
+                Envoyer le code de vérification
               </button>
             </>)}
 
             {/* Étape 2 : saisie du code */}
             {resetEtape === 2 && (<>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Entrez votre code</div>
-              <div style={{ background:"#e8f6fe", borderRadius:10, padding:"10px 14px", marginBottom:14, fontSize:13, color:"#07a0f2" }}>
-                📧 {resetMode === "locataire" ? "Si un compte existe pour cette adresse, un" : "Un"} code à 6 chiffres a été envoyé à <strong>{resetEmail}</strong>. Valable 15 minutes.
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#0d1a24", fontWeight:400, marginBottom:8 }}>Entrez votre code</div>
+              <div style={{ background:"#e9f1f7", borderRadius:3, padding:"10px 14px", marginBottom:14, fontSize:15, color:"#1f5f93" }}>
+                {resetMode === "locataire" ? "Si un compte existe pour cette adresse, un" : "Un"} code à 6 chiffres a été envoyé à <strong>{resetEmail}</strong>. Valable 15 minutes.
               </div>
               <input type="text" inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres"
                 value={resetOtpSaisi} onChange={e=>{ setResetOtpSaisi(e.target.value.replace(/\D/g,"")); setResetErreur(""); }}
-                style={{ width:"100%", padding:"14px", borderRadius:10, border:`2px solid ${resetErreur ? "#FF6B6B" : "#b8e0f8"}`, fontSize:28, fontWeight:900, letterSpacing:12, textAlign:"center", boxSizing:"border-box", marginBottom:10 }}/>
-              {resetErreur && <div style={{ color:"#FF6B6B", fontSize:13, marginBottom:8 }}>❌ {resetErreur}</div>}
+                style={{ width:"100%", padding:"14px", borderRadius:3, border:`1px solid ${resetErreur ? "#b5382c" : "#d5dde3"}`, fontSize:28, fontWeight:900, letterSpacing:12, textAlign:"center", boxSizing:"border-box", marginBottom:10 }}/>
+              {resetErreur && <div style={{ color:"#b5382c", fontSize:15, marginBottom:8 }}>{resetErreur}</div>}
               <button onClick={validerResetOTP}
-                style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:10 }}>
+                style={{ width:"100%", padding:"13px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer", marginBottom:10 }}>
                 Valider le code →
               </button>
               <button onClick={()=>{ setResetEtape(1); setResetOtpSaisi(""); setResetErreur(""); }}
-                style={{ background:"none", border:"none", color:"#6b7f8c", fontSize:13, cursor:"pointer", textDecoration:"underline" }}>
+                style={{ background:"none", border:"none", color:"#4c5b66", fontSize:15, cursor:"pointer", textDecoration:"underline" }}>
                 Renvoyer le code
               </button>
             </>)}
 
             {/* Étape 3 : nouveau mot de passe */}
             {resetEtape === 3 && (resetMode === "admin" || resetMode === "proprio") && (<>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Changement via Vercel</div>
-              <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:14, lineHeight:1.6 }}>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#0d1a24", fontWeight:400, marginBottom:8 }}>Changement via Vercel</div>
+              <div style={{ fontSize:15, color:"#4c5b66", marginBottom:14, lineHeight:1.6 }}>
                 Pour votre sécurité, le mot de passe {resetMode === "admin" ? "administrateur" : "propriétaire"} ne peut plus être modifié depuis l'application — il vit uniquement dans les variables d'environnement de Vercel. Pour le changer : Vercel → Settings → Environment Variables → {resetMode === "admin" ? "ADMIN_PASSWORD" : "PROPRIO_PASSWORD"}, puis redéployez.
               </div>
               <button onClick={()=>setMode(resetMode === "proprio" ? "loginProprio" : "loginAdmin")}
-                style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
+                style={{ width:"100%", padding:"13px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 J'ai compris
               </button>
             </>)}
             {resetEtape === 3 && resetMode === "locataire" && (<>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Nouveau mot de passe</div>
-              <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:14 }}>Choisissez un mot de passe sécurisé (8 caractères minimum).</div>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, color:"#0d1a24", fontWeight:400, marginBottom:8 }}>Nouveau mot de passe</div>
+              <div style={{ fontSize:15, color:"#4c5b66", marginBottom:14 }}>Choisissez un mot de passe sécurisé (8 caractères minimum).</div>
               <div style={{ marginBottom:10 }}>
-                <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Nouveau mot de passe</label>
+                <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Nouveau mot de passe</label>
                 <div style={{ position:"relative" }}>
                   <input type={voirResetMdp ? "text" : "password"} value={resetNouveauMdp} onChange={e=>{ setResetNouveauMdp(e.target.value); setResetErreur(""); }}
-                    style={{ width:"100%", padding:"11px 40px 11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }}
+                    style={{ width:"100%", padding:"11px 40px 11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", boxSizing:"border-box" }}
                     placeholder="Minimum 8 caractères"/>
                   <button type="button" onClick={()=>setVoirResetMdp(v=>!v)}
-                    style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:17, color:"#6b7f8c", padding:4 }}
+                    style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:21, color:"#4c5b66", padding:4 }}
                     aria-label={voirResetMdp ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
                     {voirResetMdp ? "🙈" : "👁"}
                   </button>
                 </div>
               </div>
               <div style={{ marginBottom:14 }}>
-                <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Confirmer le mot de passe</label>
+                <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Confirmer le mot de passe</label>
                 <div style={{ position:"relative" }}>
                   <input type={voirResetMdp ? "text" : "password"} value={resetNouveauMdp2} onChange={e=>{ setResetNouveauMdp2(e.target.value); setResetErreur(""); }}
-                    style={{ width:"100%", padding:"11px 40px 11px 12px", borderRadius:8, fontSize:15, border:`1.5px solid ${resetErreur ? "#FF6B6B" : "#b8e0f8"}`, boxSizing:"border-box" }}
+                    style={{ width:"100%", padding:"11px 40px 11px 12px", borderRadius:3, fontSize:15, border:`1px solid ${resetErreur ? "#b5382c" : "#d5dde3"}`, boxSizing:"border-box" }}
                     placeholder="Répétez le mot de passe"/>
                   <button type="button" onClick={()=>setVoirResetMdp(v=>!v)}
-                    style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:17, color:"#6b7f8c", padding:4 }}
+                    style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:21, color:"#4c5b66", padding:4 }}
                     aria-label={voirResetMdp ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
                     {voirResetMdp ? "🙈" : "👁"}
                   </button>
                 </div>
               </div>
-              {resetErreur && <div style={{ color:"#FF6B6B", fontSize:13, marginBottom:10 }}>❌ {resetErreur}</div>}
+              {resetErreur && <div style={{ color:"#b5382c", fontSize:15, marginBottom:10 }}>{resetErreur}</div>}
               <button onClick={validerNouveauMdp}
-                style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
+                style={{ width:"100%", padding:"13px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                 ✓ Enregistrer le nouveau mot de passe
               </button>
             </>)}
@@ -4901,9 +5033,9 @@ export default function App() {
             {/* Étape 4 : succès */}
             {resetEtape === 4 && (<>
               <div style={{ textAlign:"center", padding:"16px 0" }}>
-                <div style={{ fontSize:48, marginBottom:12 }}>✅</div>
-                <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:20, color:"#07a0f2", fontWeight:700, marginBottom:8 }}>Mot de passe modifié !</div>
-                <div style={{ fontSize:14, color:"#6b7f8c", marginBottom:20 }}>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</div>
+                
+                <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:20, color:"#0d1a24", fontWeight:400, marginBottom:8 }}>Mot de passe modifié !</div>
+                <div style={{ fontSize:16, color:"#4c5b66", marginBottom:20 }}>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</div>
                 <button onClick={()=>{
                     if (resetMode === "locataire") {
                       setAuthForm(f => ({ ...f, email: resetEmail, motdepasse: "" }));
@@ -4916,7 +5048,7 @@ export default function App() {
                       setMode("loginAdmin");
                     }
                   }}
-                  style={{ width:"100%", padding:"13px", borderRadius:10, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
+                  style={{ width:"100%", padding:"13px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:15, cursor:"pointer" }}>
                   → Se connecter
                 </button>
               </div>
@@ -4924,7 +5056,7 @@ export default function App() {
 
           </div>
           <button onClick={()=>setMode(resetMode === "locataire" ? "accueil" : resetMode === "proprio" ? "loginProprio" : "loginAdmin")}
-            style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}>
+            style={{ background:"transparent", color:"#1f5f93", border:"1px solid #1f5f93", borderRadius:3, padding:"11px 24px", fontSize:16, fontWeight:600, cursor:"pointer", width:"100%" }}>
             ← Retour
           </button>
           <PiedDePageLegal origine="accueil" />
@@ -4934,53 +5066,46 @@ export default function App() {
   }
 
   if (mode === "loginAdmin") return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
-      <div style={{ background:"#07a0f2", paddingBottom:0 }}>
-        <div style={{ padding:"28px 16px 8px", textAlign:"center" }}>
-          <div style={{ fontSize:32 }}>🔑</div>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:22, fontWeight:700, color:"#fff", marginTop:4 }}>Espace administrateur</div>
-          <div style={{ color:"#b8e8f0", fontSize:12, marginTop:2 }}>Accès réservé</div>
-        </div>
-        <Waves/>
-      </div>
-      <div style={{ padding:"24px 16px 32px" }}>
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"24px 20px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:19, color:"#07a0f2", fontWeight:700, marginBottom:16 }}>Connexion administrateur</div>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
+      <BandeauConnexion titre="Espace administrateur" sousTitre={"Accès réservé"} />
+      <div style={{ padding:"32px 20px 48px", maxWidth:520, margin:"0 auto" }}>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"24px 20px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:24, color:"#0d1a24", fontWeight:400, marginBottom:16 }}>Connexion administrateur</div>
           <div style={{ marginBottom:12 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Email</label>
-            <input type="email" style={{ width:"100%", padding:"11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }}
+            <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Email</label>
+            <input type="email" style={{ width:"100%", padding:"11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }}
               value={authAdmin.email} onChange={e=>setAuthAdmin(a=>({...a,email:e.target.value}))}
               placeholder="votre@email.fr"/>
           </div>
           <div style={{ marginBottom:16 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Mot de passe</label>
+            <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Mot de passe</label>
             <div style={{ position:"relative" }}>
-              <input type={showMdp.admin?"text":"password"} style={{ width:"100%", padding:"11px 42px 11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }}
+              <input type={showMdp.admin?"text":"password"} style={{ width:"100%", padding:"11px 42px 11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }}
                 value={authAdmin.password} onChange={e=>setAuthAdmin(a=>({...a,password:e.target.value}))}
                 onKeyDown={e=>e.key==="Enter"&&connecterAdmin()} placeholder="••••••••"/>
-              <button type="button" onClick={()=>setShowMdp(p=>({...p,admin:!p.admin}))} style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:18, color:"#6b7f8c" }}>{showMdp.admin?"🙈":"👁️"}</button>
+              <button type="button" onClick={()=>setShowMdp(p=>({...p,admin:!p.admin}))} style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:22, color:"#4c5b66" }}>{showMdp.admin?"🙈":"👁️"}</button>
             </div>
           </div>
           {erreurAdmin && (
-            <div style={{ background:"#fff0f0", border:"1px solid #FF6B6B", borderRadius:8, padding:"10px 12px", color:"#c0302a", fontSize:13, marginBottom:12 }}>
-              ❌ {erreurAdmin}
+            <div style={{ background:"#faeeec", border:"1px solid #b5382c", borderRadius:3, padding:"10px 12px", color:"#a8322a", fontSize:15, marginBottom:12 }}>
+              {erreurAdmin}
             </div>
           )}
           {estBloque("admin") && (
-            <div style={{ background:"#fff3cd", border:"1px solid #f0c040", borderRadius:8, padding:"10px 12px", fontSize:13, color:"#a06000", marginBottom:12 }}>
-              🔒 Compte bloqué encore {tempsRestant("admin")} min. Réinitialisez votre mot de passe.
+            <div style={{ background:"#fbf5ea", border:"1px solid #e2b55c", borderRadius:3, padding:"10px 12px", fontSize:15, color:"#77500f", marginBottom:12 }}>
+              Compte bloqué encore {tempsRestant("admin")} min. Réinitialisez votre mot de passe.
             </div>
           )}
-          <button style={{ background:"#07a0f2", color:"#fff", border:"none", borderRadius:10, padding:"13px 24px", fontSize:15, fontWeight:700, cursor:"pointer", width:"100%", marginBottom:10, opacity: estBloque("admin") ? 0.4 : 1 }}
+          <button style={{ background:"#2270ab", color:"#fff", border:"none", borderRadius:3, padding:"13px 24px", fontSize:15, fontWeight:700, cursor:"pointer", width:"100%", marginBottom:10, opacity: estBloque("admin") ? 0.4 : 1 }}
             onClick={connecterAdmin} disabled={estBloque("admin")}>
             Se connecter
           </button>
           <button onClick={()=>ouvrirReset("admin")}
-            style={{ background:"none", border:"none", color:"#6b7f8c", fontSize:13, cursor:"pointer", textDecoration:"underline", width:"100%", marginBottom:4 }}>
+            style={{ background:"none", border:"none", color:"#4c5b66", fontSize:15, cursor:"pointer", textDecoration:"underline", width:"100%", marginBottom:4 }}>
             Mot de passe oublié ?
           </button>
         </div>
-        <button style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}
+        <button style={{ background:"transparent", color:"#1f5f93", border:"1px solid #1f5f93", borderRadius:3, padding:"11px 24px", fontSize:16, fontWeight:600, cursor:"pointer", width:"100%" }}
           onClick={()=>setMode("accueil")}>← Accueil</button>
         <PiedDePageLegal origine="accueil" />
       </div>
@@ -4989,53 +5114,46 @@ export default function App() {
 
   // ── PAGE LOGIN PROPRIÉTAIRE ──────────────────────────────────────────────────
   if (mode === "loginProprio") return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
-      <div style={{ background:"#07a0f2", paddingBottom:0 }}>
-        <div style={{ padding:"28px 16px 8px", textAlign:"center" }}>
-          <div style={{ fontSize:32 }}>🏊</div>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:22, fontWeight:700, color:"#fff", marginTop:4 }}>Espace propriétaire</div>
-          <div style={{ color:"#b8e8f0", fontSize:12, marginTop:2 }}>Gérez votre annonce et vos réservations</div>
-        </div>
-        <Waves/>
-      </div>
-      <div style={{ padding:"24px 16px 32px" }}>
-        <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"24px 20px", marginBottom:14 }}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:19, color:"#07a0f2", fontWeight:700, marginBottom:16 }}>Connexion propriétaire</div>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
+      <BandeauConnexion titre="Espace propriétaire" sousTitre={"Gérez votre annonce et vos réservations"} />
+      <div style={{ padding:"32px 20px 48px", maxWidth:520, margin:"0 auto" }}>
+        <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"24px 20px", marginBottom:14 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:24, color:"#0d1a24", fontWeight:400, marginBottom:16 }}>Connexion propriétaire</div>
           <div style={{ marginBottom:12 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Email</label>
-            <input type="email" style={{ width:"100%", padding:"11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }}
+            <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Email</label>
+            <input type="email" style={{ width:"100%", padding:"11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }}
               value={authProprio.email} onChange={e=>setAuthProprio(a=>({...a,email:e.target.value}))}
               placeholder="votre@email.fr"/>
           </div>
           <div style={{ marginBottom:16 }}>
-            <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:4, display:"block" }}>Mot de passe</label>
+            <label style={{ fontSize:15, fontWeight:600, color:"#1f5f93", marginBottom:4, display:"block" }}>Mot de passe</label>
             <div style={{ position:"relative" }}>
-              <input type={showMdp.proprio?"text":"password"} style={{ width:"100%", padding:"11px 42px 11px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box" }}
+              <input type={showMdp.proprio?"text":"password"} style={{ width:"100%", padding:"11px 42px 11px 12px", borderRadius:3, fontSize:15, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box" }}
                 value={authProprio.password} onChange={e=>setAuthProprio(a=>({...a,password:e.target.value}))}
                 onKeyDown={e=>e.key==="Enter"&&connecterProprio()} placeholder="••••••••"/>
-              <button type="button" onClick={()=>setShowMdp(p=>({...p,proprio:!p.proprio}))} style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:18, color:"#6b7f8c" }}>{showMdp.proprio?"🙈":"👁️"}</button>
+              <button type="button" onClick={()=>setShowMdp(p=>({...p,proprio:!p.proprio}))} style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", fontSize:22, color:"#4c5b66" }}>{showMdp.proprio?"🙈":"👁️"}</button>
             </div>
           </div>
           {erreurProprio && (
-            <div style={{ background:"#fff0f0", border:"1px solid #FF6B6B", borderRadius:8, padding:"10px 12px", color:"#c0302a", fontSize:13, marginBottom:12 }}>
-              ❌ {erreurProprio}
+            <div style={{ background:"#faeeec", border:"1px solid #b5382c", borderRadius:3, padding:"10px 12px", color:"#a8322a", fontSize:15, marginBottom:12 }}>
+              {erreurProprio}
             </div>
           )}
           {estBloque("proprio") && (
-            <div style={{ background:"#fff3cd", border:"1px solid #f0c040", borderRadius:8, padding:"10px 12px", fontSize:13, color:"#a06000", marginBottom:12 }}>
-              🔒 Compte bloqué encore {tempsRestant("proprio")} min. Réinitialisez votre mot de passe.
+            <div style={{ background:"#fbf5ea", border:"1px solid #e2b55c", borderRadius:3, padding:"10px 12px", fontSize:15, color:"#77500f", marginBottom:12 }}>
+              Compte bloqué encore {tempsRestant("proprio")} min. Réinitialisez votre mot de passe.
             </div>
           )}
-          <button style={{ background:"#07a0f2", color:"#fff", border:"none", borderRadius:10, padding:"13px 24px", fontSize:15, fontWeight:700, cursor:"pointer", width:"100%", marginBottom:10, opacity: estBloque("proprio") ? 0.4 : 1 }}
+          <button style={{ background:"#2270ab", color:"#fff", border:"none", borderRadius:3, padding:"13px 24px", fontSize:15, fontWeight:700, cursor:"pointer", width:"100%", marginBottom:10, opacity: estBloque("proprio") ? 0.4 : 1 }}
             onClick={connecterProprio} disabled={estBloque("proprio")}>
             Se connecter
           </button>
           <button onClick={()=>ouvrirReset("proprio")}
-            style={{ background:"none", border:"none", color:"#6b7f8c", fontSize:13, cursor:"pointer", textDecoration:"underline", width:"100%", marginBottom:4 }}>
+            style={{ background:"none", border:"none", color:"#4c5b66", fontSize:15, cursor:"pointer", textDecoration:"underline", width:"100%", marginBottom:4 }}>
             Mot de passe oublié ?
           </button>
         </div>
-        <button style={{ background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%" }}
+        <button style={{ background:"transparent", color:"#1f5f93", border:"1px solid #1f5f93", borderRadius:3, padding:"11px 24px", fontSize:16, fontWeight:600, cursor:"pointer", width:"100%" }}
           onClick={()=>setMode("accueil")}>← Accueil</button>
         <PiedDePageLegal origine="accueil" />
       </div>
@@ -5051,11 +5169,11 @@ export default function App() {
   // ── ESPACE PROPRIÉTAIRE ───────────────────────────────────────────────────
   if (mode === "proprio") {
     const blockedH = heuresBloquees(reservations, propriDate);
-    const ongletStyle = o => ({ flex: 1, padding: "8px 0", borderRadius: 8, fontSize: 12, fontWeight: 600, border: "none", cursor: "pointer", background: ongletPropri === o ? "#07a0f2" : "#e8f4f7", color: ongletPropri === o ? "#fff" : "#07a0f2" });
+    const ongletStyle = o => ({ flex: 1, padding: "8px 0", borderRadius: 3, fontSize: 12, fontWeight: 600, border: "none", cursor: "pointer", background: ongletPropri === o ? "#2270ab" : "#eef3f7", color: ongletPropri === o ? "#fff" : "#1f5f93" });
     return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 14 }}>
             <button style={ongletStyle("annonce")} onClick={() => setOngletPropri("annonce")}>📝 Annonce</button>
             {adminConnecte && <button style={ongletStyle("maintenance")} onClick={() => setOngletPropri("maintenance")}>🔒 Fermeture</button>}
@@ -5069,48 +5187,48 @@ export default function App() {
           {ongletPropri === "annonce" && <GestionAnnonce annonce={annonce} setAnnonce={setAnnonce} onVoir={() => setMode("annonce")} />}
 
           {ongletPropri === "maintenance" && adminConnecte && (
-            <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", marginBottom:6, fontWeight:700 }}>🔒 Fermeture du site</div>
-              <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:18, lineHeight:1.5 }}>
+            <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#0d1a24", marginBottom:6, fontWeight:400 }}>🔒 Fermeture du site</div>
+              <div style={{ fontSize:13, color:"#4c5b66", marginBottom:18, lineHeight:1.5 }}>
                 Quand le site est fermé, les visiteurs voient seulement votre message. Vous gardez l'accès à votre espace.
               </div>
 
               {/* Toggle maintenance */}
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background: modeMainenance ? "#fff3f3" : "#e8f6fe", borderRadius:12, padding:"16px", border:`2px solid ${modeMainenance?"#FF6B6B":"#39b8f5"}`, marginBottom:16 }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background: modeMainenance ? "#faeeec" : "#e9f1f7", borderRadius:3, padding:"16px", border:`1px solid ${modeMainenance?"#b5382c":"#2f7fb8"}`, marginBottom:16 }}>
                 <div>
-                  <div style={{ fontWeight:700, fontSize:15, color: modeMainenance?"#c0302a":"#07a0f2" }}>
+                  <div style={{ fontWeight:700, fontSize:15, color: modeMainenance?"#a8322a":"#1f5f93" }}>
                     {modeMainenance ? "🔴 Site fermé" : "🟢 Site ouvert"}
                   </div>
-                  <div style={{ fontSize:12, color:"#6b7f8c", marginTop:3 }}>
+                  <div style={{ fontSize:12, color:"#4c5b66", marginTop:3 }}>
                     {modeMainenance ? "Les visiteurs voient seulement le message" : "Les visiteurs accèdent normalement au site"}
                   </div>
                 </div>
                 <div onClick={() => setModeMaintenance(m => !m)}
-                  style={{ width:52, height:30, borderRadius:15, background: modeMainenance?"#FF6B6B":"#39b8f5", cursor:"pointer", position:"relative", transition:"background .3s", flexShrink:0, marginLeft:12 }}>
+                  style={{ width:52, height:30, borderRadius:3, background: modeMainenance?"#b5382c":"#2f7fb8", cursor:"pointer", position:"relative", transition:"background .3s", flexShrink:0, marginLeft:12 }}>
                   <div style={{ position:"absolute", top:3, left: modeMainenance?25:3, width:24, height:24, borderRadius:"50%", background:"#fff", transition:"left .3s", boxShadow:"0 1px 4px rgba(0,0,0,.25)" }}/>
                 </div>
               </div>
 
               {/* Message personnalisé */}
               <div style={{ marginBottom:14 }}>
-                <label style={{ fontSize:13, fontWeight:600, color:"#07a0f2", marginBottom:6, display:"block" }}>Message affiché aux locataires</label>
+                <label style={{ fontSize:13, fontWeight:600, color:"#1f5f93", marginBottom:6, display:"block" }}>Message affiché aux locataires</label>
                 <textarea value={messageMainenance} onChange={e => setMessageMaintenance(e.target.value)}
-                  style={{ width:"100%", padding:"11px 12px", borderRadius:8, fontSize:13, border:"1.5px solid #b8e0f8", outline:"none", background:"#fff", boxSizing:"border-box", height:100, resize:"vertical", lineHeight:1.6 }}/>
+                  style={{ width:"100%", padding:"11px 12px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", outline:"none", background:"#fff", boxSizing:"border-box", height:100, resize:"vertical", lineHeight:1.6 }}/>
               </div>
 
               {/* Aperçu */}
-              <div style={{ background:"#f8f9fa", borderRadius:12, padding:"16px", border:"1px solid #e0d4c0" }}>
-                <div style={{ fontSize:12, fontWeight:700, color:"#6b7f8c", marginBottom:10, textTransform:"uppercase", letterSpacing:.5 }}>Aperçu — Ce que voient les locataires</div>
+              <div style={{ background:"#faf7f1", borderRadius:3, padding:"16px", border:"1px solid #ead9b6" }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#4c5b66", marginBottom:10, textTransform:"uppercase", letterSpacing:.5 }}>Aperçu — Ce que voient les locataires</div>
                 <div style={{ textAlign:"center", padding:"16px 12px" }}>
                   <div style={{ fontSize:40, marginBottom:8 }}>🏊</div>
-                  <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:17, fontWeight:700, color:"#07a0f2", marginBottom:8 }}>My Piscine Privée</div>
-                  <div style={{ fontSize:13, color:"#6b7f8c", lineHeight:1.6, background:"#fff", borderRadius:10, padding:"12px 14px" }}>{messageMainenance}</div>
+                  <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:17, fontWeight:400, color:"#0d1a24", marginBottom:8 }}>My Piscine Privée</div>
+                  <div style={{ fontSize:13, color:"#4c5b66", lineHeight:1.6, background:"#fff", borderRadius:3, padding:"12px 14px" }}>{messageMainenance}</div>
                 </div>
               </div>
 
               {/* Messages rapides */}
               <div style={{ marginTop:14 }}>
-                <div style={{ fontSize:12, fontWeight:600, color:"#6b7f8c", marginBottom:8 }}>Messages rapides :</div>
+                <div style={{ fontSize:12, fontWeight:600, color:"#4c5b66", marginBottom:8 }}>Messages rapides :</div>
                 {[
                   "🔧 L'application est momentanément en maintenance. Nous revenons très bientôt !",
                   "🏊 La piscine est fermée pour entretien. Réouverture prochainement.",
@@ -5118,7 +5236,7 @@ export default function App() {
                   "🌊 Traitement de l'eau en cours. Réouverture dans quelques heures.",
                 ].map((msg, i) => (
                   <button key={i} onClick={() => setMessageMaintenance(msg)}
-                    style={{ width:"100%", textAlign:"left", padding:"9px 12px", borderRadius:8, background: messageMainenance===msg?"#e8f6fe":"#f5f5f5", border:`1.5px solid ${messageMainenance===msg?"#39b8f5":"#e0e0e0"}`, fontSize:12, color:"#2C3E50", cursor:"pointer", marginBottom:6, lineHeight:1.4 }}>
+                    style={{ width:"100%", textAlign:"left", padding:"9px 12px", borderRadius:3, background: messageMainenance===msg?"#e9f1f7":"#f5f5f5", border:`1px solid ${messageMainenance===msg?"#2f7fb8":"#dfe4e8"}`, fontSize:12, color:"#0d1a24", cursor:"pointer", marginBottom:6, lineHeight:1.4 }}>
                     {msg}
                   </button>
                 ))}
@@ -5128,40 +5246,40 @@ export default function App() {
 
           {/* Zone de réinitialisation des données de test — admin uniquement */}
           {ongletPropri === "maintenance" && adminConnecte && (
-            <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14, border:"2px solid #FF6B6B" }}>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#c0302a", marginBottom:6, fontWeight:700 }}>🗑 Réinitialiser les données de test</div>
-              <div style={{ fontSize:13, color:"#6b7f8c", lineHeight:1.5, marginBottom:10 }}>
+            <div style={{ background:"#fff", borderRadius:3, padding:"20px 16px", marginBottom:14, border:"1px solid #b5382c" }}>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#a8322a", marginBottom:6, fontWeight:400 }}>🗑 Réinitialiser les données de test</div>
+              <div style={{ fontSize:13, color:"#4c5b66", lineHeight:1.5, marginBottom:10 }}>
                 Supprime définitivement <strong>toutes les réservations</strong>, les <strong>notes locataires</strong> et les <strong>codes promo</strong>. Les statistiques repartiront de zéro.
               </div>
-              <div style={{ fontSize:12, color:"#2C3E50", background:"#f0f9ff", borderRadius:8, padding:"8px 12px", marginBottom:12, lineHeight:1.5 }}>
+              <div style={{ fontSize:12, color:"#0d1a24", background:"#f4f8fb", borderRadius:3, padding:"8px 12px", marginBottom:12, lineHeight:1.5 }}>
                 ✅ Conservés : annonce, disponibilités, extras, éléments d'état des lieux, comptes locataires, réglages.
               </div>
               {suppressionResultat === "ok" && (
-                <div style={{ background:"#e8f6fe", border:"1.5px solid #39b8f5", borderRadius:8, padding:"10px 12px", fontSize:13, color:"#07a0f2", fontWeight:600, marginBottom:12 }}>
+                <div style={{ background:"#e9f1f7", border:"1px solid #2f7fb8", borderRadius:3, padding:"10px 12px", fontSize:13, color:"#1f5f93", fontWeight:600, marginBottom:12 }}>
                   ✅ Données de test supprimées. Les statistiques sont remises à zéro.
                 </div>
               )}
               {suppressionResultat === "erreur" && (
-                <div style={{ background:"#ffd6d6", border:"1.5px solid #c0302a", borderRadius:8, padding:"10px 12px", fontSize:13, color:"#c0302a", fontWeight:600, marginBottom:12 }}>
+                <div style={{ background:"#f3dcd8", border:"1px solid #a8322a", borderRadius:3, padding:"10px 12px", fontSize:13, color:"#a8322a", fontWeight:600, marginBottom:12 }}>
                   ❌ Une erreur est survenue pendant la suppression. Certaines données ont pu ne pas être effacées — vérifiez la console et réessayez.
                 </div>
               )}
-              <label style={{ fontSize:13, fontWeight:600, color:"#c0302a", marginBottom:4, display:"block" }}>
+              <label style={{ fontSize:13, fontWeight:600, color:"#a8322a", marginBottom:4, display:"block" }}>
                 Pour confirmer, tapez SUPPRIMER :
               </label>
               <input
                 value={confirmSuppression}
                 onChange={e => setConfirmSuppression(e.target.value)}
                 placeholder="SUPPRIMER"
-                style={{ width:"100%", padding:"10px 12px", borderRadius:8, fontSize:15, border:"1.5px solid #FF6B6B", outline:"none", background:"#fff", boxSizing:"border-box", marginBottom:10 }}
+                style={{ width:"100%", padding:"10px 12px", borderRadius:3, fontSize:15, border:"1px solid #b5382c", outline:"none", background:"#fff", boxSizing:"border-box", marginBottom:10 }}
               />
               <button
                 onClick={reinitialiserDonneesTest}
                 disabled={confirmSuppression !== "SUPPRIMER" || suppressionEnCours}
                 style={{
-                  width:"100%", padding:"13px 24px", borderRadius:10, fontSize:15, fontWeight:700, border:"none",
-                  background: confirmSuppression === "SUPPRIMER" && !suppressionEnCours ? "#c0302a" : "#e0e0e0",
-                  color: confirmSuppression === "SUPPRIMER" && !suppressionEnCours ? "#fff" : "#aaa",
+                  width:"100%", padding:"13px 24px", borderRadius:3, fontSize:15, fontWeight:700, border:"none",
+                  background: confirmSuppression === "SUPPRIMER" && !suppressionEnCours ? "#a8322a" : "#dfe4e8",
+                  color: confirmSuppression === "SUPPRIMER" && !suppressionEnCours ? "#fff" : "#6b7780",
                   cursor: confirmSuppression === "SUPPRIMER" && !suppressionEnCours ? "pointer" : "not-allowed",
                 }}>
                 {suppressionEnCours ? "Suppression en cours…" : "🗑 Supprimer définitivement les données de test"}
@@ -5171,12 +5289,12 @@ export default function App() {
 
           {ongletPropri === "dispo" && (
             <div style={card}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}><div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", fontWeight: 700 }}>🗓 Disponibilités</div>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}><div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 18, color: "#0d1a24", fontWeight: 400 }}>🗓 Disponibilités</div>
                 {/* Indicateur d'état réel : reflète le résultat de l'écriture en base,
                     et non une simple promesse d'enregistrement automatique. */}
-                <span aria-live="polite" style={{ fontSize:11, borderRadius:20, padding:"3px 10px", fontWeight:600,
-                  color: dispoStatut==="erreur" ? "#c0302a" : dispoStatut==="encours" ? "#a06000" : "#1a9850",
-                  background: dispoStatut==="erreur" ? "#fff0f0" : dispoStatut==="encours" ? "#fff8e1" : "#e8faf0" }}>
+                <span aria-live="polite" style={{ fontSize:11, borderRadius:3, padding:"3px 10px", fontWeight:600,
+                  color: dispoStatut==="erreur" ? "#a8322a" : dispoStatut==="encours" ? "#77500f" : "#2f7d56",
+                  background: dispoStatut==="erreur" ? "#faeeec" : dispoStatut==="encours" ? "#fbf5ea" : "#eaf4ee" }}>
                   {dispoStatut==="encours" ? "⏳ Enregistrement…" : dispoStatut==="erreur" ? "⚠️ Non enregistré" : dispoStatut==="ok" ? "✓ Enregistré" : "✓ Enregistrement automatique"}
                 </span></div>
 
@@ -5186,20 +5304,20 @@ export default function App() {
 
               {/* Boutons rapides */}
               <div style={{ marginBottom: 14 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#6b7f8c", marginBottom: 8 }}>Actions rapides pour cette date</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#4c5b66", marginBottom: 8 }}>Actions rapides pour cette date</div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => toutOuvrir(propriDate)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => toutOuvrir(propriDate)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✓ Tout ouvrir
                   </button>
-                  <button onClick={() => toutFermer(propriDate)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => toutFermer(propriDate)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✗ Tout fermer
                   </button>
                 </div>
               </div>
 
               {/* Plage horaire rapide */}
-              <div style={{ background:"#f0f9ff", borderRadius:10, padding:"12px", border:"1px solid #b8e0f8", marginBottom:14 }}>
-                <div style={{ fontSize:13, fontWeight:700, color:"#07a0f2", marginBottom:10 }}>⏱ Ouvrir / Fermer une plage</div>
+              <div style={{ background:"#f4f8fb", borderRadius:3, padding:"12px", border:"1px solid #d5dde3", marginBottom:14 }}>
+                <div style={{ fontSize:13, fontWeight:700, color:"#1f5f93", marginBottom:10 }}>⏱ Ouvrir / Fermer une plage</div>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
                   <div>
                     <label style={lbl}>De</label>
@@ -5215,46 +5333,46 @@ export default function App() {
                   </div>
                 </div>
                 <div style={{ display:"flex", gap:8 }}>
-                  <button onClick={() => ouvrirPlage(propriDate, propriDebut, propriFin)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => ouvrirPlage(propriDate, propriDebut, propriFin)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✓ Ouvrir cette plage
                   </button>
-                  <button onClick={() => fermerPlage(propriDate, propriDebut, propriFin)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => fermerPlage(propriDate, propriDebut, propriFin)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✗ Fermer cette plage
                   </button>
                 </div>
               </div>
 
               {/* Fermeture sur une période */}
-              <div style={{ background:"#fff8e1", borderRadius:10, padding:"12px", border:"1px solid #f0c040", marginBottom:14 }}>
-                <div style={{ fontSize:13, fontWeight:700, color:"#a06000", marginBottom:10 }}>📅 Fermeture sur une période (ex: hivernale)</div>
+              <div style={{ background:"#fbf5ea", borderRadius:3, padding:"12px", border:"1px solid #e2b55c", marginBottom:14 }}>
+                <div style={{ fontSize:13, fontWeight:700, color:"#77500f", marginBottom:10 }}>📅 Fermeture sur une période (ex: hivernale)</div>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
                   <div>
-                    <label style={{...lbl, color:"#a06000"}}>Date début</label>
+                    <label style={{...lbl, color:"#77500f"}}>Date début</label>
                     <input type="date" min={today()} value={periodeDebut} onChange={e=>setPeriodeDebut(e.target.value)} style={inp}/>
                   </div>
                   <div>
-                    <label style={{...lbl, color:"#a06000"}}>Date fin</label>
+                    <label style={{...lbl, color:"#77500f"}}>Date fin</label>
                     <input type="date" min={periodeDebut||today()} value={periodeFin} onChange={e=>setPeriodeFin(e.target.value)} style={inp}/>
                   </div>
                 </div>
                 <div style={{ display:"flex", gap:8 }}>
-                  <button onClick={() => fermerPeriode(periodeDebut, periodeFin)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => fermerPeriode(periodeDebut, periodeFin)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✗ Fermer toute la période
                   </button>
-                  <button onClick={() => ouvrirPeriode(periodeDebut, periodeFin)} style={{ flex:1, padding:"9px 0", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={() => ouvrirPeriode(periodeDebut, periodeFin)} style={{ flex:1, padding:"9px 0", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     ✓ Ouvrir toute la période
                   </button>
                 </div>
                 {periodeDebut && periodeFin && periodeFin >= periodeDebut && (
-                  <div style={{ fontSize:12, color:"#a06000", marginTop:6, textAlign:"center" }}>
+                  <div style={{ fontSize:12, color:"#77500f", marginTop:6, textAlign:"center" }}>
                     {nbJoursPeriode(periodeDebut, periodeFin)} jour{nbJoursPeriode(periodeDebut, periodeFin)>1?"s":""} concerné{nbJoursPeriode(periodeDebut, periodeFin)>1?"s":""}
                   </div>
                 )}
               </div>
 
               {/* Vue case par case */}
-              <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:10, lineHeight:1.5 }}>
-                Appuyez sur un créneau pour l'<strong style={{color:"#39b8f5"}}>ouvrir</strong> ou le <strong style={{color:"#FF6B6B"}}>fermer</strong> individuellement.
+              <div style={{ fontSize:13, color:"#4c5b66", marginBottom:10, lineHeight:1.5 }}>
+                Appuyez sur un créneau pour l'<strong style={{color:"#2f7fb8"}}>ouvrir</strong> ou le <strong style={{color:"#b5382c"}}>fermer</strong> individuellement.
               </div>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
                 {ALL_SLOTS.map(h => {
@@ -5267,13 +5385,13 @@ export default function App() {
                   let bg, color, border, labelH, cliquable = false;
                   // 💰 = réservation payée (argent encaissé) — bien distinct des
                   // créneaux simplement fermés par la propriétaire (—) ou des tampons (🔒)
-                  if (res) { bg="#07a0f2"; color="#fff"; border="2px solid #07a0f2"; labelH="💰 Payé"; }
-                  else if (blocked) { bg="#ffe8b0"; color="#a06000"; border="2px solid #f0c040"; labelH="🔒 Tampon"; }
-                  else if (dispo) { bg=isSoir?"#0480c4":"#39b8f5"; color="#fff"; border=`2px solid ${isSoir?"#0480c4":"#39b8f5"}`; labelH=isSoir?"✓🌙":"✓"; cliquable=true; }
-                  else { bg="#f5f5f5"; color="#bbb"; border="2px dashed #ddd"; labelH="—"; cliquable=true; }
+                  if (res) { bg="#1f5f93"; color="#fff"; border="1px solid #1f5f93"; labelH="💰 Payé"; }
+                  else if (blocked) { bg="#f6e6c4"; color="#77500f"; border="1px solid #e2b55c"; labelH="🔒 Tampon"; }
+                  else if (dispo) { bg=isSoir?"#1f5f93":"#2f7fb8"; color="#fff"; border=`1px solid ${isSoir?"#1f5f93":"#2f7fb8"}`; labelH=isSoir?"✓🌙":"✓"; cliquable=true; }
+                  else { bg="#f5f5f5"; color="#7f8b94"; border="1px dashed #ddd"; labelH="—"; cliquable=true; }
                   return (
                     <div key={h} onClick={() => cliquable && toggleCreneauProprio(h)}
-                      style={{ borderRadius:10, padding:"8px 3px", fontSize:10, fontWeight:700, background:bg, color, border, cursor:cliquable?"pointer":"not-allowed", minWidth:60, textAlign:"center", transition:"all .15s", position:"relative" }}>
+                      style={{ borderRadius:3, padding:"8px 3px", fontSize:10, fontWeight:700, background:bg, color, border, cursor:cliquable?"pointer":"not-allowed", minWidth:60, textAlign:"center", transition:"all .15s", position:"relative" }}>
                       {padH(h)}<span style={{ fontWeight:400, opacity:.75 }}>→{padH(h + PAS)}</span><br/>
                       <span style={{ fontSize:9, fontWeight:400 }}>{labelH}</span>
                       {isSoir && !res && <div style={{ fontSize:8, opacity:.8, marginTop:1 }}>+1€/h</div>}
@@ -5286,26 +5404,26 @@ export default function App() {
               {/* Résumé plages */}
               {(disponibilites[propriDate]||[]).length > 0 ? (
                 <div>
-                  <div style={{ fontSize:12, fontWeight:700, color:"#07a0f2", marginBottom:6 }}>Plages ouvertes :</div>
+                  <div style={{ fontSize:12, fontWeight:700, color:"#1f5f93", marginBottom:6 }}>Plages ouvertes :</div>
                   {(disponibilites[propriDate]||[]).map((p,i) => (
-                    <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#e8f6fe", borderRadius:8, padding:"7px 12px", marginBottom:5 }}>
-                      <span style={{ fontWeight:600, color:"#07a0f2", fontSize:13 }}>{padH(p.debut)} → {padH(p.fin)}</span>
-                      <button onClick={() => fermerPlage(propriDate, p.debut, p.fin)} style={{ background:"none", border:"none", color:"#FF6B6B", cursor:"pointer", fontSize:15, fontWeight:700 }}>×</button>
+                    <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#e9f1f7", borderRadius:3, padding:"7px 12px", marginBottom:5 }}>
+                      <span style={{ fontWeight:600, color:"#1f5f93", fontSize:13 }}>{padH(p.debut)} → {padH(p.fin)}</span>
+                      <button onClick={() => fermerPlage(propriDate, p.debut, p.fin)} style={{ background:"none", border:"none", color:"#b5382c", cursor:"pointer", fontSize:15, fontWeight:700 }}>×</button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div style={{ fontSize:13, color:"#FF6B6B", textAlign:"center", padding:"8px", background:"#fff0f0", borderRadius:8 }}>
+                <div style={{ fontSize:13, color:"#b5382c", textAlign:"center", padding:"8px", background:"#faeeec", borderRadius:3 }}>
                   ✗ Aucune disponibilité ce jour
                 </div>
               )}
 
               {/* Légende */}
               <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:12 }}>
-                {[["#39b8f5","Ouvert"],["#0480c4","Ouvert soirée (+1€)"],["#07a0f2","💰 Réservé & payé"],["#ffe8b0","Tampon"],["#f5f5f5","Fermé par moi"]].map(([bg,label])=>(
+                {[["#2f7fb8","Ouvert"],["#1f5f93","Ouvert soirée (+1€)"],["#1f5f93","💰 Réservé & payé"],["#f6e6c4","Tampon"],["#f5f5f5","Fermé par moi"]].map(([bg,label])=>(
                   <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:10}}>
                     <div style={{width:11,height:11,borderRadius:3,background:bg,border:"1px solid #ccc"}}/>
-                    <span style={{color:"#6b7f8c"}}>{label}</span>
+                    <span style={{color:"#4c5b66"}}>{label}</span>
                   </div>
                 ))}
               </div>
@@ -5313,23 +5431,23 @@ export default function App() {
           )}
 
           {ongletPropri === "extras" && (
-            <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-              <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", marginBottom:4, fontWeight:700 }}>🖼️ Banque d'images</div>
-              <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:12, lineHeight:1.5 }}>
+            <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+              <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#0d1a24", marginBottom:4, fontWeight:400 }}>🖼️ Banque d'images</div>
+              <div style={{ fontSize:12, color:"#4c5b66", marginBottom:12, lineHeight:1.5 }}>
                 Ajoute des photos une fois, réutilise-les ensuite sur n'importe quel extra.
               </div>
               <div style={{ display:"flex", flexWrap:"wrap", gap:10, marginBottom:12 }}>
                 {banqueImages.map(img => (
                   <div key={img.id} style={{ position:"relative", width:72 }}>
-                    <img src={img.url} alt={img.nom} style={{ width:72, height:72, borderRadius:10, objectFit:"cover", border:"1.5px solid #b8e0f8" }} />
-                    <div style={{ fontSize:9, color:"#6b7f8c", textAlign:"center", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{img.nom}</div>
+                    <img src={img.url} alt={img.nom} style={{ width:72, height:72, borderRadius:3, objectFit:"cover", border:"1px solid #d5dde3" }} />
+                    <div style={{ fontSize:9, color:"#4c5b66", textAlign:"center", marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{img.nom}</div>
                     <button onClick={()=>{ if (window.confirm(`Supprimer l'image "${img.nom}" de la banque ? Les extras qui l'utilisent garderont leur photo actuelle, mais tu ne pourras plus la choisir pour de nouveaux extras.`)) { supprimerImageBanque(img.id); setBanqueImages(prev=>prev.filter(i=>i.id!==img.id)); } }}
-                      style={{ position:"absolute", top:-6, right:-6, width:20, height:20, borderRadius:"50%", background:"#fff", border:"1.5px solid #FF6B6B", color:"#FF6B6B", fontSize:11, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", padding:0 }}>✕</button>
+                      style={{ position:"absolute", top:-6, right:-6, width:20, height:20, borderRadius:"50%", background:"#fff", border:"1px solid #b5382c", color:"#b5382c", fontSize:11, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", padding:0 }}>✕</button>
                   </div>
                 ))}
-                {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#bbb" }}>Aucune image pour l'instant.</div>}
+                {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#7f8b94" }}>Aucune image pour l'instant.</div>}
               </div>
-              <label style={{ display:"inline-block", padding:"9px 16px", borderRadius:9, background:"#07a0f2", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+              <label style={{ display:"inline-block", padding:"9px 16px", borderRadius:3, background:"#2270ab", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                 📤 Ajouter une image
                 <input type="file" accept="image/*" style={{ display:"none" }} onChange={e => {
                   const file = e.target.files[0];
@@ -5341,18 +5459,18 @@ export default function App() {
                 }} />
               </label>
               {nouvelleImageBanque && (
-                <div style={{ marginTop:10, background:"#f0f9ff", borderRadius:10, padding:12, border:"1px solid #b8e0f8" }}>
-                  <img src={nouvelleImageBanque.url} alt="" style={{ width:80, height:80, borderRadius:8, objectFit:"cover", marginBottom:8 }} />
+                <div style={{ marginTop:10, background:"#f4f8fb", borderRadius:3, padding:12, border:"1px solid #d5dde3" }}>
+                  <img src={nouvelleImageBanque.url} alt="" style={{ width:80, height:80, borderRadius:3, objectFit:"cover", marginBottom:8 }} />
                   <input value={nouvelleImageBanque.nom} onChange={e=>setNouvelleImageBanque(prev=>({...prev, nom:e.target.value}))}
-                    placeholder="Nom de l'image" style={{ width:"100%", padding:"8px 10px", borderRadius:7, border:"1.5px solid #b8e0f8", fontSize:13, boxSizing:"border-box", marginBottom:8 }} />
+                    placeholder="Nom de l'image" style={{ width:"100%", padding:"8px 10px", borderRadius:3, border:"1px solid #d5dde3", fontSize:13, boxSizing:"border-box", marginBottom:8 }} />
                   <div style={{ display:"flex", gap:8 }}>
                     <button onClick={()=>{
                         const id = "img_"+Date.now();
                         sauvegarderImageBanque(id, nouvelleImageBanque.nom || "Sans nom", nouvelleImageBanque.url);
                         setBanqueImages(prev=>[{ id, nom: nouvelleImageBanque.nom || "Sans nom", url: nouvelleImageBanque.url }, ...prev]);
                         setNouvelleImageBanque(null);
-                      }} style={{ flex:1, padding:"8px", borderRadius:7, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>✓ Enregistrer</button>
-                    <button onClick={()=>setNouvelleImageBanque(null)} style={{ padding:"8px 14px", borderRadius:7, background:"transparent", color:"#6b7f8c", border:"1.5px solid #ddd", fontWeight:600, fontSize:13, cursor:"pointer" }}>Annuler</button>
+                      }} style={{ flex:1, padding:"8px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>✓ Enregistrer</button>
+                    <button onClick={()=>setNouvelleImageBanque(null)} style={{ padding:"8px 14px", borderRadius:3, background:"transparent", color:"#4c5b66", border:"1px solid #ddd", fontWeight:600, fontSize:13, cursor:"pointer" }}>Annuler</button>
                   </div>
                 </div>
               )}
@@ -5360,71 +5478,71 @@ export default function App() {
           )}
 
           {ongletPropri === "extras" && (
-            <div style={{ background:"#fff", borderRadius:16, boxShadow:"0 4px 24px rgba(0,0,0,.06)", padding:"20px 16px", marginBottom:14 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}><div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, color:"#07a0f2", fontWeight:700 }}>🎁 Gérer les extras</div><span style={{ fontSize:11, color:"#1a9850", background:"#e8faf0", borderRadius:20, padding:"3px 10px", fontWeight:600 }}>✓ Enregistrement automatique</span></div>
+            <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}><div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#0d1a24", fontWeight:400 }}>🎁 Gérer les extras</div><span style={{ fontSize:11, color:"#2f7d56", background:"#eaf4ee", borderRadius:3, padding:"3px 10px", fontWeight:600 }}>✓ Enregistrement automatique</span></div>
 
               {extras.map((e, i) => (
-                <div key={e.id} style={{ background:"#f0f9ff", borderRadius:12, padding:"12px 14px", marginBottom:10, border:"1px solid #b8e0f8" }}>
+                <div key={e.id} style={{ background:"#f4f8fb", borderRadius:3, padding:"12px 14px", marginBottom:10, border:"1px solid #d5dde3" }}>
                   {extraEnEdition === e.id ? (
                     /* Mode édition */
                     <div>
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
                         <div>
-                          <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Emoji</label>
+                          <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Emoji</label>
                           <div style={{ display:"flex", gap:6 }}>
-                            <input style={{ flex:1, padding:"8px", borderRadius:7, fontSize:18, border:"1.5px solid #b8e0f8", textAlign:"center", boxSizing:"border-box" }} value={e.emoji}
+                            <input style={{ flex:1, padding:"8px", borderRadius:3, fontSize:18, border:"1px solid #d5dde3", textAlign:"center", boxSizing:"border-box" }} value={e.emoji}
                               onChange={ev=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,emoji:ev.target.value}:x))} maxLength={2}/>
-                            <button type="button" onClick={()=>setChoixEmojiExtraId(choixEmojiExtraId===e.id?null:e.id)} style={{ padding:"0 10px", borderRadius:7, border:"1.5px solid #b8e0f8", background:"#f0f9ff", cursor:"pointer", fontSize:14 }}>😀</button>
+                            <button type="button" onClick={()=>setChoixEmojiExtraId(choixEmojiExtraId===e.id?null:e.id)} style={{ padding:"0 10px", borderRadius:3, border:"1px solid #d5dde3", background:"#f4f8fb", cursor:"pointer", fontSize:14 }}>😀</button>
                           </div>
                           {choixEmojiExtraId === e.id && <SelecteurEmoji onChoisir={em=>{ setExtras(prev=>prev.map((x,j)=>j===i?{...x,emoji:em}:x)); setChoixEmojiExtraId(null); }} />}
                         </div>
                         <div>
-                          <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Nom</label>
-                          <input style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={e.nom}
+                          <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Nom</label>
+                          <input style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={e.nom}
                             onChange={ev=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,nom:ev.target.value}:x))}/>
                         </div>
                       </div>
                       <div style={{ marginBottom:8 }}>
-                        <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Description</label>
-                        <textarea style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:12, border:"1.5px solid #b8e0f8", boxSizing:"border-box", height:60, resize:"vertical" }} value={e.description}
+                        <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Description</label>
+                        <textarea style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:12, border:"1px solid #d5dde3", boxSizing:"border-box", height:60, resize:"vertical" }} value={e.description}
                           onChange={ev=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,description:ev.target.value}:x))}/>
                       </div>
                       <div style={{ marginBottom:8 }}>
-                        <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Image (optionnel, remplace l'emoji)</label>
+                        <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Image (optionnel, remplace l'emoji)</label>
                         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                           {e.image ? (
-                            <img src={e.image} alt="" style={{ width:44, height:44, borderRadius:8, objectFit:"cover" }} />
+                            <img src={e.image} alt="" style={{ width:44, height:44, borderRadius:3, objectFit:"cover" }} />
                           ) : (
-                            <div style={{ width:44, height:44, borderRadius:8, background:"#fff", border:"1.5px dashed #b8e0f8", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{e.emoji}</div>
+                            <div style={{ width:44, height:44, borderRadius:3, background:"#fff", border:"1px dashed #d5dde3", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{e.emoji}</div>
                           )}
-                          <button onClick={()=>setChoixImageExtraId(choixImageExtraId===e.id?null:e.id)} style={{ padding:"7px 12px", borderRadius:7, background:"#e8f6fe", color:"#07a0f2", border:"1.5px solid #39b8f5", fontWeight:600, fontSize:12, cursor:"pointer" }}>
+                          <button onClick={()=>setChoixImageExtraId(choixImageExtraId===e.id?null:e.id)} style={{ padding:"7px 12px", borderRadius:3, background:"#e9f1f7", color:"#1f5f93", border:"1px solid #2f7fb8", fontWeight:600, fontSize:12, cursor:"pointer" }}>
                             🖼️ Choisir dans la banque
                           </button>
                           {e.image && (
-                            <button onClick={()=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,image:null}:x))} style={{ padding:"7px 12px", borderRadius:7, background:"transparent", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:600, fontSize:12, cursor:"pointer" }}>
+                            <button onClick={()=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,image:null}:x))} style={{ padding:"7px 12px", borderRadius:3, background:"transparent", color:"#b5382c", border:"1px solid #b5382c", fontWeight:600, fontSize:12, cursor:"pointer" }}>
                             Retirer
                           </button>
                           )}
                         </div>
                         {choixImageExtraId === e.id && (
-                          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:10, background:"#fff", borderRadius:8, padding:10, border:"1px solid #e0e0e0" }}>
-                            {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#bbb" }}>Banque vide — ajoute des images dans la carte ci-dessus.</div>}
+                          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:10, background:"#fff", borderRadius:3, padding:10, border:"1px solid #dfe4e8" }}>
+                            {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#7f8b94" }}>Banque vide — ajoute des images dans la carte ci-dessus.</div>}
                             {banqueImages.map(img => (
                               <img key={img.id} src={img.url} alt={img.nom} title={img.nom} onClick={()=>{ setExtras(prev=>prev.map((x,j)=>j===i?{...x,image:img.url}:x)); setChoixImageExtraId(null); }}
-                                style={{ width:52, height:52, borderRadius:7, objectFit:"cover", cursor:"pointer", border: e.image===img.url ? "2px solid #07a0f2" : "1.5px solid #ddd" }} />
+                                style={{ width:52, height:52, borderRadius:3, objectFit:"cover", cursor:"pointer", border: e.image===img.url ? "1px solid #1f5f93" : "1px solid #ddd" }} />
                             ))}
                           </div>
                         )}
                       </div>
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
                         <div>
-                          <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Tarif (€)</label>
-                          <input type="number" min={0} style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={e.tarif}
+                          <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Tarif (€)</label>
+                          <input type="number" min={0} style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={e.tarif}
                             onChange={ev=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,tarif:+ev.target.value}:x))}/>
                         </div>
                         <div>
-                          <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Type</label>
-                          <select style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={e.type}
+                          <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Type</label>
+                          <select style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={e.type}
                             onChange={ev=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,type:ev.target.value}:x))}>
                             <option value="forfait">Forfait location</option>
                             <option value="personne">Par personne</option>
@@ -5432,35 +5550,35 @@ export default function App() {
                         </div>
                       </div>
                       <div style={{ display:"flex", gap:8 }}>
-                        <button onClick={()=>setExtraEnEdition(null)} style={{ flex:1, padding:"8px", borderRadius:8, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>✓ Valider</button>
-                        <button onClick={()=>{ if (window.confirm(`Supprimer définitivement l'extra "${e.nom}" ? Cette action est immédiate et irréversible.`)) { supprimerExtra(e.id); setExtras(prev=>prev.filter((_,j)=>j!==i)); setExtraEnEdition(null); } }} style={{ padding:"8px 14px", borderRadius:8, background:"#fff0f0", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:700, fontSize:13, cursor:"pointer" }}>🗑 Supprimer</button>
+                        <button onClick={()=>setExtraEnEdition(null)} style={{ flex:1, padding:"8px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>✓ Valider</button>
+                        <button onClick={()=>{ if (window.confirm(`Supprimer définitivement l'extra "${e.nom}" ? Cette action est immédiate et irréversible.`)) { supprimerExtra(e.id); setExtras(prev=>prev.filter((_,j)=>j!==i)); setExtraEnEdition(null); } }} style={{ padding:"8px 14px", borderRadius:3, background:"#faeeec", color:"#b5382c", border:"1px solid #b5382c", fontWeight:700, fontSize:13, cursor:"pointer" }}>🗑 Supprimer</button>
                       </div>
                     </div>
                   ) : (
                     /* Mode affichage */
                     <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                      {e.image ? <img src={e.image} alt="" style={{ width:36, height:36, borderRadius:8, objectFit:"cover", flexShrink:0 }} /> : <div style={{ fontSize:26, flexShrink:0 }}>{e.emoji}</div>}
+                      {e.image ? <img src={e.image} alt="" style={{ width:36, height:36, borderRadius:3, objectFit:"cover", flexShrink:0 }} /> : <div style={{ fontSize:26, flexShrink:0 }}>{e.emoji}</div>}
                       <div style={{ flex:1 }}>
-                        <div style={{ fontWeight:700, fontSize:14, color:"#2C3E50" }}>{e.nom}</div>
-                        <div style={{ fontSize:11, color:"#6b7f8c", marginTop:1 }}>
+                        <div style={{ fontWeight:700, fontSize:14, color:"#0d1a24" }}>{e.nom}</div>
+                        <div style={{ fontSize:11, color:"#4c5b66", marginTop:1 }}>
                           {e.type==="personne"?`${e.tarif} €/pers`:`${e.tarif} € forfait`}
                         </div>
-                        <div style={{ fontSize:11, color:"#aaa", marginTop:1, fontStyle:"italic" }}>{e.description}</div>
+                        <div style={{ fontSize:11, color:"#6b7780", marginTop:1, fontStyle:"italic" }}>{e.description}</div>
                       </div>
                       <div style={{ display:"flex", flexDirection:"column", gap:6, alignItems:"center" }}>
                         {/* Toggle actif */}
                         <div onClick={()=>setExtras(prev=>prev.map((x,j)=>j===i?{...x,actif:!x.actif}:x))}
-                          style={{ width:42, height:24, borderRadius:12, background:e.actif?"#39b8f5":"#ddd", cursor:"pointer", position:"relative", transition:"background .2s", flexShrink:0 }}>
+                          style={{ width:42, height:24, borderRadius:3, background:e.actif?"#2f7fb8":"#ddd", cursor:"pointer", position:"relative", transition:"background .2s", flexShrink:0 }}>
                           <div style={{ position:"absolute", top:3, left:e.actif?21:3, width:18, height:18, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 3px rgba(0,0,0,.2)" }}/>
                         </div>
                         {/* Modifier */}
-                        <button onClick={()=>setExtraEnEdition(e.id)} style={{ width:30, height:30, borderRadius:7, border:"1.5px solid #07a0f2", background:"#e8f4f7", color:"#07a0f2", cursor:"pointer", fontSize:14, fontWeight:700 }}>✏️</button>
+                        <button onClick={()=>setExtraEnEdition(e.id)} style={{ width:30, height:30, borderRadius:3, border:"1px solid #1f5f93", background:"#eef3f7", color:"#1f5f93", cursor:"pointer", fontSize:14, fontWeight:700 }}>✏️</button>
                         {/* Supprimer direct */}
-                        <button onClick={()=>{ if (window.confirm(`Supprimer définitivement l'extra "${e.nom}" ? Cette action est immédiate et irréversible. Pour le désactiver temporairement sans le perdre, utilise plutôt l'interrupteur à gauche.`)) { supprimerExtra(e.id); setExtras(prev=>prev.filter((_,j)=>j!==i)); } }} style={{ width:30, height:30, borderRadius:7, border:"none", background:"#fff0f0", color:"#FF6B6B", cursor:"pointer", fontSize:14 }}aria-label={`Supprimer l'extra ${e.nom}`}>🗑</button>
+                        <button onClick={()=>{ if (window.confirm(`Supprimer définitivement l'extra "${e.nom}" ? Cette action est immédiate et irréversible. Pour le désactiver temporairement sans le perdre, utilise plutôt l'interrupteur à gauche.`)) { supprimerExtra(e.id); setExtras(prev=>prev.filter((_,j)=>j!==i)); } }} style={{ width:30, height:30, borderRadius:3, border:"none", background:"#faeeec", color:"#b5382c", cursor:"pointer", fontSize:14 }}aria-label={`Supprimer l'extra ${e.nom}`}>🗑</button>
                       </div>
                     </div>
                   )}
-                  <div style={{ fontSize:10, color:e.actif?"#39b8f5":"#aaa", fontWeight:600, marginTop:6 }}>
+                  <div style={{ fontSize:10, color:e.actif?"#2f7fb8":"#6b7780", fontWeight:600, marginTop:6 }}>
                     {e.actif?"✓ Visible":"✗ Masqué"}
                   </div>
                 </div>
@@ -5468,63 +5586,63 @@ export default function App() {
 
               {/* Formulaire ajout */}
               {ajoutExtraMode ? (
-                <div style={{ background:"#fff", borderRadius:12, padding:"14px", border:"2px solid #39b8f5", marginTop:8 }}>
-                  <div style={{ fontWeight:700, color:"#07a0f2", fontSize:14, marginBottom:12 }}>Nouvel extra</div>
+                <div style={{ background:"#fff", borderRadius:3, padding:"14px", border:"1px solid #2f7fb8", marginTop:8 }}>
+                  <div style={{ fontWeight:700, color:"#1f5f93", fontSize:14, marginBottom:12 }}>Nouvel extra</div>
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
                     <div>
-                      <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Emoji</label>
+                      <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Emoji</label>
                       <div style={{ display:"flex", gap:6 }}>
-                        <input style={{ flex:1, padding:"8px", borderRadius:7, fontSize:18, border:"1.5px solid #b8e0f8", textAlign:"center", boxSizing:"border-box" }} value={nouvelExtra.emoji}
+                        <input style={{ flex:1, padding:"8px", borderRadius:3, fontSize:18, border:"1px solid #d5dde3", textAlign:"center", boxSizing:"border-box" }} value={nouvelExtra.emoji}
                           onChange={e=>setNouvelExtra(p=>({...p,emoji:e.target.value}))} maxLength={2}/>
-                        <button type="button" onClick={()=>setChoixEmojiExtraId(choixEmojiExtraId==="__nouveau__"?null:"__nouveau__")} style={{ padding:"0 10px", borderRadius:7, border:"1.5px solid #b8e0f8", background:"#f0f9ff", cursor:"pointer", fontSize:14 }}>😀</button>
+                        <button type="button" onClick={()=>setChoixEmojiExtraId(choixEmojiExtraId==="__nouveau__"?null:"__nouveau__")} style={{ padding:"0 10px", borderRadius:3, border:"1px solid #d5dde3", background:"#f4f8fb", cursor:"pointer", fontSize:14 }}>😀</button>
                       </div>
                       {choixEmojiExtraId === "__nouveau__" && <SelecteurEmoji onChoisir={em=>{ setNouvelExtra(p=>({...p,emoji:em})); setChoixEmojiExtraId(null); }} />}
                     </div>
                     <div>
-                      <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Nom</label>
-                      <input style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={nouvelExtra.nom} placeholder="Ex: Pétanque"
+                      <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Nom</label>
+                      <input style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={nouvelExtra.nom} placeholder="Ex: Pétanque"
                         onChange={e=>setNouvelExtra(p=>({...p,nom:e.target.value}))}/>
                     </div>
                   </div>
                   <div style={{ marginBottom:8 }}>
-                    <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Description</label>
-                    <textarea style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:12, border:"1.5px solid #b8e0f8", boxSizing:"border-box", height:55, resize:"vertical" }} value={nouvelExtra.description}
+                    <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Description</label>
+                    <textarea style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:12, border:"1px solid #d5dde3", boxSizing:"border-box", height:55, resize:"vertical" }} value={nouvelExtra.description}
                       placeholder="Ce qui est inclus..." onChange={e=>setNouvelExtra(p=>({...p,description:e.target.value}))}/>
                   </div>
                   <div style={{ marginBottom:8 }}>
-                    <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Image (optionnel, remplace l'emoji)</label>
+                    <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Image (optionnel, remplace l'emoji)</label>
                     <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                       {nouvelExtra.image ? (
-                        <img src={nouvelExtra.image} alt="" style={{ width:44, height:44, borderRadius:8, objectFit:"cover" }} />
+                        <img src={nouvelExtra.image} alt="" style={{ width:44, height:44, borderRadius:3, objectFit:"cover" }} />
                       ) : (
-                        <div style={{ width:44, height:44, borderRadius:8, background:"#f9f9f9", border:"1.5px dashed #b8e0f8", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{nouvelExtra.emoji}</div>
+                        <div style={{ width:44, height:44, borderRadius:3, background:"#f9f9f9", border:"1px dashed #d5dde3", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{nouvelExtra.emoji}</div>
                       )}
-                      <button onClick={()=>setChoixImageExtraId(choixImageExtraId==="__nouveau__"?null:"__nouveau__")} style={{ padding:"7px 12px", borderRadius:7, background:"#e8f6fe", color:"#07a0f2", border:"1.5px solid #39b8f5", fontWeight:600, fontSize:12, cursor:"pointer" }}>
+                      <button onClick={()=>setChoixImageExtraId(choixImageExtraId==="__nouveau__"?null:"__nouveau__")} style={{ padding:"7px 12px", borderRadius:3, background:"#e9f1f7", color:"#1f5f93", border:"1px solid #2f7fb8", fontWeight:600, fontSize:12, cursor:"pointer" }}>
                         🖼️ Choisir dans la banque
                       </button>
                       {nouvelExtra.image && (
-                        <button onClick={()=>setNouvelExtra(p=>({...p,image:null}))} style={{ padding:"7px 12px", borderRadius:7, background:"transparent", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:600, fontSize:12, cursor:"pointer" }}>Retirer</button>
+                        <button onClick={()=>setNouvelExtra(p=>({...p,image:null}))} style={{ padding:"7px 12px", borderRadius:3, background:"transparent", color:"#b5382c", border:"1px solid #b5382c", fontWeight:600, fontSize:12, cursor:"pointer" }}>Retirer</button>
                       )}
                     </div>
                     {choixImageExtraId === "__nouveau__" && (
-                      <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:10, background:"#f9f9f9", borderRadius:8, padding:10, border:"1px solid #e0e0e0" }}>
-                        {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#bbb" }}>Banque vide — ajoute des images dans la carte ci-dessus.</div>}
+                      <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:10, background:"#f9f9f9", borderRadius:3, padding:10, border:"1px solid #dfe4e8" }}>
+                        {banqueImages.length === 0 && <div style={{ fontSize:12, color:"#7f8b94" }}>Banque vide — ajoute des images dans la carte ci-dessus.</div>}
                         {banqueImages.map(img => (
                           <img key={img.id} src={img.url} alt={img.nom} title={img.nom} onClick={()=>{ setNouvelExtra(p=>({...p,image:img.url})); setChoixImageExtraId(null); }}
-                            style={{ width:52, height:52, borderRadius:7, objectFit:"cover", cursor:"pointer", border: nouvelExtra.image===img.url ? "2px solid #07a0f2" : "1.5px solid #ddd" }} />
+                            style={{ width:52, height:52, borderRadius:3, objectFit:"cover", cursor:"pointer", border: nouvelExtra.image===img.url ? "1px solid #1f5f93" : "1px solid #ddd" }} />
                         ))}
                       </div>
                     )}
                   </div>
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
                     <div>
-                      <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Tarif (€)</label>
-                      <input type="number" min={0} style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={nouvelExtra.tarif}
+                      <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Tarif (€)</label>
+                      <input type="number" min={0} style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={nouvelExtra.tarif}
                         onChange={e=>setNouvelExtra(p=>({...p,tarif:+e.target.value}))}/>
                     </div>
                     <div>
-                      <label style={{ fontSize:12, fontWeight:600, color:"#07a0f2", marginBottom:3, display:"block" }}>Type</label>
-                      <select style={{ width:"100%", padding:"8px", borderRadius:7, fontSize:13, border:"1.5px solid #b8e0f8", boxSizing:"border-box" }} value={nouvelExtra.type}
+                      <label style={{ fontSize:12, fontWeight:600, color:"#1f5f93", marginBottom:3, display:"block" }}>Type</label>
+                      <select style={{ width:"100%", padding:"8px", borderRadius:3, fontSize:13, border:"1px solid #d5dde3", boxSizing:"border-box" }} value={nouvelExtra.type}
                         onChange={e=>setNouvelExtra(p=>({...p,type:e.target.value}))}>
                         <option value="forfait">Forfait location</option>
                         <option value="personne">Par personne</option>
@@ -5532,17 +5650,17 @@ export default function App() {
                     </div>
                   </div>
                   <div style={{ display:"flex", gap:8 }}>
-                    <button style={{ flex:1, padding:"9px", borderRadius:9, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={()=>{
+                    <button style={{ flex:1, padding:"9px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={()=>{
                       if(!nouvelExtra.nom) return;
                       setExtras(prev=>[...prev,{...nouvelExtra,id:"e"+Date.now()}]);
                       setNouvelExtra({nom:"",description:"",tarif:0,type:"forfait",emoji:"✨",image:null,actif:true});
                       setAjoutExtraMode(false);
                     }}>Ajouter</button>
-                    <button style={{ padding:"9px 16px", borderRadius:9, background:"transparent", color:"#07a0f2", border:"2px solid #07a0f2", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={()=>setAjoutExtraMode(false)}>Annuler</button>
+                    <button style={{ padding:"9px 16px", borderRadius:3, background:"transparent", color:"#1f5f93", border:"1px solid #1f5f93", fontWeight:700, fontSize:14, cursor:"pointer" }} onClick={()=>setAjoutExtraMode(false)}>Annuler</button>
                   </div>
                 </div>
               ) : (
-                <button style={{ width:"100%", padding:"11px", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer", marginTop:8 }} onClick={()=>setAjoutExtraMode(true)}>
+                <button style={{ width:"100%", padding:"11px", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:14, cursor:"pointer", marginTop:8 }} onClick={()=>setAjoutExtraMode(true)}>
                   ➕ Ajouter un extra
                 </button>
               )}
@@ -5551,12 +5669,12 @@ export default function App() {
 
                     {ongletPropri === "inventaire" && (
             <div style={card}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}><div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", fontWeight: 700 }}>🛋️ État des lieux</div><span style={{ fontSize:11, color:"#1a9850", background:"#e8faf0", borderRadius:20, padding:"3px 10px", fontWeight:600 }}>✓ Enregistrement automatique</span></div>
-              <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.5 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}><div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 18, color: "#0d1a24", fontWeight: 400 }}>🛋️ État des lieux</div><span style={{ fontSize:11, color:"#2f7d56", background:"#eaf4ee", borderRadius:3, padding:"3px 10px", fontWeight:600 }}>✓ Enregistrement automatique</span></div>
+              <div style={{ fontSize: 13, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
                 Photographiez chaque élément en bon état. Ces photos serviront de <strong>référence</strong> lors des états des lieux d'entrée et de sortie des locataires. Vous pouvez ajouter ou retirer des éléments selon votre mobilier.
               </div>
               {elementsEdl.map(item => (
-                <div key={item} style={{ borderBottom: "1px solid #e8f4f7", paddingBottom: 10, marginBottom: 10 }}>
+                <div key={item} style={{ borderBottom: "1px solid #eef3f7", paddingBottom: 10, marginBottom: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                     <div style={{ flex: 1 }}>
                       <PhotoUploader label={item} photos={inventaire[item] || []} onChange={photos => setInventaire(prev => ({ ...prev, [item]: photos }))} />
@@ -5565,21 +5683,21 @@ export default function App() {
                       setElementsEdl(prev => prev.filter(e => e !== item));
                       setInventaire(prev => { const n = { ...prev }; delete n[item]; return n; });
                       supprimerInventaireItem(item);
-                    }} style={{ marginLeft: 8, width: 28, height: 28, borderRadius: 7, border: "none", background: "#fff0f0", color: "#FF6B6B", cursor: "pointer", fontSize: 13, flexShrink: 0 }} title="Retirer cet élément"aria-label={`Retirer ${item} de l'état des lieux`}>🗑</button>
+                    }} style={{ marginLeft: 8, width: 28, height: 28, borderRadius: 3, border: "none", background: "#faeeec", color: "#b5382c", cursor: "pointer", fontSize: 13, flexShrink: 0 }} title="Retirer cet élément"aria-label={`Retirer ${item} de l'état des lieux`}>🗑</button>
                   </div>
                 </div>
               ))}
 
               {/* Ajout d'un nouvel élément */}
-              <div style={{ display: "flex", gap: 8, marginTop: 10, background: "#f0f9ff", borderRadius: 9, padding: "10px", border: "1.5px dashed #39b8f5" }}>
+              <div style={{ display: "flex", gap: 8, marginTop: 10, background: "#f4f8fb", borderRadius: 3, padding: "10px", border: "1px dashed #2f7fb8" }}>
                 <input value={nouvelElementEdl} onChange={e => setNouvelElementEdl(e.target.value)}
                   onKeyDown={e => e.key === "Enter" && nouvelElementEdl.trim() && (setElementsEdl(prev => [...prev, nouvelElementEdl.trim()]), setNouvelElementEdl(""))}
-                  placeholder="Ex: Plongeoir, Coussin de sol..." style={{ flex: 1, padding: "8px 10px", borderRadius: 6, fontSize: 13, border: "1px solid #b8e0f8", boxSizing: "border-box" }} />
+                  placeholder="Ex: Plongeoir, Coussin de sol..." style={{ flex: 1, padding: "8px 10px", borderRadius: 3, fontSize: 13, border: "1px solid #d5dde3", boxSizing: "border-box" }} />
                 <button onClick={() => { if (nouvelElementEdl.trim()) { setElementsEdl(prev => [...prev, nouvelElementEdl.trim()]); setNouvelElementEdl(""); } }}
-                  style={{ padding: "8px 16px", borderRadius: 6, background: "#07a0f2", color: "#fff", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer", flexShrink: 0 }}>+ Ajouter</button>
+                  style={{ padding: "8px 16px", borderRadius: 3, background: "#2270ab", color: "#fff", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer", flexShrink: 0 }}>+ Ajouter</button>
               </div>
 
-              <div style={{ background: "#e8f6fe", borderRadius: 8, padding: "8px 12px", fontSize: 13, color: "#07a0f2", fontWeight: 600, marginTop: 12 }}>✓ {Object.values(inventaire).flat().length} photos enregistrées sur {elementsEdl.length} élément{elementsEdl.length > 1 ? "s" : ""}</div>
+              <div style={{ background: "#e9f1f7", borderRadius: 3, padding: "8px 12px", fontSize: 13, color: "#1f5f93", fontWeight: 600, marginTop: 12 }}>✓ {Object.values(inventaire).flat().length} photos enregistrées sur {elementsEdl.length} élément{elementsEdl.length > 1 ? "s" : ""}</div>
             </div>
           )}
 
@@ -5633,7 +5751,7 @@ export default function App() {
 
             return (
             <div style={card}>
-              <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", marginBottom: 12, fontWeight: 700 }}>📋 Réservations</div>
+              <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 18, color: "#0d1a24", marginBottom: 12, fontWeight: 400 }}>📋 Réservations</div>
 
               {/* Filtres par catégorie, avec le nombre de réservations concernées */}
               <div role="tablist" aria-label="Filtrer les réservations" style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 16 }}>
@@ -5642,10 +5760,10 @@ export default function App() {
                   const alerte = cle === "attente" && nombre > 0;
                   return (
                     <button key={cle} role="tab" aria-selected={actif} onClick={() => setFiltreResas(cle)}
-                      style={{ padding: "7px 15px", borderRadius: 50, fontSize: 13, fontWeight: 700, cursor: "pointer",
-                        border: `1.5px solid ${actif ? "#07a0f2" : alerte ? "#f0c040" : "#b8e0f8"}`,
-                        background: actif ? "#07a0f2" : alerte ? "#fff8e1" : "#fff",
-                        color: actif ? "#fff" : alerte ? "#a06000" : "#07a0f2" }}>
+                      style={{ padding: "7px 15px", borderRadius: 3, fontSize: 13, fontWeight: 700, cursor: "pointer",
+                        border: `1px solid ${actif ? "#1f5f93" : alerte ? "#e2b55c" : "#d5dde3"}`,
+                        background: actif ? "#2270ab" : alerte ? "#fbf5ea" : "#fff",
+                        color: actif ? "#fff" : alerte ? "#77500f" : "#1f5f93" }}>
                       {alerte && !actif ? "🔔 " : ""}{libelle}
                       <span style={{ marginLeft: 6, fontSize: 11, opacity: actif ? 0.85 : 0.7 }}>({nombre})</span>
                     </button>
@@ -5654,11 +5772,11 @@ export default function App() {
               </div>
 
               {groupes.length === 0 ? (
-                <div style={{ color: "#6b7f8c", fontSize: 14, textAlign: "center", padding: "24px 0" }}>{messageVide}</div>
+                <div style={{ color: "#4c5b66", fontSize: 14, textAlign: "center", padding: "24px 0" }}>{messageVide}</div>
               ) : groupes.map(([dateGroupe, resasDuJour]) => (
                 <div key={dateGroupe} style={{ marginBottom: 18 }}>
                   {/* Barre de date façon Swimmy */}
-                  <div style={{ background: "#07a0f2", color: "#fff", borderRadius: 10, padding: "8px 14px", fontWeight: 800, fontSize: 14, marginBottom: 10 }}>
+                  <div style={{ background: "#2270ab", color: "#fff", borderRadius: 3, padding: "8px 14px", fontWeight: 800, fontSize: 14, marginBottom: 10 }}>
                     {dateLongue(dateGroupe)}
                   </div>
                   {resasDuJour.map(r => {
@@ -5666,80 +5784,80 @@ export default function App() {
                 const sessionPassee = sessionTerminee(r);
                 const statut = r.statut || "acceptee"; // anciennes résas sans statut = acceptées par défaut
                 const badgeStatut = {
-                  en_attente: { bg:"#fff8e1", color:"#a06000", border:"#f0c040", label:"⏳ En attente" },
-                  acceptee: { bg:"#e8f6fe", color:"#07a0f2", border:"#39b8f5", label:"✓ Acceptée" },
-                  refusee: { bg:"#fff0f0", color:"#c0302a", border:"#FF6B6B", label:"✗ Refusée" },
-                  annulee: { bg:"#f5f5f5", color:"#888", border:"#ccc", label:"🚫 Annulée" },
+                  en_attente: { bg:"#fbf5ea", color:"#77500f", border:"#e2b55c", label:"⏳ En attente" },
+                  acceptee: { bg:"#e9f1f7", color:"#1f5f93", border:"#2f7fb8", label:"✓ Acceptée" },
+                  refusee: { bg:"#faeeec", color:"#a8322a", border:"#b5382c", label:"✗ Refusée" },
+                  annulee: { bg:"#f5f5f5", color:"#5c6a75", border:"#ccc", label:"🚫 Annulée" },
                 }[statut];
                 return (
-                  <div key={r.ref} style={{ background: statut==="en_attente" ? "#fffdf5" : "#f0f9ff", borderRadius: 10, padding: "12px 14px", marginBottom: 12, border: statut==="en_attente" ? "2px solid #f0c040" : "1px solid #b8e0f8" }}>
+                  <div key={r.ref} style={{ background: statut==="en_attente" ? "#fffdf5" : "#f4f8fb", borderRadius: 3, padding: "12px 14px", marginBottom: 12, border: statut==="en_attente" ? "1px solid #e2b55c" : "1px solid #d5dde3" }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
-                      <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 13 }}>{r.ref}</div>
+                      <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 13 }}>{r.ref}</div>
                       <div style={{ display:"flex", gap:4, flexWrap:"wrap", justifyContent:"flex-end" }}>
                         {/* Badge paiement */}
                         {r.verificationCanal === "email" && (
-                          <span title="Le code a été envoyé par email : le numéro de téléphone n'a pas été confirmé joignable." style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:"#fff8e1", color:"#a06000", border:"1px solid #f0c040" }}>
+                          <span title="Le code a été envoyé par email : le numéro de téléphone n'a pas été confirmé joignable." style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:"#fbf5ea", color:"#77500f", border:"1px solid #e2b55c" }}>
                             📧 Tél. non vérifié
                           </span>
                         )}
                         {r.note && (
-                          <span title={r.commentaire || ""} style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:"#fff8e1", color:"#a06000", border:"1px solid #f0c040" }}>
+                          <span title={r.commentaire || ""} style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:"#fbf5ea", color:"#77500f", border:"1px solid #e2b55c" }}>
                             {"⭐".repeat(r.note)} avis client
                           </span>
                         )}
                         {r.commentaire && (
-                          <div style={{ width:"100%", fontSize:12, color:"#6b7f8c", fontStyle:"italic", background:"#f8f9fa", borderRadius:8, padding:"6px 10px", marginTop:4 }}>
+                          <div style={{ width:"100%", fontSize:12, color:"#4c5b66", fontStyle:"italic", background:"#faf7f1", borderRadius:3, padding:"6px 10px", marginTop:4 }}>
                             💬 « {r.commentaire} »
                           </div>
                         )}
                         {r.paiement?.rembourse && (
-                          <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:"#f0e6ff", color:"#6b3fa0", border:"1px solid #b088e0" }} title={r.paiement.dateRemboursement ? new Date(r.paiement.dateRemboursement).toLocaleDateString("fr-FR") : ""}>
+                          <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:"#f0e6ff", color:"#6b3fa0", border:"1px solid #b088e0" }} title={r.paiement.dateRemboursement ? new Date(r.paiement.dateRemboursement).toLocaleDateString("fr-FR") : ""}>
                             ↩️ Remboursée {formatEur(r.paiement.montantRembourseStripe)}
                           </span>
                         )}
                         {r.paiement && (
                           r.paiement.statut === "paye"
-                            ? <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:"#e8f6fe", color:"#07a0f2", border:"1px solid #39b8f5" }}>💳 Payée</span>
+                            ? <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:"#e9f1f7", color:"#1f5f93", border:"1px solid #2f7fb8" }}>💳 Payée</span>
                           : (r.paiement.url && statut === "acceptee")
-                            ? <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:"#fff8e1", color:"#a06000", border:"1px solid #f0c040" }}>💳 Lien envoyé, non payée</span>
+                            ? <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:"#fbf5ea", color:"#77500f", border:"1px solid #e2b55c" }}>💳 Lien envoyé, non payée</span>
                           : null
                         )}
-                        <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:20, background:badgeStatut.bg, color:badgeStatut.color, border:`1px solid ${badgeStatut.border}` }}>
+                        <span style={{ fontSize:11, fontWeight:700, padding:"3px 9px", borderRadius:3, background:badgeStatut.bg, color:badgeStatut.color, border:`1px solid ${badgeStatut.border}` }}>
                           {badgeStatut.label}
                         </span>
                       </div>
                     </div>
-                    <div style={{ fontSize: 13, color: "#2C3E50", marginTop: 2 }}>{r.prenom} {r.nom} · {r.email}</div>
-                    {comptes[r.email]?.ville && <div style={{ fontSize: 11, color: "#6b7f8c" }}>📍 {comptes[r.email]?.codePostal} {comptes[r.email]?.ville}</div>}
-                    <div style={{ fontSize: 12, color: "#6b7f8c" }}>{r.date} · {padH(r.heureDebut ?? parseInt(r.heureDebut))} → {padH(r.heureFin ?? parseInt(r.heureFin))}</div>
-                    <div style={{ fontSize: 12, color: "#6b7f8c" }}>{r.adultes} adulte{r.adultes > 1 ? "s" : ""}{r.enfants12 > 0 ? ` + ${r.enfants12} enfant` : ""} · {formatEur(r.prix)}</div>
+                    <div style={{ fontSize: 13, color: "#0d1a24", marginTop: 2 }}>{r.prenom} {r.nom} · {r.email}</div>
+                    {comptes[r.email]?.ville && <div style={{ fontSize: 11, color: "#4c5b66" }}>📍 {comptes[r.email]?.codePostal} {comptes[r.email]?.ville}</div>}
+                    <div style={{ fontSize: 12, color: "#4c5b66" }}>{r.date} · {padH(r.heureDebut ?? parseInt(r.heureDebut))} → {padH(r.heureFin ?? parseInt(r.heureFin))}</div>
+                    <div style={{ fontSize: 12, color: "#4c5b66" }}>{r.adultes} adulte{r.adultes > 1 ? "s" : ""}{r.enfants12 > 0 ? ` + ${r.enfants12} enfant` : ""} · {formatEur(r.prix)}</div>
                     {r.demandeISO && <div style={{ fontSize: 11, color: "#aabbc0", marginTop: 2 }}>
                       🕐 Demande reçue le {new Date(r.demandeISO).toLocaleDateString("fr-FR")} à {new Date(r.demandeISO).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                     </div>}
                     {/* ── État des lieux de sortie signé : récap + validation par la propriétaire ── */}
                     {r.edlSortie && !r.edlValideProprio && (
-                      <div style={{ marginTop: 10, background: "#fff8e1", border: "2px solid #f0c040", borderRadius: 12, padding: "12px 14px" }}>
-                        <div style={{ fontWeight: 700, color: "#a06000", fontSize: 13, marginBottom: 8 }}>📋 État des lieux de sortie à valider</div>
+                      <div style={{ marginTop: 10, background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "12px 14px" }}>
+                        <div style={{ fontWeight: 700, color: "#77500f", fontSize: 13, marginBottom: 8 }}>📋 État des lieux de sortie à valider</div>
                         {(() => {
                           const anomalies = Object.entries(r.edlSortie.reponses || {}).filter(([, rep]) => !rep.present || !rep.fonctionnel);
                           return anomalies.length > 0 ? (
                             <div style={{ marginBottom: 8 }}>
                               {anomalies.map(([item, rep]) => (
-                                <div key={item} style={{ fontSize: 12, color: "#c0302a", background: "#fff0f0", borderRadius: 7, padding: "5px 9px", marginBottom: 4 }}>
+                                <div key={item} style={{ fontSize: 12, color: "#a8322a", background: "#faeeec", borderRadius: 3, padding: "5px 9px", marginBottom: 4 }}>
                                   ⚠️ {item} : {!rep.present ? "absent" : "présent"}{!rep.fonctionnel ? ", non fonctionnel" : ""}
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <div style={{ fontSize: 12, color: "#1a9850", marginBottom: 8 }}>✅ Tous les éléments indiqués présents et fonctionnels.</div>
+                            <div style={{ fontSize: 12, color: "#2f7d56", marginBottom: 8 }}>✅ Tous les éléments indiqués présents et fonctionnels.</div>
                           );
                         })()}
-                        {r.edlSortie.commentaire && <div style={{ fontSize: 12, color: "#6b7f8c", fontStyle: "italic", marginBottom: 8 }}>💬 « {r.edlSortie.commentaire} »</div>}
-                        {r.descriptionCasse && <div style={{ fontSize: 12, color: "#c0302a", marginBottom: 8 }}><strong>Dégât signalé :</strong> {r.descriptionCasse}</div>}
+                        {r.edlSortie.commentaire && <div style={{ fontSize: 12, color: "#4c5b66", fontStyle: "italic", marginBottom: 8 }}>💬 « {r.edlSortie.commentaire} »</div>}
+                        {r.descriptionCasse && <div style={{ fontSize: 12, color: "#a8322a", marginBottom: 8 }}><strong>Dégât signalé :</strong> {r.descriptionCasse}</div>}
                         {r.edlSortie.signature && (
                           <div style={{ marginBottom: 8 }}>
-                            <div style={{ fontSize: 11, color: "#6b7f8c", marginBottom: 3 }}>Signature du locataire :</div>
-                            <img src={r.edlSortie.signature} alt="Signature" style={{ height: 50, background: "#fff", borderRadius: 7, border: "1px solid #e0e0e0", padding: 4 }} />
+                            <div style={{ fontSize: 11, color: "#4c5b66", marginBottom: 3 }}>Signature du locataire :</div>
+                            <img src={r.edlSortie.signature} alt="Signature" style={{ height: 50, background: "#fff", borderRadius: 3, border: "1px solid #dfe4e8", padding: 4 }} />
                           </div>
                         )}
                         <button onClick={() => {
@@ -5750,36 +5868,36 @@ export default function App() {
                             if (updated) sauvegarderReservation(updated);
                             return next;
                           });
-                        }} style={{ width: "100%", padding: "9px", borderRadius: 8, background: "#2ecc71", color: "#fff", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+                        }} style={{ width: "100%", padding: "9px", borderRadius: 3, background: "#2f7d56", color: "#fff", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                           ✓ J'ai fait le tour, je valide l'état des lieux
                         </button>
-                        <button onClick={() => imprimerEtatDesLieux(r)} style={{ width: "100%", marginTop: 6, padding: "8px", borderRadius: 8, background: "#fff", color: "#07a0f2", border: "1.5px solid #07a0f2", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                        <button onClick={() => imprimerEtatDesLieux(r)} style={{ width: "100%", marginTop: 6, padding: "8px", borderRadius: 3, background: "#fff", color: "#1f5f93", border: "1px solid #1f5f93", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
                           📄 Récapitulatif PDF
                         </button>
                       </div>
                     )}
                     {r.edlValideProprio && (
                       <div style={{ marginTop: 8 }}>
-                        <div style={{ fontSize: 12, color: "#1a9850", background: "#e8faf0", borderRadius: 8, padding: "6px 10px" }}>
+                        <div style={{ fontSize: 12, color: "#2f7d56", background: "#eaf4ee", borderRadius: 3, padding: "6px 10px" }}>
                           ✅ État des lieux validé{r.edlValideDate ? ` le ${new Date(r.edlValideDate).toLocaleDateString("fr-FR")}` : ""}
                         </div>
-                        <button onClick={() => imprimerEtatDesLieux(r)} style={{ width: "100%", marginTop: 6, padding: "8px", borderRadius: 8, background: "#fff", color: "#07a0f2", border: "1.5px solid #07a0f2", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                        <button onClick={() => imprimerEtatDesLieux(r)} style={{ width: "100%", marginTop: 6, padding: "8px", borderRadius: 3, background: "#fff", color: "#1f5f93", border: "1px solid #1f5f93", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
                           📄 Récapitulatif PDF
                         </button>
                       </div>
                     )}
-                    {r.note && <div style={{ fontSize: 12, color: "#f0a500", marginTop: 4 }}>💬 {"⭐".repeat(r.note)}{r.commentaire && ` — "${r.commentaire}"`}</div>}
-                    {r.photosCasse && r.photosCasse.length > 0 && <div style={{ marginTop: 5, background: "#fff0f0", borderRadius: 7, padding: "5px 10px", fontSize: 12, color: "#FF6B6B" }}>⚠️ Casse : {r.descriptionCasse || "sans description"}</div>}
+                    {r.note && <div style={{ fontSize: 12, color: "#8a5d10", marginTop: 4 }}>💬 {"⭐".repeat(r.note)}{r.commentaire && ` — "${r.commentaire}"`}</div>}
+                    {r.photosCasse && r.photosCasse.length > 0 && <div style={{ marginTop: 5, background: "#faeeec", borderRadius: 3, padding: "5px 10px", fontSize: 12, color: "#b5382c" }}>⚠️ Casse : {r.descriptionCasse || "sans description"}</div>}
 
                     {/* Boutons accepter / refuser pour les demandes en attente */}
                     {statut === "en_attente" && (
                       refusEnCoursRef === r.ref ? (
-                        <div style={{ marginTop:10, background:"#fff", borderRadius:10, padding:"12px", border:"1.5px solid #FF6B6B" }}>
-                          <div style={{ fontWeight:700, color:"#c0302a", fontSize:13, marginBottom:8 }}>Motif du refus (optionnel)</div>
+                        <div style={{ marginTop:10, background:"#fff", borderRadius:3, padding:"12px", border:"1px solid #b5382c" }}>
+                          <div style={{ fontWeight:700, color:"#a8322a", fontSize:13, marginBottom:8 }}>Motif du refus (optionnel)</div>
                           <textarea value={motifRefusVal} onChange={e=>setMotifRefusVal(e.target.value)} placeholder="Ex: créneau finalement indisponible..."
                             style={{ ...inp, height:60, resize:"vertical", fontSize:12, marginBottom:8 }}/>
                           <div style={{ display:"flex", gap:8 }}>
-                            <button style={{ flex:1, padding:"9px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
+                            <button style={{ flex:1, padding:"9px", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
                               onClick={() => { refuserReservation(r.ref, motifRefusVal); setRefusEnCoursRef(null); setMotifRefusVal(""); }}>
                               Confirmer le refus
                             </button>
@@ -5788,11 +5906,11 @@ export default function App() {
                         </div>
                       ) : (
                         <div style={{ display:"flex", gap:8, marginTop:10 }}>
-                          <button style={{ flex:1, padding:"10px", borderRadius:9, background:"#39b8f5", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
+                          <button style={{ flex:1, padding:"10px", borderRadius:3, background:"#2f7fb8", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
                             onClick={() => accepterReservation(r.ref)}>
                             ✓ Accepter
                           </button>
-                          <button style={{ flex:1, padding:"10px", borderRadius:9, background:"#fff", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:700, fontSize:13, cursor:"pointer" }}
+                          <button style={{ flex:1, padding:"10px", borderRadius:3, background:"#fff", color:"#b5382c", border:"1px solid #b5382c", fontWeight:700, fontSize:13, cursor:"pointer" }}
                             onClick={() => setRefusEnCoursRef(r.ref)}>
                             ✗ Refuser
                           </button>
@@ -5804,22 +5922,22 @@ export default function App() {
                     {statut === "acceptee" && !sessionPassee && (() => {
                       const pen = calculerPenalite(r);
                       return annulEnCoursRef === r.ref ? (
-                        <div style={{ marginTop:10, background:"#fff", borderRadius:10, padding:"12px", border:"1.5px solid #FF6B6B" }}>
-                          <div style={{ fontWeight:700, color:"#c0302a", fontSize:13, marginBottom:6 }}>Annulation propriétaire</div>
+                        <div style={{ marginTop:10, background:"#fff", borderRadius:3, padding:"12px", border:"1px solid #b5382c" }}>
+                          <div style={{ fontWeight:700, color:"#a8322a", fontSize:13, marginBottom:6 }}>Annulation propriétaire</div>
                           {/* Règles de pénalité si le locataire a demandé l'annulation */}
-                          <div style={{ background:"#fff8f8", borderRadius:8, padding:"8px 10px", marginBottom:10, fontSize:12, color:"#c0302a", lineHeight:1.6 }}>
+                          <div style={{ background:"#faeeec", borderRadius:3, padding:"8px 10px", marginBottom:10, fontSize:12, color:"#a8322a", lineHeight:1.6 }}>
                             <strong>Si annulation à votre initiative :</strong> remboursement intégral au locataire (aucune pénalité).<br/>
                             <strong>Si annulation demandée par le locataire :</strong> {pen.impossible ? "Session déjà commencée." : pen.label}.
                             {!pen.impossible && pen.taux > 0 && <> Retenu : <strong>{formatEur(pen.retenu)}</strong> · Remboursé : <strong>{formatEur(pen.rembourse)}</strong></>}
                           </div>
                           <label style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8, cursor:"pointer" }}>
-                            <input type="checkbox" checked={annulationParLocataireVal} onChange={e=>setAnnulationParLocataireVal(e.target.checked)} style={{ accentColor:"#07a0f2" }}/>
-                            <span style={{ fontSize:12, color:"#2C3E50" }}>Le locataire m'a demandé d'annuler (pénalités ci-dessus s'appliquent)</span>
+                            <input type="checkbox" checked={annulationParLocataireVal} onChange={e=>setAnnulationParLocataireVal(e.target.checked)} style={{ accentColor:"#2270ab" }}/>
+                            <span style={{ fontSize:12, color:"#0d1a24" }}>Le locataire m'a demandé d'annuler (pénalités ci-dessus s'appliquent)</span>
                           </label>
                           <textarea value={motifAnnulVal} onChange={e=>setMotifAnnulVal(e.target.value)} placeholder="Ex: force majeure, indisponibilité imprévue..."
                             style={{ ...inp, height:60, resize:"vertical", fontSize:12, marginBottom:8 }}/>
                           <div style={{ display:"flex", gap:8 }}>
-                            <button style={{ flex:1, padding:"9px", borderRadius:8, background:"#FF6B6B", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
+                            <button style={{ flex:1, padding:"9px", borderRadius:3, background:"#b5382c", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}
                               onClick={async () => {
                                 const montantRemb = annulationParLocataireVal && !pen.impossible ? pen.rembourse : montantEncaisse(r);
                                 const montantRet = annulationParLocataireVal && !pen.impossible ? pen.retenu : 0;
@@ -5856,7 +5974,7 @@ export default function App() {
                           </div>
                         </div>
                       ) : (
-                        <button style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:8, background:"#fff", color:"#FF6B6B", border:"1.5px solid #FF6B6B", fontWeight:700, fontSize:13, cursor:"pointer" }}
+                        <button style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:3, background:"#fff", color:"#b5382c", border:"1px solid #b5382c", fontWeight:700, fontSize:13, cursor:"pointer" }}
                           onClick={() => setAnnulEnCoursRef(r.ref)}>
                           🚫 Annuler cette réservation
                         </button>
@@ -5866,21 +5984,21 @@ export default function App() {
                     {/* Remboursement commercial après la location */}
                     {sessionPassee && statut === "acceptee" && (
                       rembRef === r.ref ? (
-                        <div style={{ marginTop:10, background:"#f0f9ff", borderRadius:10, padding:"12px", border:"1.5px solid #39b8f5" }}>
-                          <div style={{ fontWeight:700, color:"#07a0f2", fontSize:13, marginBottom:6 }}>💸 Remboursement commercial</div>
-                          <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:10, lineHeight:1.6 }}>
+                        <div style={{ marginTop:10, background:"#f4f8fb", borderRadius:3, padding:"12px", border:"1px solid #2f7fb8" }}>
+                          <div style={{ fontWeight:700, color:"#1f5f93", fontSize:13, marginBottom:6 }}>💸 Remboursement commercial</div>
+                          <div style={{ fontSize:12, color:"#4c5b66", marginBottom:10, lineHeight:1.6 }}>
                             Total payé : <strong>{formatEur(r.totalGeneral||r.prix)}</strong><br/>
                             Frais de gestion : <strong>25%</strong> du montant remboursé<br/>
                             {rembMontant && parseFloat(rembMontant) > 0 && (
-                              <>Net versé au locataire : <strong style={{ color:"#07a0f2" }}>{formatEur(parseFloat(rembMontant)*0.75)}</strong> (frais : {formatEur(parseFloat(rembMontant)*0.25)})</>
+                              <>Net versé au locataire : <strong style={{ color:"#1f5f93" }}>{formatEur(parseFloat(rembMontant)*0.75)}</strong> (frais : {formatEur(parseFloat(rembMontant)*0.25)})</>
                             )}
                           </div>
-                          <label style={{ fontSize:12, color:"#6b7f8c", marginBottom:4, display:"block" }}>Montant à rembourser (avant frais)</label>
+                          <label style={{ fontSize:12, color:"#4c5b66", marginBottom:4, display:"block" }}>Montant à rembourser (avant frais)</label>
                           <input type="number" min="0" max={r.totalGeneral||r.prix} value={rembMontant} onChange={e=>setRembMontant(e.target.value)}
                             style={{ ...inp, marginBottom:10 }} placeholder="Ex: 20"/>
                           <div style={{ display:"flex", gap:8 }}>
                             <button onClick={()=>appliquerRemboursement(r.ref)}
-                              style={{ flex:1, padding:"9px", borderRadius:8, background:"#07a0f2", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                              style={{ flex:1, padding:"9px", borderRadius:3, background:"#2270ab", color:"#fff", border:"none", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                               ✓ Valider le remboursement
                             </button>
                             <button onClick={()=>{ setRembRef(null); setRembMontant(""); }}
@@ -5889,27 +6007,27 @@ export default function App() {
                         </div>
                       ) : !r.remboursementCommercial ? (
                         <button onClick={()=>{ setRembRef(r.ref); setRembMontant(""); }}
-                          style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:8, background:"none", border:"1.5px solid #39b8f5", color:"#07a0f2", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+                          style={{ marginTop:10, width:"100%", padding:"9px", borderRadius:3, background:"none", border:"1px solid #2f7fb8", color:"#1f5f93", fontSize:12, fontWeight:600, cursor:"pointer" }}>
                           💸 Effectuer un remboursement commercial
                         </button>
                       ) : (
-                        <div style={{ marginTop:10, background:"#e8f6fe", borderRadius:8, padding:"8px 12px", fontSize:12, color:"#07a0f2" }}>
+                        <div style={{ marginTop:10, background:"#e9f1f7", borderRadius:3, padding:"8px 12px", fontSize:12, color:"#1f5f93" }}>
                           ✅ Remboursement de {formatEur(r.remboursementCommercial.montantDemande)} effectué
                           (net versé : {formatEur(r.remboursementCommercial.netRembourse)} · frais : {formatEur(r.remboursementCommercial.fraisGestion)})
                         </div>
                       )
                     )}
                     {noteP ? (
-                      <div style={{ marginTop: 8, background: "#e8f6fe", borderRadius: 8, padding: "7px 10px" }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "#07a0f2" }}>Votre note : {"⭐".repeat(noteP.note)}{noteP.note >= 4 ? <span style={{ color: "#39b8f5", marginLeft: 6 }}>✓ Code accordé</span> : <span style={{ color: "#FF6B6B", marginLeft: 6 }}>✗ Code refusé</span>}</div>
-                        {noteP.commentaire && <div style={{ fontSize: 11, color: "#6b7f8c" }}>"{noteP.commentaire}"</div>}
+                      <div style={{ marginTop: 8, background: "#e9f1f7", borderRadius: 3, padding: "7px 10px" }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "#1f5f93" }}>Votre note : {"⭐".repeat(noteP.note)}{noteP.note >= 4 ? <span style={{ color: "#2f7fb8", marginLeft: 6 }}>✓ Code accordé</span> : <span style={{ color: "#b5382c", marginLeft: 6 }}>✗ Code refusé</span>}</div>
+                        {noteP.commentaire && <div style={{ fontSize: 11, color: "#4c5b66" }}>"{noteP.commentaire}"</div>}
                       </div>
                     ) : sessionPassee && statut === "acceptee" && (
                       noteEnCoursRef === r.ref ? (
-                        <div style={{ marginTop: 10, background: "#f0f9ff", borderRadius: 10, padding: "12px", border: "1px solid #b8e0f8" }}>
-                          <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 13, marginBottom: 8 }}>⭐ Notez ce locataire</div>
+                        <div style={{ marginTop: 10, background: "#f4f8fb", borderRadius: 3, padding: "12px", border: "1px solid #d5dde3" }}>
+                          <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 13, marginBottom: 8 }}>⭐ Notez ce locataire</div>
                           <Stars value={noteProprioVal} onChange={setNoteProprioVal} />
-                          {noteProprioVal > 0 && <div style={{ marginTop: 6, padding: "5px 10px", borderRadius: 7, fontSize: 12, fontWeight: 600, background: noteProprioVal >= 4 ? "#e8f6fe" : "#fff0f0", color: noteProprioVal >= 4 ? "#07a0f2" : "#FF6B6B", border: `1px solid ${noteProprioVal >= 4 ? "#39b8f5" : "#FF6B6B"}`, marginBottom: 8, textAlign: "center" }}>{noteProprioVal >= 4 ? `✓ Code promo accordé (${noteProprioVal === 5 ? "-10%" : "-5%"})` : "✗ Pas de code promo"}</div>}
+                          {noteProprioVal > 0 && <div style={{ marginTop: 6, padding: "5px 10px", borderRadius: 3, fontSize: 12, fontWeight: 600, background: noteProprioVal >= 4 ? "#e9f1f7" : "#faeeec", color: noteProprioVal >= 4 ? "#1f5f93" : "#b5382c", border: `1px solid ${noteProprioVal >= 4 ? "#2f7fb8" : "#b5382c"}`, marginBottom: 8, textAlign: "center" }}>{noteProprioVal >= 4 ? `✓ Code promo accordé (${noteProprioVal === 5 ? "-10%" : "-5%"})` : "✗ Pas de code promo"}</div>}
                           <textarea value={commentaireProprioVal} onChange={e => setCommentaireProprioVal(e.target.value)} placeholder="Commentaire..." style={{ ...inp, height: 60, resize: "vertical", fontSize: 12, marginBottom: 8 }} />
                           <div style={{ display: "flex", gap: 8 }}>
                             <button style={{ ...btnP, marginTop: 0, fontSize: 13, padding: "9px" }} onClick={() => soumettreNoteLocataire(r.ref)}>Valider</button>
@@ -5917,17 +6035,17 @@ export default function App() {
                           </div>
                         </div>
                       ) : (
-                        <button style={{ marginTop: 10, width: "100%", padding: "8px", borderRadius: 8, background: "#07a0f2", color: "#fff", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer" }} onClick={() => { setNoteEnCoursRef(r.ref); setNoteProprioVal(0); setCommentaireProprioVal(""); }}>⭐ Noter ce locataire</button>
+                        <button style={{ marginTop: 10, width: "100%", padding: "8px", borderRadius: 3, background: "#2270ab", color: "#fff", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer" }} onClick={() => { setNoteEnCoursRef(r.ref); setNoteProprioVal(0); setCommentaireProprioVal(""); }}>⭐ Noter ce locataire</button>
                       )
                     )}
                     {/* Facture côté proprio — même contenu que le locataire */}
                     {estPayee(r) && (
                       <button onClick={() => imprimerFactureA4(r, extras)}
-                        style={{ marginTop: 8, width: "100%", padding: "7px", borderRadius: 8, background: "#f0f9ff", color: "#07a0f2", border: "1.5px solid #07a0f2", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                        style={{ marginTop: 8, width: "100%", padding: "7px", borderRadius: 3, background: "#f4f8fb", color: "#1f5f93", border: "1px solid #1f5f93", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                         🧾 Voir / Imprimer la facture
                       </button>
                     )}
-                    <div style={{ fontSize: 11, color: "#aaa", marginTop: 5 }}>🔒 Tampon : {padH(parseFloat(r.heureDebut) - TAMPON)} – {padH(parseFloat(r.heureFin) + TAMPON)}</div>
+                    <div style={{ fontSize: 11, color: "#6b7780", marginTop: 5 }}>🔒 Tampon : {padH(parseFloat(r.heureDebut) - TAMPON)} – {padH(parseFloat(r.heureFin) + TAMPON)}</div>
                   </div>
                 );
                   })}
@@ -5941,7 +6059,7 @@ export default function App() {
 
 
                     <button style={btnS} onClick={() => setMode("accueil")}>← Accueil</button>
-          <button style={{ background:"transparent", color:"#FF6B6B", border:"2px solid #FF6B6B", borderRadius:10, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%", marginTop:8 }}
+          <button style={{ background:"transparent", color:"#b5382c", border:"1px solid #b5382c", borderRadius:3, padding:"11px 24px", fontSize:14, fontWeight:600, cursor:"pointer", width:"100%", marginTop:8 }}
             onClick={() => { if (adminConnecte) deconnecterAdmin(); if (proprioConnecte) deconnecterProprio(); }}>🔓 Se déconnecter</button>
           <PiedDePageLegal origine="proprio" />
         </div>
@@ -5951,24 +6069,24 @@ export default function App() {
 
   // ── ÉTAPE 1 : Calendrier + horaires ──────────────────────────────────────
   if (mode === "locataire" && step === 1) return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={true} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         {/* Infos locataire */}
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 14, fontWeight: 700 }}>Votre réservation</div>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 14, fontWeight: 400 }}>Votre réservation</div>
           {!compteConnecte && (
-            <div style={{ background: "#e8f4f7", borderRadius: 10, padding: "10px 12px", marginBottom: 12, fontSize: 13, color: "#07a0f2" }}>
-              💡 Déjà un compte ? <a href="#" onClick={e => { e.preventDefault(); setAuthMode("login"); setMode("auth"); }} style={{ color: "#07a0f2", fontWeight: 700 }}>Connectez-vous</a> pour retrouver vos réservations facilement.
+            <div style={{ background: "#eef3f7", borderRadius: 3, padding: "10px 12px", marginBottom: 12, fontSize: 15, color: "#1f5f93" }}>
+              Déjà un compte ? <a href="#" onClick={e => { e.preventDefault(); setAuthMode("login"); setMode("auth"); }} style={{ color: "#1f5f93", fontWeight: 700 }}>Connectez-vous</a> pour retrouver vos réservations facilement.
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-            <div><label style={lbl}>Prénom *</label><input style={{ ...inp, border: erreurs.prenom ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} value={form.prenom} onChange={e => setF("prenom", e.target.value)} />{erreurs.prenom && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.prenom}</div>}</div>
-            <div><label style={lbl}>Nom *</label><input style={{ ...inp, border: erreurs.nom ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} value={form.nom} onChange={e => setF("nom", e.target.value)} />{erreurs.nom && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.nom}</div>}</div>
+            <div><label style={lbl}>Prénom *</label><input style={{ ...inp, border: erreurs.prenom ? "1px solid #b5382c" : "1px solid #d5dde3" }} value={form.prenom} onChange={e => setF("prenom", e.target.value)} />{erreurs.prenom && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.prenom}</div>}</div>
+            <div><label style={lbl}>Nom *</label><input style={{ ...inp, border: erreurs.nom ? "1px solid #b5382c" : "1px solid #d5dde3" }} value={form.nom} onChange={e => setF("nom", e.target.value)} />{erreurs.nom && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.nom}</div>}</div>
           </div>
           <div style={{ marginBottom: 10 }}>
             <label style={lbl}>Email *</label>
-            <input style={{ ...inp, border: erreurs.email ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} type="email" value={form.email}
+            <input style={{ ...inp, border: erreurs.email ? "1px solid #b5382c" : "1px solid #d5dde3" }} type="email" value={form.email}
               onChange={e => {
                 setF("email", e.target.value);
                 emailVerifie.current = "";
@@ -5985,69 +6103,69 @@ export default function App() {
                 const existe = await compteExiste(val);
                 if (emailVerifie.current === val && existe) { setEmailExistant(true); setLoginInlineMode(true); }
               }} />
-            {erreurs.email && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.email}</div>}
+            {erreurs.email && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.email}</div>}
           </div>
           <div style={{ marginBottom: 10 }}>
             <label style={lbl}>Téléphone *</label>
             <input style={inp} type="tel" value={form.telephone} onChange={e => setF("telephone", e.target.value)} />
-            {erreurs.telephone && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.telephone}</div>}
+            {erreurs.telephone && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.telephone}</div>}
           </div>
 
           {/* Bloc compte : connexion ou création selon si l'email existe déjà */}
           {!compteConnecte && form.email.includes("@") && (
             emailExistant ? (
               /* Email déjà connu → proposer la connexion */
-              <div style={{ background: "#fff8e1", border: "2px solid #f0c040", borderRadius: 12, padding: "14px 16px", marginBottom: 10 }}>
-                <div style={{ fontWeight: 700, color: "#a06000", fontSize: 14, marginBottom: 6 }}>👤 Compte existant détecté</div>
-                <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 10 }}>
+              <div style={{ background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "14px 16px", marginBottom: 10 }}>
+                <div style={{ fontWeight: 700, color: "#77500f", fontSize: 16, marginBottom: 6 }}>Compte existant détecté</div>
+                <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 10 }}>
                   Un compte existe déjà pour <strong>{form.email}</strong>. Entrez votre mot de passe pour continuer.
                 </div>
                 <label style={lbl}>Mot de passe</label>
                 <input type="password" value={loginInlineMdp} onChange={e => { setLoginInlineMdp(e.target.value); setLoginInlineErreur(""); }}
-                  style={{ ...inp, border: erreurs.mdp ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8", marginBottom: 6 }}
+                  style={{ ...inp, border: erreurs.mdp ? "1px solid #b5382c" : "1px solid #d5dde3", marginBottom: 6 }}
                   placeholder="Votre mot de passe" />
-                {erreurs.mdp && <div style={{ color: "#FF6B6B", fontSize: 12 }}>❌ {erreurs.mdp}</div>}
+                {erreurs.mdp && <div style={{ color: "#b5382c", fontSize: 14 }}>{erreurs.mdp}</div>}
                 <button onClick={e => { e.preventDefault(); setResetEmail(form.email); ouvrirReset("locataire"); }}
-                  style={{ background: "none", border: "none", color: "#6b7f8c", fontSize: 12, cursor: "pointer", textDecoration: "underline", padding: 0, marginTop: 4 }}>
+                  style={{ background: "none", border: "none", color: "#4c5b66", fontSize: 14, cursor: "pointer", textDecoration: "underline", padding: 0, marginTop: 4 }}>
                   Mot de passe oublié ?
                 </button>
               </div>
             ) : (
               /* Nouvel email → créer le compte */
-              <div style={{ background: "#f0f9ff", border: "2px solid #39b8f5", borderRadius: 12, padding: "14px 16px", marginBottom: 10 }}>
-                <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14, marginBottom: 4 }}>🆕 Création de votre compte</div>
-                <div style={{ fontSize: 12, color: "#6b7f8c", marginBottom: 12 }}>
+              <div style={{ background: "#f4f8fb", border: "1px solid #2f7fb8", borderRadius: 3, padding: "14px 16px", marginBottom: 10 }}>
+                <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 16, marginBottom: 4 }}>Création de votre compte</div>
+                <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 12 }}>
                   Un compte sera créé automatiquement pour retrouver vos réservations.
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
                   <div>
                     <label style={lbl}>Adresse *</label>
-                    <input style={{ ...inp, border: erreurs.adresse ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} value={form.adresse || ""} onChange={e => setF("adresse", e.target.value)} placeholder="Rue, numéro" />
-                    {erreurs.adresse && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.adresse}</div>}
+                    <input style={{ ...inp, border: erreurs.adresse ? "1px solid #b5382c" : "1px solid #d5dde3" }} value={form.adresse || ""} onChange={e => setF("adresse", e.target.value)} placeholder="Rue, numéro" />
+                    {erreurs.adresse && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.adresse}</div>}
                   </div>
                   <div>
                     <label style={lbl}>Code postal *</label>
-                    <input style={{ ...inp, border: erreurs.codePostal ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} maxLength={5} value={form.codePostal || ""} onChange={e => setF("codePostal", e.target.value)} />
-                    {erreurs.codePostal && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.codePostal}</div>}
+                    <input style={{ ...inp, border: erreurs.codePostal ? "1px solid #b5382c" : "1px solid #d5dde3" }} maxLength={5} value={form.codePostal || ""} onChange={e => setF("codePostal", e.target.value)} />
+                    {erreurs.codePostal && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.codePostal}</div>}
                   </div>
                 </div>
                 <div style={{ marginBottom: 10 }}>
                   <label style={lbl}>Ville *</label>
-                  <input style={{ ...inp, border: erreurs.ville ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} value={form.ville || ""} onChange={e => setF("ville", e.target.value)} />
-                  {erreurs.ville && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.ville}</div>}
+                  <input style={{ ...inp, border: erreurs.ville ? "1px solid #b5382c" : "1px solid #d5dde3" }} value={form.ville || ""} onChange={e => setF("ville", e.target.value)} />
+                  {erreurs.ville && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.ville}</div>}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   <div>
-                    <label style={lbl}>Mot de passe * <span style={{ fontWeight: 400, color: "#aaa" }}>(8 car. min.)</span></label>
+                    <label style={{ ...lbl, whiteSpace: "nowrap" }}>Mot de passe *</label>
                     <input type="password" value={formMdp.motdepasse} onChange={e => setFormMdp(p => ({ ...p, motdepasse: e.target.value }))}
-                      style={{ ...inp, border: erreurs.mdp ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} placeholder="••••••••" />
-                    {erreurs.mdp && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.mdp}</div>}
+                      style={{ ...inp, border: erreurs.mdp ? "1px solid #b5382c" : "1px solid #d5dde3" }} placeholder="8 caractères min." />
+                    {erreurs.mdp && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.mdp}</div>}
                   </div>
                   <div>
                     <label style={lbl}>Confirmer *</label>
                     <input type="password" value={formMdp.motdepasse2} onChange={e => setFormMdp(p => ({ ...p, motdepasse2: e.target.value }))}
-                      style={{ ...inp, border: erreurs.mdp2 ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} placeholder="••••••••" />
-                    {erreurs.mdp2 && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.mdp2}</div>}
+                      style={{ ...inp, border: erreurs.mdp2 ? "1px solid #b5382c" : "1px solid #d5dde3" }} placeholder="••••••••" />
+                    {erreurs.mdp2 && <div style={{ color: "#b5382c", fontSize: 13 }}>{erreurs.mdp2}</div>}
                   </div>
                 </div>
               </div>
@@ -6055,53 +6173,53 @@ export default function App() {
           )}
 
           {compteConnecte && (
-            <div style={{ background: "#e8f6fe", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, color: "#07a0f2", display: "flex", alignItems: "center", gap: 8 }}>
-              ✅ Connecté en tant que <strong>{comptes[compteConnecte]?.prenom} {comptes[compteConnecte]?.nom}</strong>
+            <div style={{ background: "#e9f1f7", borderRadius: 3, padding: "10px 12px", marginBottom: 10, fontSize: 15, color: "#1f5f93", display: "flex", alignItems: "center", gap: 8 }}>
+              Connecté en tant que <strong>{comptes[compteConnecte]?.prenom} {comptes[compteConnecte]?.nom}</strong>
             </div>
           )}
         </div>
 
         {/* Calendrier */}
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 14, fontWeight: 700 }}>📅 Choisissez votre date</div>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 14, fontWeight: 400 }}>Choisissez votre date</div>
           <CalendrierDisponibilites
             disponibilites={disponibilites} reservations={reservations}
             selectedDate={form.date}
             onSelectDate={d => { setF("date", d); setF("creneaux", []); }}
           />
-          {erreurs.date && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 6 }}>{erreurs.date}</div>}
+          {erreurs.date && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 6 }}>{erreurs.date}</div>}
         </div>
 
         {/* Grille horaire */}
         {form.date && (
           <div style={card}>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 14, fontWeight: 700 }}>⏰ Choisissez vos horaires</div>
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 14, fontWeight: 400 }}>Choisissez vos horaires</div>
             <SelecteurHoraire
               disponibilites={disponibilites} reservations={reservations} date={form.date}
               creneaux={form.creneaux}
               onToggle={c => setF("creneaux", c)}
             />
-            {erreurs.creneaux && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 6, padding:"6px 10px", background:"#fff0f0", borderRadius:8 }}>{erreurs.creneaux}</div>}
+            {erreurs.creneaux && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 6, padding:"6px 10px", background:"#faeeec", borderRadius:3 }}>{erreurs.creneaux}</div>}
           </div>
         )}
 
         {/* Participants */}
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", marginBottom: 12, fontWeight: 700 }}>Participants</div>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", marginBottom: 12, fontWeight: 400 }}>Participants</div>
           {[{ key: "adultes", label: "Adultes", sousLabel: "12 ans et plus", tarif: `${TARIF_BASE} €/pers/h`, badge: null, min: 1 }, { key: "enfants12", label: "Enfants", sousLabel: "de 3 à 11 ans", tarif: `${TARIF_BASE * .5} €/pers/h`, badge: "-50%", min: 0 }, { key: "moins3", label: "Bébés", sousLabel: "moins de 3 ans", tarif: null, badge: "Gratuit", min: 0 }].map(({ key, label, sousLabel, tarif, badge, min }) => (
             <div key={key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <span style={{ fontWeight: 700, fontSize: 14, color: "#2C3E50" }}>{label}</span>
+                  <span style={{ fontWeight: 700, fontSize: 16, color: "#0d1a24" }}>{label}</span>
                   {/* Badge vert façon Swimmy pour les tarifs réduits/gratuits */}
-                  {badge && <span style={{ background: "#2ecc71", color: "#fff", fontSize: 11, fontWeight: 800, borderRadius: 20, padding: "2px 9px" }}>{badge}</span>}
+                  {badge && <span style={{ background: "#2f7d56", color: "#fff", fontSize: 13, fontWeight: 800, borderRadius: 3, padding: "2px 9px" }}>{badge}</span>}
                 </div>
-                <div style={{ fontSize: 12, color: "#6b7f8c" }}>{sousLabel}{tarif ? ` · ${tarif}` : ""}</div>
+                <div style={{ fontSize: 14, color: "#4c5b66" }}>{sousLabel}{tarif ? ` · ${tarif}` : ""}</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <button onClick={() => setF(key, Math.max(min, form[key] - 1))} style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid #d5e5f0", background: "#fff", color: "#07a0f2", fontSize: 17, fontWeight: 700, cursor: "pointer" }}>−</button>
-                <span style={{ fontWeight: 800, fontSize: 17, minWidth: 18, textAlign: "center" }}>{form[key]}</span>
-                <button onClick={() => setF(key, form[key] + 1)} style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid #07a0f2", background: "#fff", color: "#07a0f2", fontSize: 17, fontWeight: 700, cursor: "pointer" }}>+</button>
+                <button onClick={() => setF(key, Math.max(min, form[key] - 1))} style={{ width: 32, height: 32, borderRadius: "50%", border: "1px solid #9fb0bd", background: "#fff", color: "#1f5f93", fontSize: 21, fontWeight: 700, cursor: "pointer" }}>−</button>
+                <span style={{ fontWeight: 800, fontSize: 21, minWidth: 18, textAlign: "center" }}>{form[key]}</span>
+                <button onClick={() => setF(key, form[key] + 1)} style={{ width: 32, height: 32, borderRadius: "50%", border: "1px solid #1f5f93", background: "#fff", color: "#1f5f93", fontSize: 21, fontWeight: 700, cursor: "pointer" }}>+</button>
               </div>
             </div>
           ))}
@@ -6109,49 +6227,49 @@ export default function App() {
 
         {/* Formules de groupe spéciales */}
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", marginBottom: 4, fontWeight: 700 }}>👨‍👩‍👧‍👦 Formule groupe (optionnel)</div>
-          <div style={{ fontSize: 12, color: "#6b7f8c", marginBottom: 12, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", marginBottom: 4, fontWeight: 400 }}>Formule groupe (optionnel)</div>
+          <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 12, lineHeight: 1.5 }}>
             Tarif forfaitaire pour une session de 3h. Non cumulable avec les remises fidélité, mais l'extra "Zéro vis-à-vis" reste offert.
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div onClick={() => setF("formuleGroupe", form.formuleGroupe === "groupe10" ? null : "groupe10")}
-              style={{ padding: "12px 14px", borderRadius: 12, cursor: "pointer", border: form.formuleGroupe === "groupe10" ? "2px solid #07a0f2" : "2px solid #e0e0e0", background: form.formuleGroupe === "groupe10" ? "#f0f9ff" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: form.formuleGroupe === "groupe10" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: form.formuleGroupe === "groupe10" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 13, color: "#2C3E50" }}>Groupe 10 personnes max</div>
-                <div style={{ fontSize: 11, color: "#6b7f8c" }}>3h · soit 5€/pers/h</div>
+                <div style={{ fontWeight: 700, fontSize: 15, color: "#0d1a24" }}>Groupe 10 personnes max</div>
+                <div style={{ fontSize: 13, color: "#4c5b66" }}>3h · soit 5€/pers/h</div>
               </div>
-              <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, fontWeight: 700, color: "#07a0f2" }}>150 €</div>
+              <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, fontWeight: 400, color: "#0d1a24" }}>150 €</div>
             </div>
             <div onClick={() => setF("formuleGroupe", form.formuleGroupe === "groupe5" ? null : "groupe5")}
-              style={{ padding: "12px 14px", borderRadius: 12, cursor: "pointer", border: form.formuleGroupe === "groupe5" ? "2px solid #07a0f2" : "2px solid #e0e0e0", background: form.formuleGroupe === "groupe5" ? "#f0f9ff" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              style={{ padding: "12px 14px", borderRadius: 3, cursor: "pointer", border: form.formuleGroupe === "groupe5" ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: form.formuleGroupe === "groupe5" ? "#f4f8fb" : "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 13, color: "#2C3E50" }}>Groupe 5 adultes max</div>
-                <div style={{ fontSize: 11, color: "#6b7f8c" }}>3h · soit 5€/pers/h</div>
+                <div style={{ fontWeight: 700, fontSize: 15, color: "#0d1a24" }}>Groupe 5 adultes max</div>
+                <div style={{ fontSize: 13, color: "#4c5b66" }}>3h · soit 5€/pers/h</div>
               </div>
-              <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, fontWeight: 700, color: "#07a0f2" }}>75 €</div>
+              <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, fontWeight: 400, color: "#0d1a24" }}>75 €</div>
             </div>
           </div>
           {form.formuleGroupe && (
-            <div style={{ marginTop: 10, background: "#fff8e1", borderRadius: 8, padding: "9px 12px", fontSize: 12, color: "#a06000", lineHeight: 1.5 }}>
-              ⏱ Cette formule nécessite une session de <strong>3h pile</strong> et {form.formuleGroupe === "groupe10" ? "10 personnes maximum (adultes + enfants)" : "5 adultes maximum, sans enfant"}.
+            <div style={{ marginTop: 10, background: "#fbf5ea", borderRadius: 3, padding: "9px 12px", fontSize: 14, color: "#77500f", lineHeight: 1.5 }}>
+              Cette formule nécessite une session de <strong>3h pile</strong> et {form.formuleGroupe === "groupe10" ? "10 personnes maximum (adultes + enfants)" : "5 adultes maximum, sans enfant"}.
             </div>
           )}
-          {erreurs.formuleGroupe && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 8, padding: "6px 10px", background: "#fff0f0", borderRadius: 8 }}>{erreurs.formuleGroupe}</div>}
+          {erreurs.formuleGroupe && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 8, padding: "6px 10px", background: "#faeeec", borderRadius: 3 }}>{erreurs.formuleGroupe}</div>}
         </div>
         {form.creneaux.length > 0 && (
-          <div style={{ background: "#07a0f2", borderRadius: 13, padding: "13px 16px", marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "#2270ab", borderRadius: 3, padding: "13px 16px", marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div style={{ color: "#b8e8f0", fontSize: 12 }}>{padH(heureDebut)} → {padH(heureFin)} ({formatDuree(nbSlots)})</div>
+              <div style={{ color: "#dceaf4", fontSize: 14 }}>{padH(heureDebut)} → {padH(heureFin)} ({formatDuree(nbSlots)})</div>
               {form.formuleGroupe ? (
-                <div style={{ color: "#e0f4f8", fontSize: 11 }}>🎉 {FORMULES_GROUPE[form.formuleGroupe].label}</div>
+                <div style={{ color: "#dceaf4", fontSize: 13 }}>{FORMULES_GROUPE[form.formuleGroupe].label}</div>
               ) : (
-                <div style={{ color: "#e0f4f8", fontSize: 11 }}>{form.adultes} adulte{form.adultes > 1 ? "s" : ""}{form.enfants12 > 0 ? ` + ${form.enfants12} enfant` : ""}</div>
+                <div style={{ color: "#dceaf4", fontSize: 13 }}>{form.adultes} adulte{form.adultes > 1 ? "s" : ""}{form.enfants12 > 0 ? ` + ${form.enfants12} enfant` : ""}</div>
               )}
-              {!form.formuleGroupe && form.creneaux.some(h => h >= 20) && <div style={{ color: "#ffe082", fontSize: 11 }}>🌙 Majoration soirée incluse (+1€/pers/h après 20h)</div>}
-              {remiseTranches > 0 && <div style={{ color: "#ffe082", fontSize: 11, fontWeight: 700 }}>🎁 Remise fidélité -{remiseTranches}% offerte !</div>}
-              {remise > 0 && <div style={{ color: "#ffe082", fontSize: 11, fontWeight: 700 }}>Code promo -{remise}% ✓</div>}
+              {!form.formuleGroupe && form.creneaux.some(h => h >= 20) && <div style={{ color: "#ffe0a3", fontSize: 13 }}>Majoration soirée incluse (+1€/pers/h après 20h)</div>}
+              {remiseTranches > 0 && <div style={{ color: "#ffe0a3", fontSize: 13, fontWeight: 700 }}>Remise fidélité -{remiseTranches}% offerte !</div>}
+              {remise > 0 && <div style={{ color: "#ffe0a3", fontSize: 13, fontWeight: 700 }}>Code promo -{remise}% ✓</div>}
             </div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 24, fontWeight: 700, color: "#fff" }}>{formatEur(prixFinal)}</div>
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, fontWeight: 400, color: "#fff" }}>{formatEur(prixFinal)}</div>
           </div>
         )}
         <button style={btnP} onClick={async () => { if (await validerEtape1()) setStep(2); }}>Continuer →</button>
@@ -6163,15 +6281,15 @@ export default function App() {
 
   // ── ÉTAPE 2 : Règlement ───────────────────────────────────────────────────
   if (mode === "locataire" && step === 2) return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={true} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 12, fontWeight: 700 }}>Règlement intérieur</div>
-          <div style={{ background: "#f0f9ff", borderRadius: 10, padding: "12px 14px", fontSize: 13, color: "#2C3E50", lineHeight: 1.7, maxHeight: 280, overflowY: "auto", border: "1px solid #b8e0f8", whiteSpace: "pre-line" }}>{REGLEMENT}</div>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 12, fontWeight: 400 }}>Règlement intérieur</div>
+          <div style={{ background: "#f4f8fb", borderRadius: 3, padding: "12px 14px", fontSize: 15, color: "#0d1a24", lineHeight: 1.7, maxHeight: 280, overflowY: "auto", border: "1px solid #d5dde3", whiteSpace: "pre-line" }}>{REGLEMENT}</div>
           <label style={{ display: "flex", alignItems: "flex-start", gap: 12, marginTop: 16, cursor: "pointer" }}>
-            <input type="checkbox" checked={form.reglementAccepte} onChange={e => setF("reglementAccepte", e.target.checked)} style={{ marginTop: 2, width: 18, height: 18, accentColor: "#07a0f2" }} />
-            <span style={{ fontSize: 14, color: "#2C3E50", lineHeight: 1.5 }}>J'ai lu et j'accepte le règlement intérieur.</span>
+            <input type="checkbox" checked={form.reglementAccepte} onChange={e => setF("reglementAccepte", e.target.checked)} style={{ marginTop: 2, width: 18, height: 18, accentColor: "#2270ab" }} />
+            <span style={{ fontSize: 16, color: "#0d1a24", lineHeight: 1.5 }}>J'ai lu et j'accepte le règlement intérieur.</span>
           </label>
         </div>
         <button style={{ ...btnP, opacity: form.reglementAccepte ? 1 : .5 }} onClick={() => form.reglementAccepte && setStep(3)}>Accepter et continuer →</button>
@@ -6183,12 +6301,12 @@ export default function App() {
 
   // ── ÉTAPE 3 : Extras ─────────────────────────────────────────────────────────
   if (mode === "locataire" && step === 3) return (
-    <div style={{ fontFamily:"Inter,sans-serif", background:"#f8f9fa", minHeight:"100vh" }}>
+    <div style={{ fontFamily:"Figtree,sans-serif", background:"#faf7f1", minHeight:"100vh" }}>
       <Header showSteps={true}/>
-      <div style={{ padding:"16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={card}>
-          <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:19, color:"#07a0f2", marginBottom:6, fontWeight:700 }}>🎁 Options & extras</div>
-          <div style={{ fontSize:13, color:"#6b7f8c", marginBottom:16, lineHeight:1.5 }}>
+          <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:24, color:"#0d1a24", marginBottom:6, fontWeight:400 }}>Options & extras</div>
+          <div style={{ fontSize:15, color:"#4c5b66", marginBottom:16, lineHeight:1.5 }}>
             Personnalisez votre session. Les tarifs sont calculés selon la quantité choisie.
           </div>
 
@@ -6200,53 +6318,53 @@ export default function App() {
               : e.tarif * (qte > 0 ? 1 : 0));
             const sel = qte > 0;
             return (
-              <div key={e.id} style={{ borderRadius:13, marginBottom:12, border: offert ? "2px solid #39b8f5" : sel ? "2px solid #07a0f2" : "2px solid #e0e0e0", background: offert ? "#f0fffb" : sel ? "#f0f9ff" : "#fff", overflow:"hidden" }}>
+              <div key={e.id} style={{ borderRadius:3, marginBottom:12, border: offert ? "1px solid #2f7fb8" : sel ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: offert ? "#f4f8fb" : sel ? "#f4f8fb" : "#fff", overflow:"hidden" }}>
                 {/* En-tête */}
                 <div style={{ display:"flex", alignItems:"flex-start", gap:12, padding:"14px 14px 10px" }}>
-                  {e.image ? <img src={e.image} alt="" style={{ width:38, height:38, borderRadius:8, objectFit:"cover", flexShrink:0 }} /> : <div style={{ fontSize:28, flexShrink:0 }}>{e.emoji}</div>}
+                  {e.image ? <img src={e.image} alt="" style={{ width:38, height:38, borderRadius:3, objectFit:"cover", flexShrink:0 }} /> : null}
                   <div style={{ flex:1 }}>
-                    <div style={{ fontWeight:700, fontSize:14, color:"#2C3E50", display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
+                    <div style={{ fontWeight:700, fontSize:16, color:"#0d1a24", display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
                       {e.nom}
-                      {offert && <span style={{ background:"#39b8f5", color:"#fff", fontSize:10, fontWeight:700, borderRadius:20, padding:"2px 8px" }}>🎁 OFFERT</span>}
+                      {offert && <span style={{ background:"#2f7fb8", color:"#fff", fontSize:10, fontWeight:700, borderRadius:3, padding:"2px 8px" }}>OFFERT</span>}
                     </div>
-                    <div style={{ fontSize:12, color:"#6b7f8c", marginTop:2, lineHeight:1.4 }}>{e.description}</div>
-                    <div style={{ fontSize:12, color:"#39b8f5", fontWeight:600, marginTop:4 }}>
+                    <div style={{ fontSize:14, color:"#4c5b66", marginTop:2, lineHeight:1.4 }}>{e.description}</div>
+                    <div style={{ fontSize:14, color:"#2f7fb8", fontWeight:600, marginTop:4 }}>
                       {offert
-                        ? <><span style={{ textDecoration:"line-through", color:"#bbb" }}>{e.tarif} €</span> Offert dès 30 € de réservation !</>
+                        ? <><span style={{ textDecoration:"line-through", color:"#7f8b94" }}>{e.tarif} €</span> Offert dès 30 € de réservation !</>
                         : (e.type === "personne" ? `${e.tarif} € / personne` : `${e.tarif} € forfait`)}
                     </div>
                   </div>
                 </div>
                 {/* Compteur */}
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 14px", borderTop:"1px solid #e8f4f7", background: sel ? "#e8f6fe" : "#f9f9f9" }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 14px", borderTop:"1px solid #eef3f7", background: sel ? "#e9f1f7" : "#f9f9f9" }}>
                   {e.type === "personne" ? (
                     /* Compteur quantité */
                     <div style={{ display:"flex", alignItems:"center", gap:14 }}>
                       <button onClick={() => setExtrasChoisis(prev => ({ ...prev, [e.id]: Math.max(0, (prev[e.id]||0) - 1) }))}
-                        style={{ width:32, height:32, borderRadius:"50%", border:"2px solid #07a0f2", background:"#fff", color:"#07a0f2", fontSize:18, fontWeight:700, cursor:"pointer" }}>−</button>
-                      <span style={{ fontWeight:700, fontSize:18, minWidth:24, textAlign:"center", color:"#2C3E50" }}>{qte}</span>
+                        style={{ width:32, height:32, borderRadius:"50%", border:"1px solid #1f5f93", background:"#fff", color:"#1f5f93", fontSize:22, fontWeight:700, cursor:"pointer" }}>−</button>
+                      <span style={{ fontWeight:700, fontSize:22, minWidth:24, textAlign:"center", color:"#0d1a24" }}>{qte}</span>
                       <button onClick={() => setExtrasChoisis(prev => ({ ...prev, [e.id]: (prev[e.id]||0) + 1 }))}
-                        style={{ width:32, height:32, borderRadius:"50%", border:"none", background:"#07a0f2", color:"#fff", fontSize:18, fontWeight:700, cursor:"pointer" }}>+</button>
-                      <span style={{ fontSize:12, color:"#6b7f8c" }}>personne{qte > 1 ? "s" : ""}</span>
+                        style={{ width:32, height:32, borderRadius:"50%", border:"none", background:"#2270ab", color:"#fff", fontSize:22, fontWeight:700, cursor:"pointer" }}>+</button>
+                      <span style={{ fontSize:14, color:"#4c5b66" }}>personne{qte > 1 ? "s" : ""}</span>
                     </div>
                   ) : (
                     /* Toggle forfait */
                     <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                       <div onClick={() => setExtrasChoisis(prev => ({ ...prev, [e.id]: prev[e.id] ? 0 : 1 }))}
-                        style={{ width:46, height:26, borderRadius:13, background:sel?"#07a0f2":"#ddd", cursor:"pointer", position:"relative", transition:"background .2s" }}>
+                        style={{ width:46, height:26, borderRadius:13, background:sel?"#2270ab":"#ddd", cursor:"pointer", position:"relative", transition:"background .2s" }}>
                         <div style={{ position:"absolute", top:3, left:sel?23:3, width:20, height:20, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 3px rgba(0,0,0,.2)" }}/>
                       </div>
-                      <span style={{ fontSize:13, color:"#2C3E50", fontWeight:600 }}>{sel ? "Inclus" : "Non inclus"}</span>
+                      <span style={{ fontSize:15, color:"#0d1a24", fontWeight:600 }}>{sel ? "Inclus" : "Non inclus"}</span>
                     </div>
                   )}
                   {/* Coût calculé */}
                   <div style={{ textAlign:"right" }}>
                     {sel ? (
                       offert
-                        ? <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:16, fontWeight:700, color:"#39b8f5" }}>Gratuit 🎁</div>
-                        : <div style={{ fontFamily:"'Nunito',sans-serif", fontSize:18, fontWeight:700, color:"#07a0f2" }}>{formatEur(montant)}</div>
+                        ? <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:16, fontWeight:400, color:"#2f7fb8" }}>Gratuit </div>
+                        : <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:22, fontWeight:400, color:"#0d1a24" }}>{formatEur(montant)}</div>
                     ) : (
-                      <div style={{ fontSize:13, color:"#bbb" }}>0,00 €</div>
+                      <div style={{ fontSize:15, color:"#7f8b94" }}>0,00 €</div>
                     )}
                   </div>
                 </div>
@@ -6255,18 +6373,18 @@ export default function App() {
           })}
 
           {extras.filter(e => e.actif).length === 0 && (
-            <div style={{ color:"#6b7f8c", fontSize:13, textAlign:"center", padding:"16px 0" }}>Aucun extra disponible.</div>
+            <div style={{ color:"#4c5b66", fontSize:15, textAlign:"center", padding:"16px 0" }}>Aucun extra disponible.</div>
           )}
 
           {montantZeroVisAVisOffert > 0 && (
-            <div style={{ background:"#e8f6fe", border:"1.5px solid #39b8f5", borderRadius:10, padding:"10px 14px", marginTop:8, textAlign:"center", fontSize:13, color:"#07a0f2", fontWeight:700 }}>
-              🎁 Vous économisez {formatEur(montantZeroVisAVisOffert)} grâce à l'offre "Zéro vis-à-vis" !
+            <div style={{ background:"#e9f1f7", border:"1px solid #2f7fb8", borderRadius:3, padding:"10px 14px", marginTop:8, textAlign:"center", fontSize:15, color:"#1f5f93", fontWeight:700 }}>
+              Vous économisez {formatEur(montantZeroVisAVisOffert)} grâce à l'offre "Zéro vis-à-vis" !
             </div>
           )}
           {totalExtras > 0 && (
-            <div style={{ background:"#07a0f2", borderRadius:10, padding:"12px 16px", marginTop:8, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-              <span style={{ fontSize:14, fontWeight:700, color:"#fff" }}>Total extras</span>
-              <span style={{ fontSize:20, fontWeight:700, color:"#fff", fontFamily:"'Nunito',sans-serif" }}>{formatEur(totalExtras)}</span>
+            <div style={{ background:"#2270ab", borderRadius:3, padding:"12px 16px", marginTop:8, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              <span style={{ fontSize:16, fontWeight:700, color:"#fff" }}>Total extras</span>
+              <span style={{ fontSize:20, fontWeight:400, color:"#fff", fontFamily:"'Tenor Sans','Gill Sans',sans-serif" }}>{formatEur(totalExtras)}</span>
             </div>
           )}
         </div>
@@ -6279,90 +6397,90 @@ export default function App() {
 
   // ── ÉTAPE 4 : Paiement ────────────────────────────────────────────────────
   if (mode === "locataire" && step === 4) return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={true} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 12, fontWeight: 700 }}>Récapitulatif & Paiement</div>
-          <div style={{ background: "#f0f9ff", borderRadius: 10, padding: "12px 14px", marginBottom: 12, border: "1px solid #b8e0f8" }}>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 12, fontWeight: 400 }}>Récapitulatif & Paiement</div>
+          <div style={{ background: "#f4f8fb", borderRadius: 3, padding: "12px 14px", marginBottom: 12, border: "1px solid #d5dde3" }}>
             {[["Locataire", `${form.prenom} ${form.nom}`], ["Date", form.date], ["Créneau", `${padH(heureDebut)} → ${padH(heureFin)} (${formatDuree(nbSlots)})`], ["Participants", `${form.adultes} adulte${form.adultes > 1 ? "s" : ""}${form.enfants12 > 0 ? ` + ${form.enfants12} enfant` : ""}${form.moins3 > 0 ? ` + ${form.moins3} bébé` : ""}`]].map(([k, v]) => (
               <div key={k} style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <span style={{ color: "#6b7f8c", fontSize: 13 }}>{k}</span><span style={{ fontWeight: 600, fontSize: 13 }}>{v}</span>
+                <span style={{ color: "#4c5b66", fontSize: 15 }}>{k}</span><span style={{ fontWeight: 600, fontSize: 15 }}>{v}</span>
               </div>
             ))}
-            <div style={{ height: 1, background: "#b8e0f8", margin: "8px 0" }} />
-            {remiseTranches > 0 && <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ color: "#07a0f2", fontSize: 13, fontWeight: 700 }}>🎁 Remise fidélité -{remiseTranches}%</span><span style={{ color: "#07a0f2", fontSize: 13, fontWeight: 700 }}>offerte</span></div>}
-            {remise > 0 && <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ color: "#39b8f5", fontSize: 13, fontWeight: 600 }}>Code promo -{remise}%</span><span style={{ color: "#39b8f5", fontSize: 13, fontWeight: 600 }}>-{formatEur((prix * remise) / 100)}</span></div>}
+            <div style={{ height: 1, background: "#d5dde3", margin: "8px 0" }} />
+            {remiseTranches > 0 && <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ color: "#1f5f93", fontSize: 15, fontWeight: 700 }}>Remise fidélité -{remiseTranches}%</span><span style={{ color: "#1f5f93", fontSize: 15, fontWeight: 700 }}>offerte</span></div>}
+            {remise > 0 && <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ color: "#2f7fb8", fontSize: 15, fontWeight: 600 }}>Code promo -{remise}%</span><span style={{ color: "#2f7fb8", fontSize: 15, fontWeight: 600 }}>-{formatEur((prix * remise) / 100)}</span></div>}
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ fontWeight: 700, fontSize: 15, color: "#07a0f2" }}>Total</span>
+              <span style={{ fontWeight: 700, fontSize: 15, color: "#1f5f93" }}>Total</span>
               <div style={{ textAlign: "right" }}>
-                {remiseTotalePct > 0 && <div style={{ fontSize: 12, color: "#aaa", textDecoration: "line-through" }}>{formatEur(prix)}</div>}
-                <span style={{ fontWeight: 700, fontSize: 19, color: "#07a0f2" }}>{formatEur(prixFinal)}</span>
+                {remiseTotalePct > 0 && <div style={{ fontSize: 14, color: "#6b7780", textDecoration: "line-through" }}>{formatEur(prix)}</div>}
+                <span style={{ fontWeight: 700, fontSize: 24, color: "#1f5f93" }}>{formatEur(prixFinal)}</span>
               </div>
             </div>
           </div>
           {/* Code promo */}
-          <div style={{ background: "#f7f0e6", borderRadius: 10, padding: "12px 14px", marginBottom: 12, border: "1px solid #e0d4c0" }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 8 }}>🎁 Vous avez un code promo ?</div>
+          <div style={{ background: "#fbf5ea", borderRadius: 3, padding: "12px 14px", marginBottom: 12, border: "1px solid #ead9b6" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 8 }}>Vous avez un code promo ?</div>
             {codePromoStatut === "ok" ? (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#e8f6fe", borderRadius: 8, padding: "8px 12px", border: "1.5px solid #39b8f5" }}>
-                <div><span style={{ fontWeight: 700, color: "#07a0f2", fontFamily: "monospace", fontSize: 14 }}>{codePromoSaisi.toUpperCase()}</span><span style={{ color: "#39b8f5", fontWeight: 600, fontSize: 13, marginLeft: 8 }}>✓ -{remise}% appliqué</span></div>
-                <button onClick={annulerCode} style={{ background: "none", border: "none", color: "#FF6B6B", cursor: "pointer", fontSize: 18, fontWeight: 700 }}>×</button>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#e9f1f7", borderRadius: 3, padding: "8px 12px", border: "1px solid #2f7fb8" }}>
+                <div><span style={{ fontWeight: 700, color: "#1f5f93", fontFamily: "monospace", fontSize: 16 }}>{codePromoSaisi.toUpperCase()}</span><span style={{ color: "#2f7fb8", fontWeight: 600, fontSize: 15, marginLeft: 8 }}>✓ -{remise}% appliqué</span></div>
+                <button onClick={annulerCode} style={{ background: "none", border: "none", color: "#b5382c", cursor: "pointer", fontSize: 22, fontWeight: 700 }}>×</button>
               </div>
             ) : (
               <>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <input value={codePromoSaisi} onChange={e => { setCodePromoSaisi(e.target.value.toUpperCase()); setCodePromoStatut(null); }} placeholder="PISCINE-XXXXX" style={{ ...inp, flex: 1, fontSize: 14, fontFamily: "monospace", border: codePromoStatut && codePromoStatut !== "ok" ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} />
-                  <button onClick={verifierCode} style={{ padding: "10px 14px", borderRadius: 8, background: "#07a0f2", color: "#fff", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer", flexShrink: 0 }}>Appliquer</button>
+                  <input value={codePromoSaisi} onChange={e => { setCodePromoSaisi(e.target.value.toUpperCase()); setCodePromoStatut(null); }} placeholder="PISCINE-XXXXX" style={{ ...inp, flex: 1, fontSize: 16, fontFamily: "monospace", border: codePromoStatut && codePromoStatut !== "ok" ? "1px solid #b5382c" : "1px solid #d5dde3" }} />
+                  <button onClick={verifierCode} style={{ padding: "10px 14px", borderRadius: 3, background: "#2270ab", color: "#fff", border: "none", fontWeight: 700, fontSize: 15, cursor: "pointer", flexShrink: 0 }}>Appliquer</button>
                 </div>
-                {codePromoStatut === "invalide" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Code invalide.</div>}
-                {codePromoStatut === "utilise" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Ce code a déjà été utilisé.</div>}
-                {codePromoStatut === "expire" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Ce code est expiré.</div>}
-                {codePromoStatut === "erreur" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Vérification impossible pour le moment. Réessayez plus tard.</div>}
+                {codePromoStatut === "invalide" && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 5 }}>Code invalide.</div>}
+                {codePromoStatut === "utilise" && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 5 }}>Ce code a déjà été utilisé.</div>}
+                {codePromoStatut === "expire" && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 5 }}>Ce code est expiré.</div>}
+                {codePromoStatut === "erreur" && <div style={{ color: "#b5382c", fontSize: 14, marginTop: 5 }}>Vérification impossible pour le moment. Réessayez plus tard.</div>}
               </>
             )}
           </div>
           {/* Récap extras */}
           {Object.values(extrasChoisis).some(q => q > 0) && (
-            <div style={{ background: "#f0f9ff", borderRadius: 10, padding: "12px 14px", marginBottom: 12, border: "1px solid #b8e0f8" }}>
-              <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 13, marginBottom: 8 }}>🎁 Extras sélectionnés</div>
+            <div style={{ background: "#f4f8fb", borderRadius: 3, padding: "12px 14px", marginBottom: 12, border: "1px solid #d5dde3" }}>
+              <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 15, marginBottom: 8 }}>Extras sélectionnés</div>
               {extras.filter(e => extrasChoisis[e.id] > 0).map(e => {
                 const qte = extrasChoisis[e.id] || 0;
                 const nb = e.type === "personne" ? qte : 1;
                 const offert = e.id === "e1" && zeroVisAVisOffert;
                 return (
-                  <div key={e.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                    <span style={{ color: "#2C3E50" }}>{e.emoji} {e.nom}{e.type === "personne" ? ` ×${qte} pers.` : " (forfait)"}</span>
-                    <span style={{ fontWeight: 600, color: offert ? "#39b8f5" : "#07a0f2" }}>{offert ? "Gratuit 🎁" : formatEur(e.tarif * nb)}</span>
+                  <div key={e.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 15, marginBottom: 4 }}>
+                    <span style={{ color: "#0d1a24" }}>{e.emoji} {e.nom}{e.type === "personne" ? ` ×${qte} pers.` : " (forfait)"}</span>
+                    <span style={{ fontWeight: 600, color: offert ? "#2f7fb8" : "#1f5f93" }}>{offert ? "Gratuit " : formatEur(e.tarif * nb)}</span>
                   </div>
                 );
               })}
-              <div style={{ height: 1, background: "#b8e0f8", margin: "8px 0" }} />
-              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: "#07a0f2" }}>
+              <div style={{ height: 1, background: "#d5dde3", margin: "8px 0" }} />
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: "#1f5f93" }}>
                 <span>Total extras</span><span>{formatEur(totalExtras)}</span>
               </div>
             </div>
           )}
 
           {/* Total général */}
-          <div style={{ background: "#07a0f2", borderRadius: 10, padding: "12px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "#2270ab", borderRadius: 3, padding: "12px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Total général</span>
-            <span style={{ color: "#fff", fontWeight: 700, fontSize: 22, fontFamily: "'Nunito',sans-serif" }}>{formatEur(totalGeneral)}</span>
+            <span style={{ color: "#fff", fontWeight: 400, fontSize: 22, fontFamily: "'Tenor Sans','Gill Sans',sans-serif" }}>{formatEur(totalGeneral)}</span>
           </div>
 
           {/* Mode de paiement */}
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 10 }}>💳 Mode de paiement</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 10 }}>Mode de paiement</div>
             <div style={{ display: "flex", gap: 10 }}>
               {[
-                { val: "cb", emoji: "💳", label: "Carte bancaire", desc: "Paiement en ligne à l'acceptation" },
-                { val: "especes", emoji: "💵", label: "Espèces", desc: "Acompte 20% en ligne, solde le jour J" },
+                { val: "cb", emoji: "", label: "Carte bancaire", desc: "Paiement en ligne à l'acceptation" },
+                { val: "especes", emoji: "", label: "Espèces", desc: "Acompte 20% en ligne, solde le jour J" },
               ].map(({ val, emoji, label, desc }) => (
                 <div key={val} onClick={() => setModePaiement(val)}
-                  style={{ flex: 1, padding: "12px 10px", borderRadius: 12, cursor: "pointer", textAlign: "center", border: modePaiement === val ? "2px solid #07a0f2" : "2px solid #e0e0e0", background: modePaiement === val ? "#f0f9ff" : "#fff", transition: "all .15s" }}>
+                  style={{ flex: 1, padding: "12px 10px", borderRadius: 3, cursor: "pointer", textAlign: "center", border: modePaiement === val ? "1px solid #1f5f93" : "1px solid #dfe4e8", background: modePaiement === val ? "#f4f8fb" : "#fff", transition: "all .15s" }}>
                   <div style={{ fontSize: 26, marginBottom: 4 }}>{emoji}</div>
-                  <div style={{ fontWeight: 700, fontSize: 13, color: "#2C3E50" }}>{label}</div>
-                  <div style={{ fontSize: 11, color: "#6b7f8c", marginTop: 3, lineHeight: 1.4 }}>{desc}</div>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: "#0d1a24" }}>{label}</div>
+                  <div style={{ fontSize: 13, color: "#4c5b66", marginTop: 3, lineHeight: 1.4 }}>{desc}</div>
                 </div>
               ))}
             </div>
@@ -6370,51 +6488,51 @@ export default function App() {
 
           {/* Détail selon mode */}
           {modePaiement === "especes" && (
-            <div style={{ background: "#fff8e1", borderRadius: 10, padding: "12px 14px", border: "2px solid #f0c040", marginBottom: 12 }}>
-              <div style={{ fontWeight: 700, color: "#a06000", fontSize: 13, marginBottom: 6 }}>💵 Détail paiement espèces</div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                <span style={{ color: "#6b7f8c" }}>Acompte à régler en ligne (20%)</span>
-                <span style={{ fontWeight: 700, color: "#a06000" }}>{formatEur(acompte)}</span>
+            <div style={{ background: "#fbf5ea", borderRadius: 3, padding: "12px 14px", border: "1px solid #e2b55c", marginBottom: 12 }}>
+              <div style={{ fontWeight: 700, color: "#77500f", fontSize: 15, marginBottom: 6 }}>Détail paiement espèces</div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, marginBottom: 4 }}>
+                <span style={{ color: "#4c5b66" }}>Acompte à régler en ligne (20%)</span>
+                <span style={{ fontWeight: 700, color: "#77500f" }}>{formatEur(acompte)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                <span style={{ color: "#6b7f8c" }}>Reste à régler le jour J (espèces)</span>
-                <span style={{ fontWeight: 700, color: "#2C3E50" }}>{formatEur(resteARegler)}</span>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}>
+                <span style={{ color: "#4c5b66" }}>Reste à régler le jour J (espèces)</span>
+                <span style={{ fontWeight: 700, color: "#0d1a24" }}>{formatEur(resteARegler)}</span>
               </div>
-              <div style={{ fontSize: 11, color: "#a06000", marginTop: 8, lineHeight: 1.4 }}>
+              <div style={{ fontSize: 13, color: "#77500f", marginTop: 8, lineHeight: 1.4 }}>
                 Aucun débit maintenant. Si le propriétaire accepte votre demande, vous recevrez un lien de paiement sécurisé par email pour régler l'acompte.
               </div>
             </div>
           )}
           {modePaiement === "cb" && (
-            <div style={{ background: "#e8f6fe", borderRadius: 10, padding: "10px 14px", marginBottom: 12, border: "1px solid #39b8f5" }}>
-              <div style={{ fontSize: 13, color: "#07a0f2" }}>✓ Aucun débit maintenant.</div>
-              <div style={{ fontSize: 11, color: "#6b7f8c", marginTop: 6, lineHeight: 1.4 }}>
+            <div style={{ background: "#e9f1f7", borderRadius: 3, padding: "10px 14px", marginBottom: 12, border: "1px solid #2f7fb8" }}>
+              <div style={{ fontSize: 15, color: "#1f5f93" }}>✓ Aucun débit maintenant.</div>
+              <div style={{ fontSize: 13, color: "#4c5b66", marginTop: 6, lineHeight: 1.4 }}>
                 Si le propriétaire accepte votre demande, vous recevrez un lien de paiement sécurisé par email pour régler {formatEur(totalGeneral)}. Le créneau n'est garanti qu'une fois ce paiement effectué.
               </div>
             </div>
           )}
 
-          <div style={{ border: "2px dashed #b8e0f8", borderRadius: 10, padding: "12px", textAlign: "center", marginBottom: 16 }}>
-            <div style={{ fontSize: 20, marginBottom: 3 }}>📩</div>
-            <div style={{ fontWeight: 600, color: "#07a0f2", marginBottom: 2 }}>Paiement uniquement après acceptation</div>
-            <div style={{ fontSize: 12, color: "#6b7f8c" }}>Aucune donnée bancaire n'est demandée à cette étape. Vous recevrez un lien de paiement sécurisé (Stripe) par email si le propriétaire accepte votre demande.</div>
+          <div style={{ border: "1px dashed #d5dde3", borderRadius: 3, padding: "12px", textAlign: "center", marginBottom: 16 }}>
+            
+            <div style={{ fontWeight: 600, color: "#1f5f93", marginBottom: 2 }}>Paiement uniquement après acceptation</div>
+            <div style={{ fontSize: 14, color: "#4c5b66" }}>Aucune donnée bancaire n'est demandée à cette étape. Vous recevrez un lien de paiement sécurisé (Stripe) par email si le propriétaire accepte votre demande.</div>
           </div>
 
           {/* ── Vérification téléphone par SMS ── */}
           {modePaiement && (
-            <div style={{ background: otpVerifie ? "#e8f6fe" : "#f0f9ff", border: `2px solid ${otpVerifie ? "#39b8f5" : "#b8e0f8"}`, borderRadius: 12, padding: "14px 16px", marginBottom: 14 }}>
+            <div style={{ background: otpVerifie ? "#e9f1f7" : "#f4f8fb", border: `1px solid ${otpVerifie ? "#2f7fb8" : "#d5dde3"}`, borderRadius: 3, padding: "14px 16px", marginBottom: 14 }}>
               {otpVerifie ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{ fontSize: 22 }}>✅</div>
+                  
                   <div>
-                    <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14 }}>{otpCanal === "email" ? "Email vérifié" : "Téléphone vérifié"}</div>
-                    <div style={{ fontSize: 12, color: "#6b7f8c" }}>{otpCanal === "email" ? "Votre adresse email a été confirmée." : "Votre numéro a été confirmé."} Vous pouvez finaliser votre réservation.</div>
+                    <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 16 }}>{otpCanal === "email" ? "Email vérifié" : "Téléphone vérifié"}</div>
+                    <div style={{ fontSize: 14, color: "#4c5b66" }}>{otpCanal === "email" ? "Votre adresse email a été confirmée." : "Votre numéro a été confirmé."} Vous pouvez finaliser votre réservation.</div>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div style={{ fontWeight: 700, color: "#07a0f2", fontSize: 14, marginBottom: 6 }}>🔐 Vérification de votre téléphone</div>
-                  <div style={{ fontSize: 12, color: "#6b7f8c", marginBottom: 10 }}>
+                  <div style={{ fontWeight: 700, color: "#1f5f93", fontSize: 16, marginBottom: 6 }}>Vérification de votre téléphone</div>
+                  <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 10 }}>
                     Pour confirmer votre réservation, nous devons vérifier votre numéro <strong>{form.telephone}</strong> par SMS.
                   </div>
                   {!otpEnvoye ? (
@@ -6422,22 +6540,22 @@ export default function App() {
                       <button
                         onClick={() => envoyerOTP("sms")}
                         disabled={otpEnCours}
-                        style={{ width: "100%", padding: "11px", borderRadius: 9, background: "#07a0f2", color: "#fff", border: "none", fontWeight: 700, fontSize: 14, cursor: otpEnCours ? "not-allowed" : "pointer", opacity: otpEnCours ? 0.7 : 1 }}>
-                        {otpEnCours ? "Envoi en cours…" : "📲 Recevoir mon code par SMS"}
+                        style={{ width: "100%", padding: "11px", borderRadius: 3, background: "#2270ab", color: "#fff", border: "none", fontWeight: 700, fontSize: 16, cursor: otpEnCours ? "not-allowed" : "pointer", opacity: otpEnCours ? 0.7 : 1 }}>
+                        {otpEnCours ? "Envoi en cours…" : "Recevoir mon code par SMS"}
                       </button>
                       {!SMS_OBLIGATOIRE && (
                         <button onClick={() => envoyerOTP("email")} disabled={otpEnCours}
-                          style={{ width: "100%", marginTop: 8, background: "none", border: "none", color: "#0480c4", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
+                          style={{ width: "100%", marginTop: 8, background: "none", border: "none", color: "#1f5f93", fontSize: 14, cursor: "pointer", textDecoration: "underline" }}>
                           Je préfère recevoir le code par email
                         </button>
                       )}
                     </>
                   ) : (
                     <>
-                      <div style={{ fontSize: 12, color: "#07a0f2", background: "#e8f6fe", borderRadius: 8, padding: "8px 12px", marginBottom: 10 }}>
+                      <div style={{ fontSize: 14, color: "#1f5f93", background: "#e9f1f7", borderRadius: 3, padding: "8px 12px", marginBottom: 10 }}>
                         {otpCanal === "email"
-                          ? <>📧 Un code à 6 chiffres a été envoyé par email à <strong>{form.email}</strong>. Valable 10 minutes — pensez à vérifier vos spams.</>
-                          : <>📲 Un code à 6 chiffres a été envoyé par SMS au <strong>{form.telephone}</strong>. Valable 10 minutes.</>}
+                          ? <>Un code à 6 chiffres a été envoyé par email à <strong>{form.email}</strong>. Valable 10 minutes — pensez à vérifier vos spams.</>
+                          : <>Un code à 6 chiffres a été envoyé par SMS au <strong>{form.telephone}</strong>. Valable 10 minutes.</>}
                       </div>
                       <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                         <input
@@ -6447,28 +6565,28 @@ export default function App() {
                           placeholder="Code à 6 chiffres"
                           value={otpSaisi}
                           onChange={e => { setOtpSaisi(e.target.value.replace(/\D/g,"")); setOtpErreur(""); }}
-                          style={{ flex: 1, padding: "11px 14px", borderRadius: 9, border: otpErreur ? "2px solid #FF6B6B" : "2px solid #b8e0f8", fontSize: 18, fontWeight: 700, letterSpacing: 6, textAlign: "center" }}
+                          style={{ flex: 1, padding: "11px 14px", borderRadius: 3, border: otpErreur ? "1px solid #b5382c" : "1px solid #d5dde3", fontSize: 22, fontWeight: 700, letterSpacing: 6, textAlign: "center" }}
                         />
                         <button
                           onClick={validerOTP}
-                          style={{ padding: "11px 18px", borderRadius: 9, background: "#07a0f2", color: "#fff", border: "none", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+                          style={{ padding: "11px 18px", borderRadius: 3, background: "#2270ab", color: "#fff", border: "none", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>
                           Valider
                         </button>
                       </div>
-                      {otpErreur && <div style={{ fontSize: 12, color: "#FF6B6B", marginBottom: 6 }}>❌ {otpErreur}</div>}
+                      {otpErreur && <div style={{ fontSize: 14, color: "#b5382c", marginBottom: 6 }}>{otpErreur}</div>}
                       {/* Recours toujours visible : personne ne doit rester bloqué faute de SMS
                           (sauf si SMS_OBLIGATOIRE = true : on veut vraiment vérifier le numéro). */}
                       {otpCanal === "sms" && !SMS_OBLIGATOIRE && (
-                        <div style={{ background: "#fff8e1", border: "1px solid #f0c040", borderRadius: 8, padding: "9px 11px", marginBottom: 8 }}>
-                          <div style={{ fontSize: 12, color: "#a06000", marginBottom: 6 }}>Vous ne recevez pas le SMS ?</div>
+                        <div style={{ background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "9px 11px", marginBottom: 8 }}>
+                          <div style={{ fontSize: 14, color: "#77500f", marginBottom: 6 }}>Vous ne recevez pas le SMS ?</div>
                           <button onClick={() => envoyerOTP("email")} disabled={otpEnCours}
-                            style={{ padding: "7px 14px", borderRadius: 50, background: "#fff", color: "#a06000", border: "1.5px solid #f0c040", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
-                            📧 Recevoir le code par email
+                            style={{ padding: "7px 14px", borderRadius: 3, background: "#fff", color: "#77500f", border: "1px solid #e2b55c", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+                            Recevoir le code par email
                           </button>
                         </div>
                       )}
                       <button onClick={() => envoyerOTP(otpCanal)} disabled={otpEnCours}
-                        style={{ fontSize: 12, color: "#6b7f8c", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline" }}>
+                        style={{ fontSize: 14, color: "#4c5b66", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline" }}>
                         Renvoyer le code {otpCanal === "email" ? "par email" : "par SMS"}
                       </button>
                     </>
@@ -6487,10 +6605,10 @@ export default function App() {
             }}>
             ✓ Envoyer ma demande de réservation
           </button>
-          {(envoiErreur || authErreur) && <div role="alert" style={{ color:"#FF6B6B", fontSize:13, marginTop:10, padding:"8px 10px", background:"#fff0f0", borderRadius:8 }}>❌ {envoiErreur || authErreur}</div>}
+          {(envoiErreur || authErreur) && <div role="alert" style={{ color:"#b5382c", fontSize:15, marginTop:10, padding:"8px 10px", background:"#faeeec", borderRadius:3 }}>{envoiErreur || authErreur}</div>}
           <button style={btnS} onClick={() => setStep(3)}>← Retour</button>
         </div>
-        <div style={{ textAlign:"center", fontSize:12, color:"#6b7f8c", marginTop:8 }}>
+        <div style={{ textAlign:"center", fontSize:14, color:"#4c5b66", marginTop:8 }}>
           Aucun paiement maintenant — vous serez recontacté(e) après validation par le propriétaire.
         </div>
         <PiedDePageLegal origine="locataire" />
@@ -6504,13 +6622,13 @@ export default function App() {
     // Protège contre un accès direct (état manipulé) même si les boutons qui y
     // mènent sont déjà masqués tant que ce n'est pas payé.
     if (!estPayee(reservation)) return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ padding: "28px 20px 48px", width: "100%", boxSizing: "border-box", maxWidth: 760, margin: "0 auto", flex: 1, display: "flex", flexDirection: "column" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>État des lieux indisponible</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>État des lieux indisponible</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.6, marginBottom: 14 }}>
               L'état des lieux d'entrée n'est accessible qu'une fois la réservation réglée.
             </div>
             <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
@@ -6521,16 +6639,16 @@ export default function App() {
     );
     // Garde-fou temporel : l'entrée ne s'ouvre qu'à l'approche du début de session.
     if (!entreeAutorisee(reservation)) return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ padding: "28px 20px 48px", width: "100%", boxSizing: "border-box", maxWidth: 760, margin: "0 auto", flex: 1, display: "flex", flexDirection: "column" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Pas encore l'heure</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>Pas encore l'heure</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.6, marginBottom: 14 }}>
               L'état des lieux d'entrée s'ouvrira le jour de votre session,
               {reservation?.heureDebut != null && <> à partir de <strong>{padH(parseFloat(reservation.heureDebut) - MINUTES_AVANT_ENTREE / 60)}</strong> le <strong>{reservation.date}</strong></>}.
-              <br />À bientôt au bord de l'eau ! 🏊
+              <br />À bientôt au bord de l'eau ! 
             </div>
             <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
           </div>
@@ -6539,33 +6657,33 @@ export default function App() {
       </div>
     );
     return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={false} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 6, fontWeight: 700 }}>État des lieux — Arrivée</div>
-          <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 6 }}>Réservation {reservation?.ref}</div>
-          <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 6, fontWeight: 400 }}>État des lieux — Arrivée</div>
+          <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 6 }}>Réservation {reservation?.ref}</div>
+          <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
             Pour chaque élément, vérifiez qu'il est bien <strong>présent</strong> et <strong>fonctionnel</strong> (les photos de référence de la propriétaire sont affichées). En cas de souci, décochez et précisez dans les commentaires.
           </div>
           {elementsEdlAvecExtras(elementsEdl, extras, reservation).map(item => {
             const rep = edlReponses[item] || { present: true, fonctionnel: true };
             const refPhotos = inventaire[item] || [];
             return (
-              <div key={item} style={{ borderBottom: "1px solid #e8f4f7", paddingBottom: 12, marginBottom: 12 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, color: "#2C3E50", marginBottom: 6 }}>{item}</div>
+              <div key={item} style={{ borderBottom: "1px solid #eef3f7", paddingBottom: 12, marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: 16, color: "#0d1a24", marginBottom: 6 }}>{item}</div>
                 {refPhotos.length > 0 && (
                   <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-                    {refPhotos.map((p, i) => <img key={i} src={p.url || p.data || p} alt={`Photo de référence : ${item}`} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, border: "2px solid #f0c040" }} />)}
+                    {refPhotos.map((p, i) => <img key={i} src={p.url || p.data || p} alt={`Photo de référence : ${item}`} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 3, border: "1px solid #e2b55c" }} />)}
                   </div>
                 )}
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                   {[["present", "Présent"], ["fonctionnel", "Fonctionnel"]].map(([cle, label]) => (
                     <div key={cle} style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      <span style={{ fontSize: 13, color: "#6b7f8c" }}>{label} :</span>
+                      <span style={{ fontSize: 15, color: "#4c5b66" }}>{label} :</span>
                       {[[true, "Oui"], [false, "Non"]].map(([val, txt]) => (
                         <button key={txt} type="button" onClick={() => setEdlReponses(prev => ({ ...prev, [item]: { ...rep, [cle]: val } }))}
-                          style={{ padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", border: rep[cle] === val ? "2px solid " + (val ? "#2ecc71" : "#FF6B6B") : "2px solid #e0e0e0", background: rep[cle] === val ? (val ? "#e8faf0" : "#fff0f0") : "#fff", color: rep[cle] === val ? (val ? "#1a9850" : "#c0302a") : "#888" }}>
+                          style={{ padding: "5px 14px", borderRadius: 3, fontSize: 14, fontWeight: 700, cursor: "pointer", border: rep[cle] === val ? "1px solid " + (val ? "#2f7d56" : "#b5382c") : "1px solid #dfe4e8", background: rep[cle] === val ? (val ? "#eaf4ee" : "#faeeec") : "#fff", color: rep[cle] === val ? (val ? "#2f7d56" : "#a8322a") : "#5c6a75" }}>
                           {txt}
                         </button>
                       ))}
@@ -6576,17 +6694,17 @@ export default function App() {
             );
           })}
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 5 }}>💬 Commentaires libres (facultatif)</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 5 }}>Commentaires libres (facultatif)</div>
             <textarea value={edlCommentaire} onChange={e => setEdlCommentaire(e.target.value)} rows={3}
               placeholder="Mobilier non listé, remarque sur l'état de quelque chose..."
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #b8e0f8", fontSize: 13, fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 3, border: "1px solid #d5dde3", fontSize: 15, fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
           </div>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 5 }}>✍️ Votre signature</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 5 }}>Votre signature</div>
             <ZoneSignature onChange={setEdlSignature} />
           </div>
           <button style={{ ...btnP, opacity: edlSignature ? 1 : 0.5 }} onClick={() => edlSignature && validerEdlEntree()}>✓ Valider et commencer la session</button>
-          {!edlSignature && <div style={{ fontSize: 12, color: "#a06000", textAlign: "center", marginTop: 6 }}>La signature est requise pour valider.</div>}
+          {!edlSignature && <div style={{ fontSize: 14, color: "#77500f", textAlign: "center", marginTop: 6 }}>La signature est requise pour valider.</div>}
           <button style={btnS} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
         </div>
       </div>
@@ -6601,20 +6719,20 @@ export default function App() {
     const statut = resaActuelle?.statut || "en_attente";
 
     if (statut === "en_attente") return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={true} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>⏳</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 21, color: "#07a0f2", fontWeight: 700, marginBottom: 6 }}>Demande envoyée !</div>
-            <div style={{ display: "inline-block", background: "#f0c040", color: "#fff", borderRadius: 8, padding: "4px 13px", fontWeight: 700, fontSize: 14, marginBottom: 12 }}>{reservation?.ref}</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.7 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 6 }}>Demande envoyée !</div>
+            <div style={{ display: "inline-block", background: "#e2b55c", color: "#fff", borderRadius: 3, padding: "4px 13px", fontWeight: 700, fontSize: 16, marginBottom: 12 }}>{reservation?.ref}</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.7 }}>
               Votre demande de réservation est <strong>en attente de validation</strong> par le propriétaire.<br/>
               Vous recevrez un email à <strong>{form.email}</strong> dès qu'elle sera traitée.
             </div>
-            <div style={{ background: "#fff8e1", borderRadius: 10, padding: "11px 13px", border: "2px solid #f0c040", marginBottom: 12, textAlign: "left" }}>
-              <div style={{ fontWeight: 700, color: "#a06000", marginBottom: 4 }}>ℹ️ Que se passe-t-il maintenant ?</div>
-              <div style={{ fontSize: 13, color: "#2C3E50", lineHeight: 1.6 }}>
+            <div style={{ background: "#fbf5ea", borderRadius: 3, padding: "11px 13px", border: "1px solid #e2b55c", marginBottom: 12, textAlign: "left" }}>
+              <div style={{ fontWeight: 700, color: "#77500f", marginBottom: 4 }}>ℹ️ Que se passe-t-il maintenant ?</div>
+              <div style={{ fontSize: 15, color: "#0d1a24", lineHeight: 1.6 }}>
                 Le propriétaire va examiner votre demande. Si elle est acceptée, vous recevrez un lien de paiement par email pour confirmer définitivement votre créneau. Si elle est refusée, aucune somme ne vous sera demandée.
               </div>
             </div>
@@ -6627,13 +6745,13 @@ export default function App() {
     );
 
     if (statut === "refusee") return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={true} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>😔</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 21, color: "#FF6B6B", fontWeight: 700, marginBottom: 6 }}>Demande refusée</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.7 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#b5382c", fontWeight: 400, marginBottom: 6 }}>Demande refusée</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.7 }}>
               Le propriétaire n'a pas pu accepter votre demande pour ce créneau.
               {resaActuelle?.motifRefus && <><br/><em>"{resaActuelle.motifRefus}"</em></>}
               <br/>Vous serez remboursé(e) intégralement.
@@ -6645,13 +6763,13 @@ export default function App() {
     );
 
     if (statut === "annulee") return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={true} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>🚫</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 21, color: "#FF6B6B", fontWeight: 700, marginBottom: 6 }}>Réservation annulée</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.7 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#b5382c", fontWeight: 400, marginBottom: 6 }}>Réservation annulée</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.7 }}>
               Votre réservation pourtant confirmée a été annulée.
               {resaActuelle?.motifAnnulation && <><br/><em>"{resaActuelle.motifAnnulation}"</em></>}
               <br/>Vous serez remboursé(e) intégralement.
@@ -6666,17 +6784,17 @@ export default function App() {
 
     // statut === "acceptee"
     return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={true} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>🎉</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 21, color: "#07a0f2", fontWeight: 700, marginBottom: 6 }}>Réservation confirmée !</div>
-            <div style={{ display: "inline-block", background: "#39b8f5", color: "#fff", borderRadius: 8, padding: "4px 13px", fontWeight: 700, fontSize: 14, marginBottom: 12 }}>{reservation?.ref}</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.7 }}>Confirmation envoyée à <strong>{form.email}</strong>.<br />Profitez bien ! 🌊</div>
-            <div style={{ background: "#e8f6fe", borderRadius: 10, padding: "11px 13px", border: "2px solid #39b8f5", marginBottom: 12, textAlign: "left" }}>
-              <div style={{ fontWeight: 700, color: "#07a0f2", marginBottom: 4 }}>📅 Le jour de votre venue</div>
-              <div style={{ fontSize: 13, color: "#2C3E50", lineHeight: 1.6 }}>À l'heure de votre créneau, vous pourrez réaliser l'état des lieux d'entrée et de sortie directement depuis votre espace "Mon compte".</div>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 6 }}>Réservation confirmée !</div>
+            <div style={{ display: "inline-block", background: "#2f7fb8", color: "#fff", borderRadius: 3, padding: "4px 13px", fontWeight: 700, fontSize: 16, marginBottom: 12 }}>{reservation?.ref}</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.7 }}>Confirmation envoyée à <strong>{form.email}</strong>.<br />Profitez bien ! </div>
+            <div style={{ background: "#e9f1f7", borderRadius: 3, padding: "11px 13px", border: "1px solid #2f7fb8", marginBottom: 12, textAlign: "left" }}>
+              <div style={{ fontWeight: 700, color: "#1f5f93", marginBottom: 4 }}>Le jour de votre venue</div>
+              <div style={{ fontSize: 15, color: "#0d1a24", lineHeight: 1.6 }}>À l'heure de votre créneau, vous pourrez réaliser l'état des lieux d'entrée et de sortie directement depuis votre espace "Mon compte".</div>
             </div>
             <button style={btnP} onClick={() => { resetSession(); setMode(compteConnecte?"compte":"accueil"); }}>
               {compteConnecte ? "Voir mes réservations" : "Retour à l'accueil"}
@@ -6693,13 +6811,13 @@ export default function App() {
     // sortie ne peut logiquement survenir sans entrée, déjà verrouillée par
     // paiement, mais on protège aussi cet écran contre un accès direct).
     if (!estPayee(reservation)) return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px", flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ padding: "28px 20px 48px", width: "100%", boxSizing: "border-box", maxWidth: 760, margin: "0 auto", flex: 1, display: "flex", flexDirection: "column" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 6 }}>🔒</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>État des lieux indisponible</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>État des lieux indisponible</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.6, marginBottom: 14 }}>
               L'état des lieux de sortie n'est accessible qu'une fois la réservation réglée.
             </div>
             <button style={btnP} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
@@ -6711,16 +6829,16 @@ export default function App() {
     // Garde-fou : même en arrivant directement sur cet écran (retour arrière,
     // lien mémorisé), la sortie reste verrouillée avant les 30 dernières minutes.
     if (!sortieAutorisee(reservation)) return (
-      <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+      <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <div style={{ padding: "16px 16px 32px" }}>
+        <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
           <div style={{ ...card, textAlign: "center" }}>
-            <div style={{ fontSize: 34, marginBottom: 8 }}>🔒</div>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 18, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Pas encore l'heure</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.6, marginBottom: 14 }}>
+            
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 22, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>Pas encore l'heure</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.6, marginBottom: 14 }}>
               L'état des lieux de sortie s'ouvrira <strong>30 minutes avant la fin</strong> de votre session,
               {reservation?.heureFin != null && <> soit à partir de <strong>{padH(parseFloat(reservation.heureFin) - 0.5)}</strong></>}.
-              <br />Profitez bien de la piscine ! 🏊
+              <br />Profitez bien de la piscine ! 
             </div>
             <button style={btnS} onClick={() => setMode(compteConnecte ? "compte" : "accueil")}>← Retour</button>
           </div>
@@ -6728,33 +6846,33 @@ export default function App() {
       </div>
     );
     return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={false} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={card}>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 19, color: "#07a0f2", marginBottom: 6, fontWeight: 700 }}>État des lieux — Départ</div>
-          <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 6 }}>Réservation {reservation?.ref}</div>
-          <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 24, color: "#0d1a24", marginBottom: 6, fontWeight: 400 }}>État des lieux — Départ</div>
+          <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 6 }}>Réservation {reservation?.ref}</div>
+          <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
             Vérifiez chaque élément dans l'état où vous le laissez : toujours <strong>présent</strong> et <strong>fonctionnel</strong> ?
           </div>
           {elementsEdlAvecExtras(elementsEdl, extras, reservation).map(item => {
             const rep = edlReponsesSortie[item] || { present: true, fonctionnel: true };
             const refPhotos = inventaire[item] || [];
             return (
-              <div key={item} style={{ borderBottom: "1px solid #e8f4f7", paddingBottom: 12, marginBottom: 12 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, color: "#2C3E50", marginBottom: 6 }}>{item}</div>
+              <div key={item} style={{ borderBottom: "1px solid #eef3f7", paddingBottom: 12, marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: 16, color: "#0d1a24", marginBottom: 6 }}>{item}</div>
                 {refPhotos.length > 0 && (
                   <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-                    {refPhotos.map((p, i) => <img key={i} src={p.url || p.data || p} alt={`Photo de référence : ${item}`} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, border: "2px solid #f0c040" }} />)}
+                    {refPhotos.map((p, i) => <img key={i} src={p.url || p.data || p} alt={`Photo de référence : ${item}`} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 3, border: "1px solid #e2b55c" }} />)}
                   </div>
                 )}
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                   {[["present", "Présent"], ["fonctionnel", "Fonctionnel"]].map(([cle, label]) => (
                     <div key={cle} style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      <span style={{ fontSize: 13, color: "#6b7f8c" }}>{label} :</span>
+                      <span style={{ fontSize: 15, color: "#4c5b66" }}>{label} :</span>
                       {[[true, "Oui"], [false, "Non"]].map(([val, txt]) => (
                         <button key={txt} type="button" onClick={() => setEdlReponsesSortie(prev => ({ ...prev, [item]: { ...rep, [cle]: val } }))}
-                          style={{ padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", border: rep[cle] === val ? "2px solid " + (val ? "#2ecc71" : "#FF6B6B") : "2px solid #e0e0e0", background: rep[cle] === val ? (val ? "#e8faf0" : "#fff0f0") : "#fff", color: rep[cle] === val ? (val ? "#1a9850" : "#c0302a") : "#888" }}>
+                          style={{ padding: "5px 14px", borderRadius: 3, fontSize: 14, fontWeight: 700, cursor: "pointer", border: rep[cle] === val ? "1px solid " + (val ? "#2f7d56" : "#b5382c") : "1px solid #dfe4e8", background: rep[cle] === val ? (val ? "#eaf4ee" : "#faeeec") : "#fff", color: rep[cle] === val ? (val ? "#2f7d56" : "#a8322a") : "#5c6a75" }}>
                           {txt}
                         </button>
                       ))}
@@ -6765,30 +6883,30 @@ export default function App() {
             );
           })}
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 5 }}>💬 Commentaires libres (facultatif)</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 5 }}>Commentaires libres (facultatif)</div>
             <textarea value={edlCommentaireSortie} onChange={e => setEdlCommentaireSortie(e.target.value)} rows={3}
               placeholder="Mobilier non listé, remarque sur l'état de quelque chose..."
-              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #b8e0f8", fontSize: 13, fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 3, border: "1px solid #d5dde3", fontSize: 15, fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
           </div>
-          <div style={{ background: "#fff3f3", borderRadius: 10, padding: "13px", border: "2px solid #FF6B6B", marginTop: 4, marginBottom: 12 }}>
-            <div style={{ fontWeight: 700, color: "#FF6B6B", fontSize: 14, marginBottom: 10 }}>⚠️ Signalement de dégât</div>
+          <div style={{ background: "#faeeec", borderRadius: 3, padding: "13px", border: "1px solid #b5382c", marginTop: 4, marginBottom: 12 }}>
+            <div style={{ fontWeight: 700, color: "#b5382c", fontSize: 16, marginBottom: 10 }}>Signalement de dégât</div>
             <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", marginBottom: 10 }}>
-              <input type="checkbox" checked={signalementCasse} onChange={e => setSignalementCasse(e.target.checked)} style={{ width: 18, height: 18, accentColor: "#FF6B6B" }} />
-              <span style={{ fontSize: 14, color: "#2C3E50" }}>Je signale un dégât ou une casse</span>
+              <input type="checkbox" checked={signalementCasse} onChange={e => setSignalementCasse(e.target.checked)} style={{ width: 18, height: 18, accentColor: "#b5382c" }} />
+              <span style={{ fontSize: 16, color: "#0d1a24" }}>Je signale un dégât ou une casse</span>
             </label>
             {signalementCasse && (
               <>
-                <div style={{ marginBottom: 10 }}><label style={{ ...lbl, color: "#FF6B6B" }}>Description</label><textarea value={descriptionCasse} onChange={e => setDescriptionCasse(e.target.value)} placeholder="Décrivez ce qui s'est passé..." style={{ ...inp, height: 70, resize: "vertical", fontSize: 13 }} /></div>
+                <div style={{ marginBottom: 10 }}><label style={{ ...lbl, color: "#b5382c" }}>Description</label><textarea value={descriptionCasse} onChange={e => setDescriptionCasse(e.target.value)} placeholder="Décrivez ce qui s'est passé..." style={{ ...inp, height: 70, resize: "vertical", fontSize: 15 }} /></div>
                 <PhotoUploader label="Photos du dégât" photos={photosCasse} onChange={setPhotosCasse} />
               </>
             )}
           </div>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#07a0f2", marginBottom: 5 }}>✍️ Votre signature</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#1f5f93", marginBottom: 5 }}>Votre signature</div>
             <ZoneSignature onChange={setEdlSignatureSortie} />
           </div>
           <button style={{ ...btnP, opacity: edlSignatureSortie ? 1 : 0.5 }} onClick={() => edlSignatureSortie && cloturerSession()}>✓ Clôturer la session</button>
-          {!edlSignatureSortie && <div style={{ fontSize: 12, color: "#a06000", textAlign: "center", marginTop: 6 }}>La signature est requise pour clôturer.</div>}
+          {!edlSignatureSortie && <div style={{ fontSize: 14, color: "#77500f", textAlign: "center", marginTop: 6 }}>La signature est requise pour clôturer.</div>}
         </div>
       </div>
     </div>
@@ -6797,20 +6915,20 @@ export default function App() {
 
   // ── ÉTAPE 7 : Avis ────────────────────────────────────────────────────────
   if (mode === "locataire" && step === 7) return (
-    <div style={{ fontFamily: "Inter,sans-serif", background: "#f8f9fa", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "Figtree,sans-serif", background: "#faf7f1", minHeight: "100vh" }}>
       <Header showSteps={false} />
-      <div style={{ padding: "16px 16px 32px" }}>
+      <div style={{ padding:"28px 20px 48px", maxWidth:760, margin:"0 auto" }}>
         <div style={{ ...card, textAlign: "center" }}>
-          <div style={{ fontSize: 40, marginBottom: 6 }}>✅</div>
-          <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 21, color: "#07a0f2", fontWeight: 700, marginBottom: 6 }}>Session clôturée !</div>
-          <div style={{ fontSize: 13, color: "#6b7f8c" }}>Merci pour votre visite 🌊</div>
+          
+          <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 6 }}>Session clôturée !</div>
+          <div style={{ fontSize: 15, color: "#4c5b66" }}>Merci pour votre visite </div>
         </div>
         {!avisEnvoye ? (
           <div style={card}>
-            <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", marginBottom: 6, fontWeight: 700, textAlign: "center" }}>Votre avis nous est précieux</div>
-            <div style={{ fontSize: 13, color: "#6b7f8c", textAlign: "center", marginBottom: 10 }}>Partagez sincèrement votre expérience — cela nous aide à nous améliorer.</div>
+            <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", marginBottom: 6, fontWeight: 400, textAlign: "center" }}>Votre avis nous est précieux</div>
+            <div style={{ fontSize: 15, color: "#4c5b66", textAlign: "center", marginBottom: 10 }}>Partagez sincèrement votre expérience — cela nous aide à nous améliorer.</div>
             <Stars value={note} onChange={setNote} />
-            <div style={{ marginTop: 10 }}><label style={lbl}>Commentaire (optionnel)</label><textarea value={commentaire} onChange={e => setCommentaire(e.target.value)} placeholder="Partagez votre expérience..." style={{ ...inp, height: 80, resize: "vertical", fontSize: 13 }} /></div>
+            <div style={{ marginTop: 10 }}><label style={lbl}>Commentaire (optionnel)</label><textarea value={commentaire} onChange={e => setCommentaire(e.target.value)} placeholder="Partagez votre expérience..." style={{ ...inp, height: 80, resize: "vertical", fontSize: 15 }} /></div>
             <button style={{ ...btnP, opacity: note === 0 ? .5 : 1 }} onClick={soumettreAvis}>Envoyer mon avis</button>
           </div>
         ) : (() => {
@@ -6821,14 +6939,14 @@ export default function App() {
           if (!noteP) return (
             <div style={card}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 34, marginBottom: 8 }}>⏳</div>
-                <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Merci pour votre avis !</div>
-                <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.7 }}>{"⭐".repeat(note)} — votre retour a bien été enregistré.<br />Si le propriétaire vous attribue 4 étoiles ou plus, vous recevrez un <strong>code -5%</strong>.</div>
+                
+                <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>Merci pour votre avis !</div>
+                <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.7 }}>{"⭐".repeat(note)} — votre retour a bien été enregistré.<br />Si le propriétaire vous attribue 4 étoiles ou plus, vous recevrez un <strong>code -5%</strong>.</div>
                 {LIEN_AVIS_GOOGLE && note >= 4 && (
-                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #e8f4f7" }}>
-                    <div style={{ fontSize: 13, color: "#2C3E50", marginBottom: 10 }}>Ravi que votre visite vous ait plu ! Vous pouvez aussi partager votre expérience sur Google — ça nous aide énormément. 🙏</div>
+                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #eef3f7" }}>
+                    <div style={{ fontSize: 15, color: "#0d1a24", marginBottom: 10 }}>Ravi que votre visite vous ait plu ! Vous pouvez aussi partager votre expérience sur Google — ça nous aide énormément. </div>
                     <a href={LIEN_AVIS_GOOGLE} target="_blank" rel="noopener noreferrer"
-                      style={{ display: "inline-block", background: "#fff", color: "#07a0f2", border: "1.5px solid #07a0f2", borderRadius: 50, padding: "9px 20px", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+                      style={{ display: "inline-block", background: "#fff", color: "#1f5f93", border: "1px solid #1f5f93", borderRadius: 3, padding: "9px 20px", fontWeight: 700, fontSize: 15, textDecoration: "none" }}>
                       ⭐ Publier mon avis sur Google
                     </a>
                   </div>
@@ -6839,32 +6957,32 @@ export default function App() {
           if (noteP.note >= 4 && promoRecue) return (
             <div style={card}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 34, marginBottom: 8 }}>🎁</div>
-                <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", fontWeight: 700, marginBottom: 6 }}>Bravo, vous méritez une réduction !</div>
-                <div style={{ fontSize: 13, color: "#6b7f8c", marginBottom: 14 }}>Le propriétaire vous a attribué <strong>{"⭐".repeat(noteP.note)}</strong>.<br />Code <strong>-{promoRecue?.taux || 5}%</strong> valable jusqu'au <strong>{promoRecue?.expiration}</strong> :</div>
-                <div style={{ background: "#07a0f2", borderRadius: 12, padding: "14px 18px", display: "inline-block", marginBottom: 12 }}>
+                
+                <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 6 }}>Bravo, vous méritez une réduction !</div>
+                <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14 }}>Le propriétaire vous a attribué <strong>{"⭐".repeat(noteP.note)}</strong>.<br />Code <strong>-{promoRecue?.taux || 5}%</strong> valable jusqu'au <strong>{promoRecue?.expiration}</strong> :</div>
+                <div style={{ background: "#2270ab", borderRadius: 3, padding: "14px 18px", display: "inline-block", marginBottom: 12 }}>
                   <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", letterSpacing: 2, fontFamily: "monospace" }}>{promoRecue?.code}</div>
-                  <div style={{ fontSize: 11, color: "#b8e8f0", marginTop: 2 }}>-5% · usage unique · 1 mois</div>
+                  <div style={{ fontSize: 13, color: "#dceaf4", marginTop: 2 }}>-5% · usage unique · 1 mois</div>
                 </div>
-                <div style={{ fontSize: 12, color: "#6b7f8c" }}>📋 Copiez ce code pour votre prochaine réservation.</div>
+                <div style={{ fontSize: 14, color: "#4c5b66" }}>Copiez ce code pour votre prochaine réservation.</div>
               </div>
             </div>
           );
           if (noteP.note >= 4 && !promoRecue) return (
             <div style={card}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 34, marginBottom: 8 }}>⏳</div>
-                <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Super note reçue !</div>
-                <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.7 }}>{"⭐".repeat(noteP.note)} — votre code -5% est en cours de génération.<br />Revenez dans quelques instants ou rafraîchissez la page.</div>
+                
+                <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>Super note reçue !</div>
+                <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.7 }}>{"⭐".repeat(noteP.note)} — votre code -5% est en cours de génération.<br />Revenez dans quelques instants ou rafraîchissez la page.</div>
               </div>
             </div>
           );
           return (
             <div style={card}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 34, marginBottom: 8 }}>🌊</div>
-                <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: 17, color: "#07a0f2", fontWeight: 700, marginBottom: 8 }}>Merci pour votre visite !</div>
-                <div style={{ fontSize: 13, color: "#6b7f8c", lineHeight: 1.7 }}>Votre avis a bien été pris en compte.<br />Nous espérons vous revoir bientôt ! 😊</div>
+                
+                <div style={{ fontFamily: "'Tenor Sans','Gill Sans',sans-serif", fontSize: 21, color: "#0d1a24", fontWeight: 400, marginBottom: 8 }}>Merci pour votre visite !</div>
+                <div style={{ fontSize: 15, color: "#4c5b66", lineHeight: 1.7 }}>Votre avis a bien été pris en compte.<br />Nous espérons vous revoir bientôt ! </div>
               </div>
             </div>
           );
