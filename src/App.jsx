@@ -1619,105 +1619,50 @@ function CalendrierDisponibilites({ disponibilites, reservations, onSelectDate, 
 }
 
 // ─── Sélecteur horaire par cases cliquables ──────────────────────────────────
+// Le client choisit son heure d'arrivée (1 heure est alors retenue d'office),
+// puis allonge ou raccourcit la durée, sans jamais descendre sous 1 heure.
 function SelecteurHoraire({ disponibilites, reservations, date, creneaux, onToggle }) {
   const statuts = useMemo(() => statutHeures(disponibilites, reservations, date), [disponibilites, reservations, date]);
-
-  function toggleHeure(h) {
-    const st = statuts[h];
-    if (st !== "libre") return;
-    let next;
-    if (creneaux.includes(h)) {
-      // Désélectionner : on peut uniquement enlever une extrémité
-      const min = Math.min(...creneaux), max = Math.max(...creneaux);
-      if (h !== min && h !== max) return; // impossible de désélectionner au milieu
-      next = creneaux.filter(c => c !== h);
-    } else {
-      // Sélectionner : doit être adjacent au bloc existant ou bloc vide
-      if (creneaux.length === 0) {
-        next = [h];
-      } else {
-        const min = Math.min(...creneaux), max = Math.max(...creneaux);
-        if (h === min - PAS || h === max + PAS) next = [...creneaux, h].sort((a,b)=>a-b);
-        else return; // non adjacent
-      }
-    }
-    // Vérifier les tampons vis-à-vis des autres réservations
-    if (next.length > 0) {
-      const allStatuts = statutHeures(disponibilites, reservations, date);
-      const newMin = Math.min(...next), newMax = Math.max(...next);
-      if (allStatuts[newMin - PAS] === "reserve" || allStatuts[newMax + PAS] === "reserve") return;
-    }
-    onToggle(next);
-  }
-
-  const coulBg = { libre: "#e9f1f7", reserve: "#f3dcd8", tampon: "#f6e6c4", ferme: "#f0f0f0", passe: "#f0f0f0" };
-  const coulText = { libre: "#1f5f93", reserve: "#a8322a", tampon: "#77500f", ferme: "#7f8b94", passe: "#7f8b94" };
+  // Nombre de demi-heures libres à la suite à partir de h
+  const libresDepuis = h => { let n = 0; while (statuts[h + n * PAS] === "libre") n++; return n; };
+  const choisir = (h, n) => onToggle(Array.from({ length: n }, (_, i) => h + i * PAS));
+  const arrivee = creneaux.length ? Math.min(...creneaux) : null;
+  const duree = creneaux.length;
+  const dureeMax = arrivee === null ? 0 : libresDepuis(arrivee);
+  const rond = inactif => ({ width: 44, height: 44, borderRadius: "50%", border: "1px solid #1f5f93", background: "#fff", color: "#1f5f93", fontSize: 22, lineHeight: 1, cursor: inactif ? "not-allowed" : "pointer", opacity: inactif ? .35 : 1 });
 
   return (
     <div>
-      <div style={{ fontSize: 14, color: "#4c5b66", marginBottom: 10, lineHeight: 1.5 }}>
-        Chaque bouton représente un bloc de <strong style={{color:"#1f5f93"}}>30 minutes</strong> (ex. « 07:00→07:30 »). Sélectionnez-en plusieurs à la suite pour allonger votre session — minimum <strong style={{color:"#1f5f93"}}>1 heure</strong> (2 blocs).<br/>
-        <span style={{ fontSize: 14 }}>Pour le jour même, réservez au moins <strong>{Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance</strong> (temps de préparation de la piscine).</span>
+      <div style={{ fontSize: 15, color: "#4c5b66", marginBottom: 14, lineHeight: 1.5 }}>
+        Choisissez votre heure d'arrivée. La réservation dure <strong style={{ color: "#1f5f93" }}>1 heure au minimum</strong>. Pour le jour même, réservez au moins {Math.round(DELAI_MIN_RESERVATION * 60)} min à l'avance.
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 6 }}>
-        {ALL_SLOTS.map(h => {
-          const st = statuts[h];
-          const sel = creneaux.includes(h);
-          const isMin = sel && h === Math.min(...creneaux);
-          const isMax = sel && h === Math.max(...creneaux);
-          const cliquable = st === "libre";
-          // Adjacent au bloc = peut être sélectionné
-          const adjacent = creneaux.length > 0 && (h === Math.min(...creneaux) - PAS || h === Math.max(...creneaux) + PAS);
-
-          let bg, color, border;
-          if (sel) { bg = "#1f5f93"; color = "#fff"; border = "1px solid #1f5f93"; }
-          else if (cliquable && (creneaux.length === 0 || adjacent)) { bg = "#e9f1f7"; color = "#1f5f93"; border = "1px solid #2f7fb8"; }
-          else { bg = coulBg[st] || "#f0f0f0"; color = coulText[st] || "#7f8b94"; border = "1px solid transparent"; }
-
+      <div role="group" aria-label="Heure d'arrivée" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(76px,1fr))", gap: 8 }}>
+        {ALL_SLOTS.slice(0, 1 - MIN_SLOTS).map(h => {
+          const possible = libresDepuis(h) >= MIN_SLOTS;
+          const sel = h === arrivee;
           return (
-            <div key={h} onClick={() => toggleHeure(h)}
-              style={{
-                borderRadius: 3, padding: "9px 2px", fontSize: 14, fontWeight: 700,
-                background: bg, color, border,
-                cursor: cliquable ? "pointer" : "not-allowed",
-                textAlign: "center",
-                transition: "all .15s",
-                position: "relative",
-              }}>
-              {padH(h)}<span style={{ fontWeight: 400, opacity: 1 }}>→{padH(h + PAS)}</span>
-              <br />
-              <span style={{ fontSize: 14, fontWeight: 400 }}>
-                {sel ? (isMin && isMax ? "✓ 30 min" : isMin ? "← début" : isMax ? "fin →" : "✓") : 
-                 st === "reserve" ? "Réservé" : st === "tampon" ? "Indisponible" : st === "passe" ? "Passé" : st === "ferme" ? "Fermé" : "Libre"}
-              </span>
-              {h >= 20 && st === "libre" && !sel && <div style={{ fontSize: 14, color: "#8a5d10", marginTop: 1 }}>+1€/h </div>}
-            </div>
+            <button key={h} type="button" disabled={!possible} aria-pressed={sel}
+              onClick={() => choisir(h, Math.min(Math.max(duree, MIN_SLOTS), libresDepuis(h)))}
+              style={{ minHeight: 46, padding: "6px 2px", borderRadius: 3, fontSize: 16, fontWeight: 600, fontFamily: "inherit", border: possible ? "1px solid #1f5f93" : "1px solid transparent", background: sel ? "#1f5f93" : possible ? "#fff" : "#f0f0f0", color: sel ? "#fff" : possible ? "#1f5f93" : "#6b7780", textDecoration: possible ? "none" : "line-through", cursor: possible ? "pointer" : "not-allowed" }}>
+              {padH(h)}
+            </button>
           );
         })}
       </div>
-      {creneaux.length > 0 && (
-        <div style={{ marginTop: 12, background: "#2270ab", borderRadius: 3, padding: "10px 14px", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 14, fontWeight: 600 }}>
-            {padH(Math.min(...creneaux))} → {padH(Math.max(...creneaux) + PAS)}
+      <div style={{ fontSize: 14, color: "#4c5b66", marginTop: 10 }}>Les heures barrées ne sont pas disponibles. À partir de 20 h, + {TARIF_SOIREE} € par adulte et par heure.</div>
+      {arrivee !== null && (
+        <div style={{ marginTop: 18, background: "#e9f1f7", borderRadius: 3, padding: "14px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px 24px" }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 17 }}>De {padH(arrivee)} à {padH(arrivee + duree * PAS)}</div>
+            <button type="button" onClick={() => onToggle([])} style={{ background: "none", border: "none", padding: "4px 0", color: "#1f5f93", fontSize: 15, fontFamily: "inherit", textDecoration: "underline", cursor: "pointer" }}>Changer d'heure</button>
           </div>
-          <div style={{ fontWeight: 700, fontSize: 15 }}>{formatDuree(creneaux.length)} sélectionnée{creneaux.length > 2 ? "s" : ""}</div>
-          <button onClick={() => onToggle([])} style={{ background: "rgba(255,255,255,.25)", border: "none", color: "#fff", borderRadius: 3, padding: "4px 10px", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>Effacer</button>
+          <div role="group" aria-label="Durée" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button type="button" aria-label="Raccourcir de 30 minutes" disabled={duree <= MIN_SLOTS} onClick={() => choisir(arrivee, duree - 1)} style={rond(duree <= MIN_SLOTS)}>−</button>
+            <span aria-live="polite" style={{ minWidth: 52, textAlign: "center", fontFamily: TITRE, fontSize: 24 }}>{formatDuree(duree)}</span>
+            <button type="button" aria-label="Allonger de 30 minutes" disabled={duree >= dureeMax} onClick={() => choisir(arrivee, duree + 1)} style={rond(duree >= dureeMax)}>+</button>
+          </div>
         </div>
       )}
-      {creneaux.length === 1 && (
-        <div style={{ marginTop: 8, background: "#fbf5ea", border: "1px solid #e2b55c", borderRadius: 3, padding: "8px 12px", fontSize: 14, color: "#77500f", fontWeight: 600 }}>
-          Réservation minimum : 1 heure. Ajoutez au moins un créneau de 30 minutes.
-        </div>
-      )}
-      {/* Légende */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        {[["#1f5f93","#fff","Sélectionné"],["#e9f1f7","#1f5f93","Libre"],["#f3dcd8","#a8322a","Réservé"],["#f6e6c4","#77500f","Indisponible"],["#f0f0f0","#7f8b94","Fermé"],["#f0f0f0","#7f8b94","Passé"]].map(([bg,col,label])=>(
-          <div key={label} style={{display:"flex",alignItems:"center",gap:3,fontSize:14}}>
-            <div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${col}`}}/>
-            <span style={{color:"#4c5b66"}}>{label}</span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
