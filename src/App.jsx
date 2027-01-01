@@ -1350,7 +1350,7 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "36px 24px" }}>
           {[["jour", "En journée", "Le bassin en journée", "La lumière entre par les baies et les pavés de verre. L'eau reste à 28 °C, même quand il pleut dehors."],
-            ["soir", "Le soir", "Le bassin le soir, éclairé de l'intérieur", "Le bassin s'éclaire de l'intérieur et les appliques se reflètent dans l'eau."]].map(([cle, titre, alt, texte]) => (
+            ["soir", "Le soir", "Le bassin le soir, éclairé de l'intérieur", "À la nuit tombée, le bassin s'éclaire de l'intérieur."]].map(([cle, titre, alt, texte]) => (
             <div key={cle} style={{ flex: "1 1 300px", minWidth: 0 }}>
               {photo(cle) && <img src={photo(cle)} alt={alt} style={{ ...image, display: "block", objectPosition: "50% 40%" }} />}
               <h3 style={{ margin: "18px 0 6px", fontFamily: TITRE, fontWeight: 400, fontSize: 24 }}>{titre}</h3>
@@ -1771,6 +1771,12 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
   async function enregistrer() {
     setEnregistrementEnCours(true);
     setErreurSauvegarde(false);
+    // L'hébergeur refuse les envois de plus de 4,5 Mo : on le dit clairement
+    if (new Blob([JSON.stringify(brouillon)]).size > 4.3e6) {
+      setEnregistrementEnCours(false);
+      setErreurSauvegarde("photos");
+      return;
+    }
     const ok = await sauvegarderAnnonce(brouillon);
     setEnregistrementEnCours(false);
     if (ok) {
@@ -1809,7 +1815,9 @@ function GestionAnnonce({ annonce, setAnnonce, onVoir }) {
       )}
       {erreurSauvegarde && (
         <div style={{ background:"#faeeec", border:"1px solid #b5382c", borderRadius:3, padding:"10px 14px", marginBottom:12, color:"#a8322a", fontWeight:600, fontSize:13 }}>
-          ❌ Erreur lors de l'enregistrement — vérifiez votre connexion et réessayez
+          {erreurSauvegarde === "photos"
+            ? "❌ Rien n'a été enregistré : les photos prennent trop de place. Retirez-en une ou deux, puis enregistrez à nouveau."
+            : "❌ Erreur lors de l'enregistrement — vérifiez votre connexion et réessayez"}
         </div>
       )}
       {modifie && !sauvegarde && !enregistrementEnCours && (
