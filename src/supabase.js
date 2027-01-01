@@ -8,8 +8,9 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ═══════════════════════════════════════════════════════════════════════
 // Toutes les ÉCRITURES sensibles passent désormais par des fonctions serverless
 // protégées par une session (cookie httpOnly signé), qui utilisent la clé
-// service_role côté serveur — jamais exposée au navigateur. Les LECTURES restent
-// publiques via la clé anonyme, comme avant (RLS : lecture seule pour le public).
+// service_role côté serveur — jamais exposée au navigateur. Les données
+// PERSONNELLES (réservations, comptes, codes promo, notes) se lisent aussi par le
+// serveur (/api/donnees) ; seul le contenu public du site se lit directement.
 // ═══════════════════════════════════════════════════════════════════════
 
 async function proprioAction(table, action, extra = {}) {
@@ -104,13 +105,46 @@ export async function sauvegarderDisponibilitesPartiel(datesModifiees, datesSupp
 // ═══════════════════════════════════════════════════════════════════════
 // RÉSERVATIONS
 // ═══════════════════════════════════════════════════════════════════════
-export async function chargerReservations() {
-  const { data, error } = await supabase.from('reservations').select('data').order('created_at', { ascending: true });
-  if (error) { console.error('chargerReservations', error); return []; }
-  return (data || []).map(row => row.data);
+async function lireDonnees(corps) {
+  const rep = await fetch('/api/donnees', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(corps),
+  });
+  const d = await rep.json().catch(() => ({}));
+  if (!rep.ok) throw new Error(d.error || `Erreur ${rep.status}`);
+  return d;
+}
+
+// Compte les enregistrements de réservations : une lecture commencée avant un
+// enregistrement est déjà périmée quand elle arrive, on la signale par null.
+let ecritures = 0;
+
+// Réservations, comptes, codes promo et notes que la personne a le droit de voir
+export async function chargerDonnees() {
+  const avant = ecritures;
+  const d = await lireDonnees({ action: 'charger' });
+  return avant === ecritures ? d : null;
+}
+
+export async function verifierCodePromo(code) {
+  return lireDonnees({ action: 'code-promo', code });
+}
+
+// En cas d'échec on répond non : le serveur revérifie à la création du compte
+export async function compteExiste(email) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  try { return (await lireDonnees({ action: 'compte-existe', email })).existe; }
+  catch (e) { console.error('compteExiste', e); return false; }
 }
 
 export async function sauvegarderReservation(reservation) {
+  ecritures++;
+  try { return await envoyerReservation(reservation); } finally { ecritures++; }
+}
+
+async function envoyerReservation(reservation) {
   const rep = await fetch('/api/sauvegarder-reservation', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -129,14 +163,6 @@ export async function sauvegarderReservation(reservation) {
 // fonctions serverless dédiées (voir App.jsx). sauvegarderCompte() ci-dessous
 // ne sert plus qu'aux mises à jour de profil (ex. lier une réservation).
 // ═══════════════════════════════════════════════════════════════════════
-export async function chargerComptes() {
-  const { data, error } = await supabase.from('comptes').select('email, data');
-  if (error) { console.error('chargerComptes', error); return {}; }
-  const result = {};
-  (data || []).forEach(row => { result[row.email] = row.data; });
-  return result;
-}
-
 export async function sauvegarderCompte(email, compteData) {
   const rep = await fetch('/api/auth', {
     method: 'POST',
@@ -223,14 +249,6 @@ export async function supprimerExtra(id) {
 // ═══════════════════════════════════════════════════════════════════════
 // CODES PROMO
 // ═══════════════════════════════════════════════════════════════════════
-export async function chargerCodesPromo() {
-  const { data, error } = await supabase.from('codes_promo').select('code, data');
-  if (error) { console.error('chargerCodesPromo', error); return {}; }
-  const result = {};
-  (data || []).forEach(row => { result[row.code] = row.data; });
-  return result;
-}
-
 export async function sauvegarderCodePromo(code, codeData) {
   return proprioAction('codes_promo', 'upsert', { ligne: { code, data: codeData } });
 }
@@ -238,14 +256,6 @@ export async function sauvegarderCodePromo(code, codeData) {
 // ═══════════════════════════════════════════════════════════════════════
 // NOTES LOCATAIRES
 // ═══════════════════════════════════════════════════════════════════════
-export async function chargerNotesLocataires() {
-  const { data, error } = await supabase.from('notes_locataires').select('reservation_ref, data');
-  if (error) { console.error('chargerNotesLocataires', error); return {}; }
-  const result = {};
-  (data || []).forEach(row => { result[row.reservation_ref] = row.data; });
-  return result;
-}
-
 export async function sauvegarderNoteLocataire(reservationRef, noteData) {
   return proprioAction('notes_locataires', 'upsert', { ligne: { reservation_ref: reservationRef, data: noteData } });
 }
@@ -301,14 +311,6 @@ export async function supprimerImageBanque(id) {
 // ═══════════════════════════════════════════════════════════════════════
 // TEMPS RÉEL : s'abonner aux changements sur une table
 // ═══════════════════════════════════════════════════════════════════════
-export function ecouterReservations(callback) {
-  const channel = supabase
-    .channel('reservations-realtime')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations' }, callback)
-    .subscribe();
-  return () => supabase.removeChannel(channel);
-}
-
 export function ecouterAnnonce(callback) {
   const channel = supabase
     .channel('annonce-realtime')

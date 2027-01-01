@@ -2,17 +2,17 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
   chargerAnnonce, sauvegarderAnnonce,
   chargerDisponibilites, sauvegarderDisponibilites, sauvegarderDisponibilitesPartiel, supprimerDateDisponibilite,
-  chargerReservations, sauvegarderReservation,
-  chargerComptes, sauvegarderCompte,
+  chargerDonnees, sauvegarderReservation, verifierCodePromo, compteExiste,
+  sauvegarderCompte,
   chargerInventaire, sauvegarderInventaireItem, supprimerInventaireItem,
   chargerElementsEdl, sauvegarderElementsEdl,
   chargerExtras, sauvegarderExtras, supprimerExtra,
   chargerBanqueImages, sauvegarderImageBanque, supprimerImageBanque,
-  chargerCodesPromo, sauvegarderCodePromo,
-  chargerNotesLocataires, sauvegarderNoteLocataire,
+  sauvegarderCodePromo,
+  sauvegarderNoteLocataire,
   chargerConfig, sauvegarderConfig,
   supprimerToutesReservations, supprimerToutesNotesLocataires, supprimerTousCodesPromo,
-  ecouterReservations, ecouterAnnonce,
+  ecouterAnnonce,
 } from "./supabase.js";
 import {
   envoyerEmailAcceptation,
@@ -484,12 +484,17 @@ function genererCodePromo() {
   return { code, expiration: exp.toLocaleDateString("fr-FR"), dateExpISO: exp.toISOString().split("T")[0], utilise: false };
 }
 
+// Une réservation payée puis annulée ne retient plus son créneau
+function occupeCreneau(r) {
+  return r.paiement?.statut === "paye" && r.statut !== "annulee" && r.statut !== "refusee";
+}
+
 function heuresBloquees(reservations, date) {
   const blocked = new Set();
   // Seules les réservations effectivement PAYÉES bloquent le créneau — une
   // demande en attente ou acceptée mais non payée n'empêche pas d'autres
   // visiteurs de demander (et potentiellement obtenir) le même créneau.
-  reservations.filter(r => r.date === date && r.paiement?.statut === "paye").forEach(r => {
+  reservations.filter(r => r.date === date && occupeCreneau(r)).forEach(r => {
     const debut = parseFloat(r.heureDebut), fin = parseFloat(r.heureFin);
     // Tampon de 30 min avant et après la réservation
     for (let h = debut - TAMPON; h < fin + TAMPON; h += PAS) blocked.add(h);
@@ -511,7 +516,7 @@ function statutHeures(disponibilites, reservations, date, maintenant = new Date(
   ALL_SLOTS.forEach(h => {
     if (estAujourdhui && h < heureMiniReservable) { result[h] = "passe"; return; }
     const dispo = plages.some(p => h >= p.debut && h < p.fin);
-    const res = reservations.find(r => r.date === date && r.paiement?.statut === "paye" && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
+    const res = reservations.find(r => r.date === date && occupeCreneau(r) && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
     if (res) result[h] = "reserve";
     else if (blocked.has(h)) result[h] = "tampon";
     else if (dispo) result[h] = "libre";
@@ -2430,7 +2435,6 @@ export default function App() {
   const [inventaire, setInventaire] = useState({});
   const [elementsEdl, setElementsEdl] = useState(MOBILIER);
   const [nouvelElementEdl, setNouvelElementEdl] = useState("");
-  const [registreCodes, setRegistreCodes] = useState({});
   const [comptes, setComptes] = useState({}); // { email: { prenom, nom, telephone, motdepasse, reservations:[] } }
   const [notesLocataires, setNotesLocataires] = useState({});
   // Réinitialisation des données de test (admin)
@@ -2499,12 +2503,12 @@ export default function App() {
     async function chargerTout() {
       try {
         const [
-          annonceData, dispoData, resaData, comptesData,
-          inventaireData, elementsData, extrasData, codesData, notesData, configData, banqueImagesData
+          annonceData, dispoData, donnees,
+          inventaireData, elementsData, extrasData, configData, banqueImagesData
         ] = await Promise.all([
-          chargerAnnonce(), chargerDisponibilites(), chargerReservations(), chargerComptes(),
-          chargerInventaire(), chargerElementsEdl(), chargerExtras(), chargerCodesPromo(),
-          chargerNotesLocataires(), chargerConfig(), chargerBanqueImages(),
+          chargerAnnonce(), chargerDisponibilites(), chargerDonnees(),
+          chargerInventaire(), chargerElementsEdl(), chargerExtras(),
+          chargerConfig(), chargerBanqueImages(),
         ]);
         if (annule) return;
 
@@ -2519,8 +2523,7 @@ export default function App() {
           await sauvegarderDisponibilites(disponibilites);
         }
 
-        setReservations(resaData || []);
-        setComptes(comptesData || {});
+        appliquerDonnees(donnees);
         setInventaire(inventaireData || {});
 
         if (elementsData) setElementsEdl(elementsData);
@@ -2529,9 +2532,6 @@ export default function App() {
         // Affichage complété par les extras d'origine manquants (aucune écriture en
         // base ici : ce chargement tourne pour n'importe quel visiteur).
         setExtras(extrasProposes(extrasData));
-
-        setRegistreCodes(codesData || {});
-        setNotesLocataires(notesData || {});
 
         if (configData) {
           setModeMaintenance(configData.mode_maintenance || false);
@@ -2577,13 +2577,10 @@ export default function App() {
 
   // ── Temps réel : se mettre à jour automatiquement quand un autre appareil modifie les données ──
   useEffect(() => {
-    const stopResa = ecouterReservations(() => {
-      chargerReservations().then(setReservations);
-    });
     const stopAnnonce = ecouterAnnonce(() => {
       chargerAnnonce().then(d => { if (d) setAnnonce(d); });
     });
-    return () => { stopResa(); stopAnnonce(); };
+    return () => stopAnnonce();
   }, []);
 
   // Navigation au clavier dans la visionneuse : flèches pour changer de photo,
@@ -2659,18 +2656,36 @@ export default function App() {
 
   useEffect(() => {
     if (chargementInitial) return;
-    Object.entries(notesLocataires).forEach(([ref, note]) => {
-      sauvegarderNoteLocataire(ref, note);
-    });
-  }, [notesLocataires, chargementInitial]);
-
-  useEffect(() => {
-    if (chargementInitial) return;
     sauvegarderConfig(modeMainenance, messageMainenance);
   }, [modeMainenance, messageMainenance, chargementInitial]);
 
   // ── Session locataire ──
   const [compteConnecte, setCompteConnecte] = useState(null); // email
+
+  // ── Données personnelles : chacun ne reçoit que ce qui le concerne ──
+  const donneesPour = useRef(null); // à qui correspondent les données affichées
+  function appliquerDonnees(d) {
+    if (!d) return; // lecture périmée, la suivante sera la bonne
+    donneesPour.current = d.pour;
+    setReservations(d.reservations);
+    setComptes(d.comptes);
+    setNotesLocataires(d.notes);
+  }
+  const quiRegarde = adminConnecte || proprioConnecte ? "gestion" : compteConnecte || "public";
+  useEffect(() => {
+    if (chargementInitial) return;
+    let annule = false;
+    const recharger = () => {
+      if (document.visibilityState === "hidden") return;
+      chargerDonnees().then(d => { if (!annule) appliquerDonnees(d); }).catch(e => console.error("Actualisation impossible:", e));
+    };
+    // Connexion ou déconnexion : on recharge aussitôt. Ensuite, une fois par
+    // minute et au retour sur la page, pour voir ce qui a changé ailleurs.
+    if (donneesPour.current !== quiRegarde) recharger();
+    const minuteur = quiRegarde === "public" ? null : setInterval(recharger, 60000);
+    document.addEventListener("visibilitychange", recharger);
+    return () => { annule = true; clearInterval(minuteur); document.removeEventListener("visibilitychange", recharger); };
+  }, [quiRegarde, chargementInitial]);
 
   // ── Alertes état des lieux ──
   const [alerteEdl, setAlerteEdl] = useState(null); // null | "entree" | "sortie"
@@ -2728,6 +2743,8 @@ export default function App() {
   const [authMode, setAuthMode] = useState("login"); // login | register
   const [authForm, setAuthForm] = useState({ prenom: "", nom: "", email: "", telephone: "", adresse: "", codePostal: "", ville: "", motdepasse: "", motdepasse2: "" });
   const [authErreur, setAuthErreur] = useState("");
+  const [inscriptionConnue, setInscriptionConnue] = useState(null); // email saisi qui a déjà un compte
+  const emailVerifie = useRef(""); // dernier email vérifié dans le formulaire de réservation
 
   // ── Proprio ──
   const [propriDate, setPropriDate] = useState(today());
@@ -2999,7 +3016,6 @@ export default function App() {
     if (!prenom || !nom || !emailNorm.includes("@") || !telephone || !motdepasse) { setAuthErreur("Tous les champs sont requis."); return; }
     if (motdepasse !== motdepasse2) { setAuthErreur("Les mots de passe ne correspondent pas."); return; }
     if (!cguAcceptees) { setAuthErreur("Vous devez accepter les CGU et la politique de confidentialité."); return; }
-    if (comptes[emailNorm]) { setAuthErreur("Un compte existe déjà avec cet email."); return; }
     const { adresse, codePostal, ville } = authForm;
     if (!adresse || !codePostal || !ville) { setAuthErreur("Veuillez renseigner votre adresse complète."); return; }
     try {
@@ -3164,8 +3180,7 @@ export default function App() {
     // Si pas encore connecté, vérifier la partie compte
     if (!compteConnecte) {
       const emailTrim = form.email.trim().toLowerCase();
-      const compteExistant = comptes[emailTrim];
-      if (compteExistant && !loginInlineMode) {
+      if (!loginInlineMode && await compteExiste(emailTrim)) {
         // Email connu mais pas en mode login : proposer la connexion
         setEmailExistant(true);
         setLoginInlineMode(true);
@@ -3206,15 +3221,15 @@ export default function App() {
     return Object.keys(e).length === 0;
   }
 
-  function verifierCode() {
-    const code = codePromoSaisi.trim().toUpperCase();
-    if (!code) { setCodePromoStatut("invalide"); return; }
-    const entree = registreCodes[code];
-    if (!entree) { setCodePromoStatut("invalide"); return; }
-    if (entree.utilise) { setCodePromoStatut("utilise"); return; }
-    if (entree.dateExpISO < today()) { setCodePromoStatut("expire"); return; }
-    // Applique le taux propre à ce code (5% pour une note 4★, 10% pour 5★)
-    setCodePromoStatut("ok"); setRemise(entree.taux || 5);
+  async function verifierCode() {
+    try {
+      const { statut, taux } = await verifierCodePromo(codePromoSaisi);
+      // Taux propre à ce code (5% pour une note 4★, 10% pour 5★)
+      setCodePromoStatut(statut);
+      if (statut === "ok") setRemise(taux);
+    } catch (e) {
+      setCodePromoStatut("erreur");
+    }
   }
 
   function annulerCode() { setCodePromoSaisi(""); setCodePromoStatut(null); setRemise(0); }
@@ -3367,12 +3382,6 @@ export default function App() {
     setReservation(r);
     // L'état des lieux d'entrée et de sortie se font le jour J, depuis "Mon compte" ou via la bannière d'alerte
     notifier("nouvelle-demande", r.ref);
-    if (codePromoStatut === "ok" && codePromoSaisi) {
-      const code = codePromoSaisi.trim().toUpperCase();
-      setRegistreCodes(prev => {
-        return { ...prev, [code]: { ...prev[code], utilise: true } };
-      });
-    }
     // Associer au compte locataire
     if (compteActif) {
       setComptes(prev => {
@@ -3529,7 +3538,6 @@ export default function App() {
     if (okRes && okNotes && okCodes) {
       setReservations([]);
       setNotesLocataires({});
-      setRegistreCodes({});
       setSuppressionResultat("ok");
       setConfirmSuppression("");
     } else {
@@ -3570,7 +3578,6 @@ export default function App() {
       const promo = genererCodePromo();
       promo.taux = taux;
       const codeData = { expiration: promo.expiration, dateExpISO: promo.dateExpISO, taux, utilise: false, reservationRef: ref };
-      setRegistreCodes(prev => ({ ...prev, [promo.code]: codeData }));
       sauvegarderCodePromo(promo.code, codeData);
       // Stocker le code dans la réservation pour que le locataire le voie,
       // et le lui envoyer aussi par email pour qu'il ne le rate pas
@@ -4171,7 +4178,7 @@ export default function App() {
               <BanniereInstallation />
               <button style={{ ...btnP, marginBottom: 10 }} onClick={() => setMode("annonce")}>🏊 Réserver un créneau</button>
               <button style={{ ...btnS }} onClick={() => setMode("compte")}>📋 Mes réservations</button>
-              <button style={{ ...btnS, marginTop: 10, color: "#c0302a", borderColor: "#c0302a", fontSize: 12, padding: "8px 20px" }} onClick={() => { setCompteConnecte(null); }}>
+              <button style={{ ...btnS, marginTop: 10, color: "#c0302a", borderColor: "#c0302a", fontSize: 12, padding: "8px 20px" }} onClick={deconnecter}>
                 Déconnexion
               </button>
             </>
@@ -4278,15 +4285,17 @@ export default function App() {
             <input style={inp} type="email" value={authForm.email}
               onChange={e=>{
                 setAuthForm(f=>({...f,email:e.target.value}));
+                setAuthErreur(""); setInscriptionConnue(null);
+              }}
+              onBlur={async e=>{
                 // Détecter si l'email existe déjà (lors de l'inscription)
-                if (authMode==="register" && comptes[e.target.value.trim().toLowerCase()]) {
-                  setAuthErreur("⚠️ Un compte existe déjà avec cet email. Connectez-vous plutôt !");
-                } else { setAuthErreur(""); }
+                const val = e.target.value.trim().toLowerCase();
+                if (authMode==="register" && await compteExiste(val)) setInscriptionConnue(val);
               }}/>
           </div>
 
           {/* Détection compte existant → proposition de connexion */}
-          {authMode === "register" && authForm.email && comptes[authForm.email.trim().toLowerCase()] && (
+          {authMode === "register" && inscriptionConnue && inscriptionConnue === authForm.email.trim().toLowerCase() && (
             <div style={{ background:"#fff8e1", border:"2px solid #f0c040", borderRadius:10, padding:"12px 14px", marginBottom:12 }}>
               <div style={{ fontWeight:700, color:"#a06000", fontSize:13, marginBottom:6 }}>👤 Vous avez déjà un compte !</div>
               <div style={{ fontSize:12, color:"#6b7f8c", marginBottom:10 }}>Un compte existe pour <strong>{authForm.email}</strong>. Connectez-vous pour retrouver toutes vos réservations.</div>
@@ -5240,7 +5249,7 @@ export default function App() {
               </div>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
                 {ALL_SLOTS.map(h => {
-                  const res = reservations.find(r => r.date === propriDate && r.paiement?.statut === "paye" && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
+                  const res = reservations.find(r => r.date === propriDate && occupeCreneau(r) && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
                   // Informatif uniquement (n'empêche pas d'ouvrir/fermer) : une demande acceptée mais pas encore payée sur ce créneau
                   const enAttentePaiement = !res && reservations.find(r => r.date === propriDate && r.statut === "acceptee" && r.paiement?.statut !== "paye" && parseFloat(r.heureDebut) <= h && parseFloat(r.heureFin) > h);
                   const blocked = blockedH.has(h) && !res;
@@ -5953,13 +5962,19 @@ export default function App() {
             <input style={{ ...inp, border: erreurs.email ? "2px solid #FF6B6B" : "1.5px solid #b8e0f8" }} type="email" value={form.email}
               onChange={e => {
                 setF("email", e.target.value);
-                // Détecter si l'email correspond à un compte existant
-                const val = e.target.value.trim().toLowerCase();
-                const existe = !!comptes[val];
-                setEmailExistant(existe);
+                emailVerifie.current = "";
+                setEmailExistant(false);
                 setLoginInlineMode(false);
                 setLoginInlineMdp("");
                 setLoginInlineErreur("");
+              }}
+              onBlur={async e => {
+                // Détecter si l'email correspond à un compte existant
+                const val = e.target.value.trim().toLowerCase();
+                if (compteConnecte || emailVerifie.current === val) return;
+                emailVerifie.current = val;
+                const existe = await compteExiste(val);
+                if (emailVerifie.current === val && existe) { setEmailExistant(true); setLoginInlineMode(true); }
               }} />
             {erreurs.email && <div style={{ color: "#FF6B6B", fontSize: 11 }}>{erreurs.email}</div>}
           </div>
@@ -6294,6 +6309,7 @@ export default function App() {
                 {codePromoStatut === "invalide" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Code invalide.</div>}
                 {codePromoStatut === "utilise" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Ce code a déjà été utilisé.</div>}
                 {codePromoStatut === "expire" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Ce code est expiré.</div>}
+                {codePromoStatut === "erreur" && <div style={{ color: "#FF6B6B", fontSize: 12, marginTop: 5 }}>❌ Vérification impossible pour le moment. Réessayez plus tard.</div>}
               </>
             )}
           </div>
