@@ -768,6 +768,9 @@ Chaque traitement repose sur une base légale précise :
 • Avis, notation et attribution de codes promotionnels
   → Intérêt légitime à améliorer le service et fidéliser la clientèle (art. 6.1.f du RGPD)
 
+• Alerte d'ouverture des réservations, si vous laissez votre email pour être prévenu
+  → Consentement (art. 6.1.a du RGPD), que vous pouvez retirer à tout moment en nous écrivant
+
 • Sécurisation des accès (limitation des tentatives de connexion)
   → Intérêt légitime à protéger les comptes contre les accès frauduleux (art. 6.1.f du RGPD)
 
@@ -793,6 +796,7 @@ Certains sous-traitants (Vercel, Resend, Twilio) sont établis aux États-Unis. 
 • Factures et pièces comptables : 10 ans (obligation légale, art. L123-22 du Code de commerce)
 • États des lieux, photos et signatures : 1 an après la prestation, ou jusqu'à la résolution d'un litige en cours
 • Tentatives de connexion échouées : 30 jours
+• Email laissé pour être prévenu de l'ouverture : jusqu'à l'envoi du message, un an au maximum
 • Avis et commentaires : jusqu'à leur suppression à votre demande
 
 Au terme de ces durées, les données sont supprimées ou anonymisées.
@@ -1289,7 +1293,101 @@ function FenetrePhoto({ photos, index, changer }) {
 }
 
 // ─── Page d'accueil publique ─────────────────────────────────────────────────
-function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
+// Appels à /api/donnees pour la liste « Prévenez-moi de l'ouverture »
+async function appelAlertes(action, extra = {}) {
+  try {
+    const rep = await fetch("/api/donnees", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action, ...extra }) });
+    const data = await rep.json().catch(() => ({}));
+    return rep.ok ? data : { erreur: data.error || "Une erreur est survenue. Réessayez." };
+  } catch { return { erreur: "Connexion impossible. Vérifiez votre réseau, puis réessayez." }; }
+}
+
+// Visiteur : laisser son email pour être prévenu de l'ouverture (un seul message)
+function PrevenezMoi({ voirConfidentialite }) {
+  const [email, setEmail] = useState("");
+  const [etat, setEtat] = useState("");
+  const [erreur, setErreur] = useState("");
+  async function envoyer(e) {
+    e.preventDefault();
+    if (etat) return;
+    setEtat("envoi"); setErreur("");
+    const r = await appelAlertes("prevenir", { email });
+    setEtat(r.ok ? "ok" : ""); setErreur(r.ok ? "" : r.erreur);
+  }
+  if (etat === "ok") return <p role="status" style={{ margin:0, fontSize:17, lineHeight:1.6, color:"#0d1a24" }}>C'est noté. Vous recevrez un email dès l'ouverture des réservations.</p>;
+  return (
+    <form onSubmit={envoyer} noValidate style={{ textAlign:"left", color:"#0d1a24" }}>
+      <label htmlFor="email-ouverture" style={{ display:"block", fontWeight:600, fontSize:16, marginBottom:8 }}>Prévenez-moi de l'ouverture</label>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:10 }}>
+        <input id="email-ouverture" type="email" autoComplete="email" placeholder="Votre email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!erreur} aria-describedby="email-ouverture-info"
+          style={{ flex:"1 1 190px", minWidth:0, minHeight:50, boxSizing:"border-box", padding:"0 14px", fontSize:16, border:`1px solid ${erreur ? "#a8322a" : "#9fb0bd"}`, borderRadius:2, background:"#fff", color:"#0d1a24" }} />
+        <button type="submit" disabled={etat === "envoi"} style={{ flex:"1 0 auto", minHeight:50, padding:"0 24px", border:"none", borderRadius:2, background:"#0d1a24", color:"#fff", fontSize:16, fontWeight:600, cursor:"pointer" }}>{etat === "envoi" ? "Envoi…" : "Me prévenir"}</button>
+      </div>
+      {erreur && <p role="alert" style={{ margin:"10px 0 0", fontSize:15, color:"#a8322a" }}>{erreur}</p>}
+      <p id="email-ouverture-info" style={{ margin:"10px 0 0", fontSize:14, lineHeight:1.5, color:"#4c5b66" }}>
+        Un seul message, puis votre adresse est effacée. <button type="button" onClick={voirConfidentialite} style={{ padding:0, border:"none", background:"none", font:"inherit", color:"#1f5f93", textDecoration:"underline", cursor:"pointer" }}>Vos données</button>
+      </p>
+    </form>
+  );
+}
+
+// Gestion : les personnes à prévenir, et l'envoi du message d'ouverture
+function PersonnesAPrevenir({ ouvert }) {
+  const [liste, setListe] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [message, setMessage] = useState("");
+  useEffect(() => { appelAlertes("alertes").then(r => { setListe(r.alertes || []); setMessage(r.erreur || ""); }); }, []);
+  if (!liste) return null;
+  const n = liste.length;
+  async function retirer(email) {
+    const r = await appelAlertes("alerte-retirer", { email });
+    if (r.alertes) setListe(r.alertes);
+    setMessage(r.erreur || "");
+  }
+  async function envoyer() {
+    setEnvoi(true); setMessage("");
+    let reste = n, r;
+    do {
+      r = await appelAlertes("alertes-envoyer");
+      if (!r.alertes || r.alertes.length >= reste) { r.erreur ||= "L'envoi s'est arrêté. Réessayez."; }
+      if (r.alertes) { setListe(r.alertes); reste = r.alertes.length; }
+    } while (!r.erreur && reste);
+    setMessage(r.erreur || "Tout le monde est prévenu. Les adresses ont été effacées.");
+    setEnvoi(false);
+  }
+  return (
+    <section style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14, color:"#0d1a24" }}>
+      <h2 style={{ margin:"0 0 6px", fontFamily:TITRE, fontSize:18, fontWeight:400 }}>Personnes à prévenir de l'ouverture : {n}</h2>
+      <p style={{ margin:0, fontSize:14, lineHeight:1.5, color:"#4c5b66" }}>{n ? "Elles ont laissé leur email sur le site. Elles recevront un seul message, puis leur adresse sera effacée." : "Les emails laissés par les visiteurs s'afficheront ici."}</p>
+      {n > 0 && <>
+        <ul style={{ margin:"14px 0", padding:0, listStyle:"none", maxHeight:220, overflowY:"auto", borderTop:"1px solid #d5dde3" }}>
+          {liste.map(l => <li key={l.email} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, borderBottom:"1px solid #d5dde3", fontSize:14 }}>
+            <span style={{ overflowWrap:"anywhere" }}>{l.email}</span>
+            <button type="button" aria-label={`Retirer ${l.email}`} disabled={envoi} onClick={() => retirer(l.email)} style={{ minHeight:40, border:"none", background:"none", color:"#1f5f93", fontSize:13, textDecoration:"underline", cursor:"pointer" }}>Retirer</button>
+          </li>)}
+        </ul>
+        <button type="button" disabled={!ouvert || envoi} onClick={envoyer} style={{ width:"100%", minHeight:48, border:"none", borderRadius:3, background: ouvert && !envoi ? "#2270ab" : "#dfe4e8", color: ouvert && !envoi ? "#fff" : "#4c5b66", fontSize:15, fontWeight:600, cursor: ouvert && !envoi ? "pointer" : "default" }}>{envoi ? "Envoi en cours…" : "Envoyer le message d'ouverture"}</button>
+        {!ouvert && <p style={{ margin:"8px 0 0", fontSize:13, color:"#4c5b66" }}>Le bouton s'activera quand le site et l'annonce seront ouverts.</p>}
+      </>}
+      {message && <p role="status" style={{ margin:"12px 0 0", fontSize:14, color:"#0d1a24" }}>{message}</p>}
+    </section>
+  );
+}
+
+// Questions fréquentes de l'accueil. Les réponses reprennent le règlement, les
+// tarifs et les CGV : les corriger ici si l'un d'eux change.
+const QUESTIONS = [
+  ["Serons-nous seuls dans la piscine ?", "Oui, le bassin est réservé à votre groupe pendant tout votre créneau. Pour que le jardin et la terrasse le soient aussi, choisissez l'option Zéro vis-à-vis."],
+  ["Peut-on venir s'il pleut ou s'il fait froid ?", "Oui. La piscine est couverte et l'eau est chauffée à 28 °C."],
+  ["Combien de temps peut-on réserver ?", "Une heure au minimum, puis par demi-heure supplémentaire."],
+  ["Que faut-il apporter ?", "Un maillot de bain et une serviette. Les personnes qui ne savent pas nager doivent porter des brassards ou une bouée. Serviettes, brassards et bouées peuvent aussi s'ajouter en option à la réservation."],
+  ["Les enfants sont-ils les bienvenus ?", "Oui, accompagnés d'un adulte qui les surveille en permanence. L'entrée est gratuite avant 3 ans et à moitié prix de 3 à 11 ans."],
+  ["Où se garer ?", "Une place de parking privée vous attend sur place."],
+  ["Peut-on venir avec un animal ?", "Oui, à l'extérieur uniquement. Les animaux n'entrent pas dans l'espace piscine."],
+  ["Puis-je annuler ma réservation ?", "Oui, depuis votre compte. Plus de 48 heures avant le créneau, le remboursement est intégral. Entre 24 et 48 heures, 20 % du prix est retenu, et 50 % à moins de 24 heures."],
+];
+
+function AccueilVisiteur({ annonce, reserver, voirAnnonce, voirConfidentialite, bandeaux }) {
   const [adultes, setAdultes] = useState(2);
   const [enfants, setEnfants] = useState(2);
   const [heures, setHeures] = useState(2);
@@ -1330,7 +1428,10 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
           </div>
           {annonce.ouvert
             ? <button type="button" onClick={reserver} style={{ ...bouton, background: "#f2c879", color: "#0d1a24" }}>Choisir mon créneau</button>
-            : <div style={{ fontWeight: 600 }}>Les réservations sont fermées pour le moment.</div>}
+            : <div style={{ flex:"0 1 420px", background:"#fff", borderTop:"3px solid #f2c879", padding:"22px 24px", boxSizing:"border-box" }}>
+                <p style={{ margin:"0 0 14px", color:"#0d1a24" }}>Les réservations sont fermées pour le moment.</p>
+                <PrevenezMoi voirConfidentialite={voirConfidentialite} />
+              </div>}
         </div>
       </section>
 
@@ -1425,6 +1526,17 @@ function AccueilVisiteur({ annonce, reserver, voirAnnonce, bandeaux }) {
               <h3 style={{ margin: "0 0 8px", fontFamily: TITRE, fontWeight: 400, fontSize: 22 }}>{a}</h3>
               <p style={{ margin: 0, color: "#41505b" }}>{b}</p>
             </div>
+          ))}
+        </div>
+      </section>
+      <section id="questions" style={{ ...section, display:"flex", flexWrap:"wrap", gap:"32px clamp(40px,6vw,96px)" }}>
+        <h2 style={{ ...h2, flex:"1 1 260px" }}>Vos questions</h2>
+        <div style={{ flex:"2 1 320px", minWidth:0, borderTop:filet }}>
+          {QUESTIONS.map(([q, r]) => (
+            <details key={q} style={{ borderBottom:filet }}>
+              <summary style={{ padding:"18px 0", fontSize:18, fontWeight:500, cursor:"pointer" }}>{q}</summary>
+              <p style={{ margin:0, padding:"0 0 22px", maxWidth:"62ch", color:"#41505b" }}>{r}</p>
+            </details>
           ))}
         </div>
       </section>
@@ -4046,6 +4158,9 @@ export default function App() {
         <div style={{ position:"relative", background:"#fff", borderTop:"3px solid #f2c879", maxWidth:520, padding:"clamp(28px,5vw,52px)", textAlign:"center" }}>
           <h1 style={{ margin:0, fontFamily:TITRE, fontWeight:400, fontSize:"clamp(30px,5vw,42px)", lineHeight:1.15 }}>My Piscine Privée</h1>
           <p style={{ margin:"18px 0 0", fontSize:18, lineHeight:1.65, whiteSpace:"pre-line" }}>{messageMainenance}</p>
+          <div style={{ marginTop:28, paddingTop:24, borderTop:"1px solid #d5dde3" }}>
+            <PrevenezMoi voirConfidentialite={() => { setModeOrigineAvantLegal("accueil"); setMode("confidentialite"); }} />
+          </div>
         </div>
       </main>
       {/* Aucun lien visible vers la gestion : l'accès se fait par l'URL secrète
@@ -4152,7 +4267,7 @@ export default function App() {
     if (!compteConnecte) return (
       <div style={{ fontFamily: "Figtree,sans-serif", background: "#fbf5ea", minHeight: "100vh" }}>
         <Header showSteps={false} />
-        <AccueilVisiteur annonce={annonceVue} reserver={() => { setMode("locataire"); setStep(1); }} voirAnnonce={() => setMode("annonce")}
+        <AccueilVisiteur annonce={annonceVue} reserver={() => { setMode("locataire"); setStep(1); }} voirAnnonce={() => setMode("annonce")} voirConfidentialite={() => { setModeOrigineAvantLegal("accueil"); setMode("confidentialite"); }}
           bandeaux={(verifEmailResultat || retourPaiement) && <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px 20px 6px" }}>{bandeaux}</div>} />
         <div style={{ padding: "0 20px 40px" }}>
           <div style={{ maxWidth: 520, margin: "0 auto" }}><BanniereInstallation /></div>
@@ -5067,13 +5182,14 @@ export default function App() {
             <button style={ongletStyle("stats")} onClick={() => setOngletPropri("stats")}>📊 Stats</button>
           </div>
 
+          {ongletPropri === "annonce" && <PersonnesAPrevenir ouvert={annonce.ouvert && !modeMainenance} />}
           {ongletPropri === "annonce" && <GestionAnnonce annonce={annonce} setAnnonce={setAnnonce} onVoir={() => setMode("annonce")} />}
 
           {ongletPropri === "maintenance" && adminConnecte && (
             <div style={{ background:"#fff", border:"1px solid #e6e1d6", borderRadius:3, padding:"20px 16px", marginBottom:14 }}>
               <div style={{ fontFamily:"'Tenor Sans','Gill Sans',sans-serif", fontSize:18, color:"#0d1a24", marginBottom:6, fontWeight:400 }}>🔒 Fermeture du site</div>
               <div style={{ fontSize:13, color:"#4c5b66", marginBottom:18, lineHeight:1.5 }}>
-                Quand le site est fermé, les visiteurs voient seulement votre message. Vous gardez l'accès à votre espace.
+                Quand le site est fermé, les visiteurs voient votre message et peuvent laisser leur email pour être prévenus de l'ouverture. Vous gardez l'accès à votre espace.
               </div>
 
               {/* Toggle maintenance */}
@@ -5083,7 +5199,7 @@ export default function App() {
                     {modeMainenance ? "🔴 Site fermé" : "🟢 Site ouvert"}
                   </div>
                   <div style={{ fontSize:12, color:"#4c5b66", marginTop:3 }}>
-                    {modeMainenance ? "Les visiteurs voient seulement le message" : "Les visiteurs accèdent normalement au site"}
+                    {modeMainenance ? "Les visiteurs voient le message de fermeture" : "Les visiteurs accèdent normalement au site"}
                   </div>
                 </div>
                 <div onClick={() => setModeMaintenance(m => !m)}
